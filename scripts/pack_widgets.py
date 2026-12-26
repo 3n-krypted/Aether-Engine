@@ -63,6 +63,21 @@ VALID_ACTION_TYPES = {
     "launch_app",
     "open_uri",
     "toggle_state",
+    "cycle_state",
+    "toggle_wifi",
+    "toggle_bluetooth",
+    "toggle_data",
+    "toggle_flashlight",
+    "toggle_airplane",
+    "toggle_dnd",
+    "toggle_dark_mode",
+    "toggle_power_save",
+    "toggle_auto_rotate",
+    "toggle_location",
+    "toggle_nfc",
+    "toggle_auto_brightness",
+    "toggle_ringer",
+    "refresh_weather",
     "refresh",
     "media_play_pause",
     "media_next",
@@ -75,6 +90,7 @@ ACTION_REQUIRED_FIELDS = {
     "launch_app": "packageName",
     "open_uri": "uri",
     "toggle_state": "key",
+    "cycle_state": "key",
 }
 FONT_EXTS = {".ttf", ".otf"}
 IMAGE_EXTS = {".png", ".jpg", ".jpeg", ".webp"}
@@ -163,7 +179,7 @@ def _check_color(val: Any, ctx: str, result: ValidationResult) -> None:
         result.errors.append(f"{ctx}: color must be a string, got {type(val).__name__}")
         return
     stripped = val.strip()
-    if not stripped or "{{" in stripped:
+    if not stripped or "{{" in stripped or "$" in stripped:
         return
     if not HEX_COLOR_RE.match(stripped):
         result.errors.append(f"{ctx}: invalid hex color '{val}' (use #RRGGBB or #AARRGGBB)")
@@ -277,6 +293,27 @@ def _validate_layer(
             result.errors.append(
                 f"{ctx}.rotation: must be a string (e.g. \"45\" or \"{{{{hour_angle}}}}\"), got {type(layer['rotation']).__name__}"
             )
+
+    if "onTap" in layer and layer["onTap"] is not None:
+        ot = layer["onTap"]
+        if not isinstance(ot, dict):
+            result.errors.append(f"{ctx}.onTap: must be an action object")
+        else:
+            atype = ot.get("type")
+            if atype not in VALID_ACTION_TYPES:
+                result.errors.append(f"{ctx}.onTap.type: invalid action '{atype}'")
+            elif atype in ACTION_REQUIRED_FIELDS:
+                rf = ACTION_REQUIRED_FIELDS[atype]
+                rval = ot.get(rf)
+                if not isinstance(rval, str) or not rval.strip():
+                    result.errors.append(f"{ctx}.onTap.{rf}: required non-empty string for '{atype}'")
+
+    for anim_key in ("animX", "animY"):
+        if anim_key in layer and layer[anim_key] is not None:
+            if not isinstance(layer[anim_key], str):
+                result.errors.append(
+                    f"{ctx}.{anim_key}: must be a string formula (e.g. \"$lerp(0, 138, anim())$\"), got {type(layer[anim_key]).__name__}"
+                )
 
     if layer.get("locked") is True:
         result.warnings.append(f"{ctx}.locked: true (keep unlocked/false so layer stays editable in Studio)")

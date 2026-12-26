@@ -50,12 +50,16 @@ python scripts/pack_widgets.py --verify output/SAMPLE_MONO_WHITE.mtz
 
 ## Canvas Sizes & Archetypes
 
-- `2×1`: `200×100` (`cornerRadius: 22`)
-- `4×1`: `400×100` (`cornerRadius: 22`)
-- `2×2`: `200×200` (`cornerRadius: 24`)
+Only the **5 real Android `AppWidgetProvider` slots** exist in Aether (`SLOT_2X1`, `SLOT_4X1`, `SLOT_2X2`, `SLOT_4X2`, `SLOT_4X4`):
+- `2×1`: `160×84` / `200×100` (`cornerRadius: 22–26`)
+- `4×1`: `340×84` / `400×100` (`cornerRadius: 22–26`)
+- `2×2`: `200×200` (`cornerRadius: 24–28`)
 - `4×2`: `400×190` (`cornerRadius: 24–28`)
 - `4×4`: `400×400` (`cornerRadius: 28–36`)
-- Analog Dial: `400×400` (`cornerRadius: 200`, `backgroundColor: "#00000000"`)
+
+Never emit `1×1`, `4×3`, `4×5`, or `4×6` (`400×300`/`400×500`/`400×600`) canvases — they letterbox inside `SLOT_4X4`/`SLOT_2X2` on HyperOS/POCO Launcher. Always pin 1 test widget per slot on device before scaling a pack.
+- Analog Dial (`4×4`): `400×400` (`cornerRadius: 200`, `backgroundColor: "#00000000"`)
+- Full-bleed Layer-0 cards/pills: set `canvas.backgroundColor: "#00000000"` whenever Layer 0 is already an opaque background rect so scaled widgets avoid light anti-aliased edge halos.
 
 ## Strict Schema v2 Rules
 
@@ -67,10 +71,12 @@ python scripts/pack_widgets.py --verify output/SAMPLE_MONO_WHITE.mtz
 - **Required fields:** `path` needs `pathData`, `viewportWidth`, `viewportHeight`; `image` needs `src`.
 - **Shapes:** `rect`, `pill`, `circle`, `triangle`, `right_triangle`, `hexagon`, `slice`, `arc`, `bar`, `line`. `arc` uses `strokeColor` + `strokeWidth` + `trackColor` + `progressToken`.
 - **Text math:** `height >= fontSize * 1.38 * maxLines`. Write natural casing with `"uppercase": true` instead of hardcoded ALL CAPS.
-- **Touch zones:** Unique string `id`, `x`, `y`, `width`, `height`, `action: { "type": "..." }`. Interactive buttons `>= 56×56`.
-  - Actions: `launch_app` (`packageName`), `open_uri` (`uri`), `toggle_state` (`key`), `refresh`, `media_play_pause`, `media_next`, `media_prev`, `open_media_app`, `volume_up`, `volume_down`.
+- **Touch zones & per-layer `onTap`:** You can attach `"onTap": { "type": "..." }` directly on any layer (auto-compiled to a `TouchZone`, resolving `GroupLayer` offsets) OR provide explicit `touchZones` (unique string `id`, `x`, `y`, `width`, `height`, `action: { "type": "..." }`). Explicit `touchZones` win ties over `layer.onTap`. Interactive buttons `>= 56×56`.
+  - Standard actions: `launch_app` (`packageName`), `open_uri` (`uri`), `toggle_state` (`key`), `cycle_state` (`key`, optional `count` default `2`), `toggle_flashlight`, `toggle_ringer`, `refresh_weather`, `refresh`, `media_play_pause`, `media_next`, `media_prev`, `open_media_app`, `volume_up`, `volume_down`.
+  - Shizuku 1-tap curated toggles (silent on success, auto-fallback to Android Settings panel when Shizuku is off; zero arbitrary shell commands allowed): `toggle_wifi`, `toggle_bluetooth`, `toggle_data`, `toggle_airplane`, `toggle_dnd`, `toggle_dark_mode`, `toggle_power_save`, `toggle_auto_rotate`, `toggle_location`, `toggle_nfc`, `toggle_auto_brightness`.
+  - Multi-fallback Aether URIs (prefer over hardcoded packages so Xiaomi/HyperOS & AOSP both work): `aether://clock`, `aether://timer`, `aether://calendar`, `aether://media`, `aether://aether`, `aether://wifi`, `aether://bluetooth`, `aether://data`, `aether://weather`, `aether://calculator`, `aether://recorder`, `aether://notes`, `aether://gemini`, `aether://search`, `aether://drive`, `aether://photos`, `aether://fit`, `aether://maps`, `aether://home`, `aether://wallet`, `aether://contacts`, `aether://battery`, `aether://sound`, `aether://modes`, `aether://vpn`.
 - **Studio editability:** Omit `locked` (or set `false`). Use full-canvas stroked `rect` (`x: 1, y: 1, width: W-2, height: H-2, fillColor: "#00000000"`) for card borders. Group related parts via `type: "group"` (`layoutMode`: `"free"|"row"|"column"`).
-- **Visibility presets (`visibleWhen`):** `"$if(mi(state)=PLAYING, 1, 0)$"`, `"$if(bi(charging)=1, 1, 0)$"`.
+- **Visibility & string conditions (`visibleWhen`, `fillColor`, `color`):** `"$if(mi(state)=PLAYING, 1, 0)$"`, `"$if(bi(charging)=1, 1, 0)$"`. Quote strings containing spaces or Unicode emojis: `"$if(wi(cond)=\"Partly Cloudy\", 1, 0)$"`, `"$if(\"{{weather_hr1_icon}}\"=\"☀\", 1, 0)$"`. Note `TouchZone` does not filter by `visibleWhen` (`effectiveTouchZones()` stays fixed across `cycle_state` pages, so place shared controls in a fixed dock row and keep cycled panels non-interactive). `PathLayer` does not support `progressToken` — use rounded `"shape": "bar"` / `"arc"` with `segments` + `progressToken` for live meters.
 - **Limits (matches Aether `WidgetRepository.kt`):**
   - Candidate JSON `<= 2 MB`, font `<= 12 MB`
   - Single `.aether` bundle: `<= 300` entries, `<= 40 MB` total, `<= 12 MB` per entry
@@ -83,7 +89,11 @@ python scripts/pack_widgets.py --verify output/SAMPLE_MONO_WHITE.mtz
 - **Progress (`0–1`):** `battery_pct`, `ram_pct`, `storage_pct`, `media_pct`, `volume_media_pct`, `brightness_pct`, `day_pct`, `month_pct`, `year_pct`.
 - **Angles (`0–360°`):** `hour_angle`, `minute_angle`, `second_angle`, `battery_angle`.
 - **Media:** `media_title`, `media_artist`, `media_state`, `media_play_icon`, `media_art` (`image.src` only).
-- **Weather / System:** `weather_temp`, `weather_cond`, `weather_city`, `ram_used`, `storage_used`, `network_type`, `wifi_state`.
+- **Weather / Forecast / AQI:** `weather_temp`, `weather_temp_f`, `weather_feels`, `weather_cond`, `weather_icon`, `weather_hi`, `weather_lo`, `weather_humidity`, `weather_wind`, `weather_city`, `weather_sunrise`, `weather_sunset`, `weather_aqi`, `weather_hr1..3_time`, `weather_hr1..3_temp`, `weather_hr1..3_icon`, `weather_d1..3_day`, `weather_d1..3_hi`, `weather_d1..3_lo`, `weather_d1..3_icon`.
+- **Calendar (next 3 events):** `cal_title`, `cal_time`, `cal_date`, `cal_location`, `cal_countdown`, plus `cal2_*` and `cal3_*`.
+- **System / Shizuku cached reads (zero idle polling):** `cpu_used`, `cpu_pct`, `ram_used`, `storage_used`, `refresh_rate`, `bt_device_name`, `bt_device_battery`, `wifi_ssid`, `wifi_rssi`, `network_type`, `wifi_state`, `wifi_toggle_state`, `wifi_enabled`, `bluetooth_state`, `bluetooth_enabled`, `data_state`, `data_enabled`, `flashlight_state`, `flashlight_enabled`, `airplane_mode`, `airplane_enabled`, `dnd_state`, `dnd_enabled`, `autorotate_state`, `autorotate_enabled`, `location_state`, `location_enabled`, `nfc_state`, `nfc_enabled`, `auto_brightness_state`, `auto_brightness_enabled`, `power_save_enabled`, `dark_mode_enabled`, `cycle:<key>`.
+- **Dynamic formulas (`fillColor`, `strokeColor`, `color`, `visibleWhen`):** `nc(wifi|wifi_connected|network_type|ssid|rssi|bt|bt_name|bt_battery|data|airplane|flashlight|dnd|dark|powersave|autorotate|location|nfc|autobrightness)`, `st(<key>)`, `cy(<key>)`, `wi(temp|flike|cond|icon|city|hum|wind|hi|lo)`, `wf(max|min|cond|icon|day, [idx])`, `aq()`, `ai(sunrise|sunset)`, `ni(count|title|app)`, `ci(title|time|date|loc|countdown, [idx])`, `bi(level|status|temp|charging|plugged|voltage|health)`, `si(darkmode|brightness|ringer|vol_ring|vol_alarm|refresh_rate|powersave|uptime|alarm|alarmt)`, `rm(mused|mfree|mtot|fsfree|fstot|fsused|cused)`.
+- **Tap micro-animations (`animX`, `animY`, `anim()`, `{{anim_t}}`, `lerp(a, b, t)`, `lerpColor(fromHex, toHex, t)`):** Optional string formula offsets/colors evaluated during 6-frame (~260ms) ease-out tap transitions (`anim()` goes `0→1`, rests at `1`). Example sliding switch thumb: `"animX": "$if(nc(data)=1, lerp(0, 138, anim()), lerp(138, 0, anim()))$"`. Example smooth zero-dim color glide: `"fillColor": "$if(nc(wifi)=1, lerpColor(#FFDCE1E8, #FF1B1E24, anim()), lerpColor(#FF1B1E24, #FFDCE1E8, anim()))$"`. Presets without `anim()`/`lerpColor()`/`animX`/`animY` automatically get opaque zero-dim engine crossfade (controlled by **Tap Animations** in Widget Engine settings).
 
 ## Pre-Output 6-Point Audit
 

@@ -12,6 +12,8 @@ Create complete **Xiaomi / HyperOS `.mtz` themes paired with Aether home screen 
 - **Wallpapers:** `1220x2712` (`20:9`), JPEG (`quality=98`, `subsampling=0`), proportionally center-cropped via `ImageOps.fit` (no stretching). Use a high-contrast tone that makes the icons, translucent glass folder, and widgets pop.
 - **Clean MTZ Scope (No System Overrides):** Outer `.mtz` must be `ZIP_STORED` and include **only** `description.xml`, `icons` (inner `ZIP_DEFLATED`), `wallpaper/`, `preview/preview_launcher_0.jpg`, and optional `aether_widgets/` (for Aether v1.0.13+ widget auto-import/restore). Never add `com.android.systemui`, `miui.systemui.plugin`, `framework-res`, `framework-miui-res`, `com.miui.home`, or `com.miui.fliphome` unless explicitly requested.
 - **Aether Widgets (`aether_widgets/`):** Keep editable widget sources under `themes/<slug>/widgets/<widget-slug>/preset.json` (plus optional `fonts/` and `assets/`). `scripts/pack_mtz.py` validates every widget against Schema v2 (strict errors, non-blocking layout warnings) and auto-packs each folder into `<widget-slug>.aether` inside `aether_widgets/`. See `docs/AETHER_WIDGETS.md` for full Schema v2 rules and live tokens.
+- **Widget Anti-Fringe & Motion:** For full-bleed solid/dark pills whose Layer 0 is already an opaque shape/backdrop (e.g., `wifi`, `bluetooth`, `data`), set `canvas.backgroundColor: "#00000000"` so edge anti-aliasing does not produce a white halo when resized on homescreens. Prefer `lerpColor(...)` + `anim()` / `animX` / `animY` for interactive toggle tiles, and confirm both `python scripts/pack_widgets.py themes/<slug>/widgets` and `python scripts/pack_mtz.py themes/<slug> --export-widget-pack` pass with `0 warning(s)`.
+- **Widget Slot Parity (No Fake Sizes):** Aether Android only registers **5** `AppWidgetProvider` slots (`2×1`, `4×1`, `2×2`, `4×2`, `4×4`). Never author `1×1`, `4×3`, `4×5`, or `4×6` widget canvases — they letterbox into cramped `2:3` portrait cards inside `4×4` and drift touch zones on HyperOS/POCO Launcher. Pin **1 test widget per slot** on device before building any multi-widget batch; never assume HTML previews match launcher aspect ratios.
 
 ## Repo Layout
 - `scripts/pack_mtz.py` — Cross-platform `.mtz` builder + verifier (`python scripts/pack_mtz.py themes/<slug>`, supports optional `--export-widget-pack`).
@@ -29,7 +31,7 @@ Create complete **Xiaomi / HyperOS `.mtz` themes paired with Aether home screen 
 
 ## Vibe-Coding Workflow (Preview-First)
 1. **Create a theme folder:** Copy or create `themes/<slug>/theme.json` (see `themes/sample-mono-white/theme.json`).
-2. **Generate / transform assets:** Use pure Python (`Pillow`) with relative paths — never hard-code OS-specific paths like `B:\`.
+2. **Generate / transform assets:** Use pure Python (`Pillow`) with relative paths — never hard-code OS-specific paths like `B:\`. On Windows with Google Drive sync, avoid passing `--clean` to `scripts/convert_widgets_json.py` (locked folders trigger `WinError 5`); overwrite `preset.json` files in place instead.
 3. **Preview first:** Show a preview image (or sample icon contact sheet) before running a full batch if the user is still exploring the look.
 4. **Build & verify:**
    ```bash
