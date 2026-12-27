@@ -52,6 +52,13 @@ python scripts/pack_widgets.py --verify output/MATERIAL_MONO.mtz
 ## MTZ Pairing & Palette Rules
 
 - Reuse the `.mtz` theme's exact neutral/ink/accent hexes, corner radius, stroke weight, and custom `.ttf`/`.otf` font (if present).
+- **10-Role Palette Contract (`[dark, light]`):** Always keep the same surface hierarchy when creating custom palettes so inner tiles, pills, and tracks never collapse:
+  - `lowest` / `low` — Outer widget card base (`material-mono`: `#FF000000` / `#FFF4F4F4`; `lowest` `#FF000000` / `#FFFFFFFF`)
+  - `base` — Elevated inner cards, scallops, clovers, and search well (`#FF141414` / `#FFFFFFFF`)
+  - `high` — Inactive toggle pills & secondary icon buttons (`#FF242424` / `#FFE2E2E2`)
+  - `highest` — Progress/slider tracks & highest accent chips (`#FF343434` / `#FFCECECE`)
+  - `primary` / `on_pri` — Active toggle pill & hero glyph (`#FFFFFFFF` / `#FF000000` dark, inverted light)
+  - `ink` / `muted` / `outline` — Primary text, secondary labels, and subtle dividers
 - Always keep `aether_widgets/` as the single canonical folder inside `.mtz` — never scatter widget files in MIUI/HyperOS system module folders.
 - Keep one primary accent hue so Aether Studio's **Quick Style** recolors cleanly.
 - If referencing any `assets/...` or `fonts/...` file, put the real file inside that widget folder so `pack_widgets.py` bundles it into `.aether` with exact case-sensitive relative forward-slash paths.

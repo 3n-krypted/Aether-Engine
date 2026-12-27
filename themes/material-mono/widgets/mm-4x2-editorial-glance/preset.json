@@ -18,7 +18,7 @@
       "width": 400,
       "height": 200,
       "cornerRadius": 28,
-      "fillColor": "$if(si(darkmode)=1, #FF141414, #FFF4F4F4)$"
+      "fillColor": "$if(si(darkmode)=1, #FF000000, #FFF4F4F4)$"
     },
     {
       "type": "text",
@@ -172,7 +172,7 @@
       "width": 368,
       "height": 50,
       "cornerRadius": 25,
-      "fillColor": "$if(si(darkmode)=1, #FF282828, #FFE2E2E2)$"
+      "fillColor": "$if(si(darkmode)=1, #FF242424, #FFE2E2E2)$"
     },
     {
       "type": "shape",
@@ -181,7 +181,7 @@
       "y": 121,
       "width": 36,
       "height": 36,
-      "fillColor": "$if(si(darkmode)=1, #FF383838, #FFCECECE)$"
+      "fillColor": "$if(si(darkmode)=1, #FF343434, #FFCECECE)$"
     },
     {
       "type": "path",
@@ -233,7 +233,7 @@
       "height": 4,
       "cornerRadius": 2,
       "fillColor": "$if(si(darkmode)=1, #FFFFFFFF, #FF000000)$",
-      "trackColor": "$if(si(darkmode)=1, #FF383838, #FFCECECE)$",
+      "trackColor": "$if(si(darkmode)=1, #FF343434, #FFCECECE)$",
       "progressToken": "{{day_pct}}"
     }
   ],

@@ -18,7 +18,7 @@
       "width": 200,
       "height": 200,
       "cornerRadius": 28,
-      "fillColor": "$if(si(darkmode)=1, #FF141414, #FFF4F4F4)$"
+      "fillColor": "$if(si(darkmode)=1, #FF000000, #FFF4F4F4)$"
     },
     {
       "type": "shape",
@@ -28,7 +28,7 @@
       "width": 84,
       "height": 84,
       "cornerRadius": 16,
-      "fillColor": "$if(nc(wifi)=1, if(si(darkmode)=1, #FFFFFFFF, #FF000000), if(si(darkmode)=1, #FF282828, #FFE2E2E2))$"
+      "fillColor": "$if(nc(wifi)=1, if(si(darkmode)=1, #FFFFFFFF, #FF000000), if(si(darkmode)=1, #FF242424, #FFE2E2E2))$"
     },
     {
       "type": "path",
@@ -76,7 +76,7 @@
       "width": 84,
       "height": 84,
       "cornerRadius": 16,
-      "fillColor": "$if(nc(bt)=1, if(si(darkmode)=1, #FFFFFFFF, #FF000000), if(si(darkmode)=1, #FF282828, #FFE2E2E2))$"
+      "fillColor": "$if(nc(bt)=1, if(si(darkmode)=1, #FFFFFFFF, #FF000000), if(si(darkmode)=1, #FF242424, #FFE2E2E2))$"
     },
     {
       "type": "path",
@@ -113,7 +113,7 @@
       "width": 84,
       "height": 84,
       "cornerRadius": 16,
-      "fillColor": "$if(nc(dnd)=1, if(si(darkmode)=1, #FFFFFFFF, #FF000000), if(si(darkmode)=1, #FF282828, #FFE2E2E2))$"
+      "fillColor": "$if(nc(dnd)=1, if(si(darkmode)=1, #FFFFFFFF, #FF000000), if(si(darkmode)=1, #FF242424, #FFE2E2E2))$"
     },
     {
       "type": "path",
@@ -150,7 +150,7 @@
       "width": 84,
       "height": 84,
       "cornerRadius": 16,
-      "fillColor": "$if(nc(flashlight)=1, if(si(darkmode)=1, #FFFFFFFF, #FF000000), if(si(darkmode)=1, #FF282828, #FFE2E2E2))$"
+      "fillColor": "$if(nc(flashlight)=1, if(si(darkmode)=1, #FFFFFFFF, #FF000000), if(si(darkmode)=1, #FF242424, #FFE2E2E2))$"
     },
     {
       "type": "path",

@@ -18,7 +18,7 @@
       "width": 200,
       "height": 100,
       "cornerRadius": 28,
-      "fillColor": "$if(si(darkmode)=1, #FF141414, #FFF4F4F4)$"
+      "fillColor": "$if(si(darkmode)=1, #FF000000, #FFF4F4F4)$"
     },
     {
       "type": "shape",
@@ -28,7 +28,7 @@
       "width": 68,
       "height": 68,
       "strokeColor": "$if(si(darkmode)=1, #FFFFFFFF, #FF000000)$",
-      "trackColor": "$if(si(darkmode)=1, #FF383838, #FFCECECE)$",
+      "trackColor": "$if(si(darkmode)=1, #FF343434, #FFCECECE)$",
       "strokeWidth": 7.5,
       "strokeCap": "round",
       "startAngle": -90,

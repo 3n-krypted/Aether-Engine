@@ -18,7 +18,7 @@
       "width": 200,
       "height": 200,
       "cornerRadius": 28,
-      "fillColor": "$if(si(darkmode)=1, #FF141414, #FFF4F4F4)$"
+      "fillColor": "$if(si(darkmode)=1, #FF000000, #FFF4F4F4)$"
     },
     {
       "type": "text",
@@ -43,7 +43,7 @@
       "y": 16,
       "width": 40,
       "height": 40,
-      "fillColor": "$if(bi(charging)=1, if(si(darkmode)=1, #FFFFFFFF, #FF000000), if(si(darkmode)=1, #FF282828, #FFE2E2E2))$"
+      "fillColor": "$if(bi(charging)=1, if(si(darkmode)=1, #FFFFFFFF, #FF000000), if(si(darkmode)=1, #FF242424, #FFE2E2E2))$"
     },
     {
       "type": "path",
@@ -93,7 +93,7 @@
       "height": 26,
       "cornerRadius": 13,
       "fillColor": "$if(si(darkmode)=1, #FFFFFFFF, #FF000000)$",
-      "trackColor": "$if(si(darkmode)=1, #FF383838, #FFCECECE)$",
+      "trackColor": "$if(si(darkmode)=1, #FF343434, #FFCECECE)$",
       "progressToken": "{{battery_pct}}"
     }
   ],

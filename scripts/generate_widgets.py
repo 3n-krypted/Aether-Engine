@@ -62,12 +62,13 @@ BAD_DOUBLE_UNITS = (
 # ---------------------------------------------------------------------------
 BUILT_IN_PALETTES: dict[str, dict[str, tuple[str, str]]] = {
     # Exact match for Material Mono icons (#FFFFFF plates + #000000 glyphs, strict R=G=B)
+    # Dark mode anchors outer cards on true OLED #000000, stepping up in neutral grays.
     "material-mono": {
-        "lowest":  ("#FF0A0A0A", "#FFFFFFFF"),
-        "low":     ("#FF141414", "#FFF4F4F4"),
-        "base":    ("#FF1E1E1E", "#FFFFFFFF"),
-        "high":    ("#FF282828", "#FFE2E2E2"),
-        "highest": ("#FF383838", "#FFCECECE"),
+        "lowest":  ("#FF000000", "#FFFFFFFF"),
+        "low":     ("#FF000000", "#FFF4F4F4"),
+        "base":    ("#FF141414", "#FFFFFFFF"),
+        "high":    ("#FF242424", "#FFE2E2E2"),
+        "highest": ("#FF343434", "#FFCECECE"),
         "primary": ("#FFFFFFFF", "#FF000000"),
         "on_pri":  ("#FF000000", "#FFFFFFFF"),
         "ink":     ("#FFFFFFFF", "#FF000000"),
@@ -750,7 +751,7 @@ def build_all_20(p: PaletteTheme) -> list[dict[str, Any]]:
         "canvas": {"width": 460, "height": 100, "cornerRadius": 50, "backgroundColor": "#00000000"},
         "layers": [
             shape_rect(0, 0, 460, 100, 50, dm("low")),
-            shape_rect(12, 12, 268, 76, 38, dm("lowest")),
+            shape_rect(12, 12, 268, 76, 38, dm("base")),
             icon_stroke("search", 32, 35, 30, dm("muted"), sw=2.3),
             txt(74, 34, 180, 32, "Search", 20, "medium", dm("muted"), align="left", valign="center"),
             shape_circle(288, 12, 76, dm("primary")),

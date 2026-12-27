@@ -18,7 +18,7 @@
       "width": 400,
       "height": 200,
       "cornerRadius": 28,
-      "fillColor": "$if(si(darkmode)=1, #FF141414, #FFF4F4F4)$"
+      "fillColor": "$if(si(darkmode)=1, #FF000000, #FFF4F4F4)$"
     },
     {
       "type": "shape",
@@ -28,7 +28,7 @@
       "width": 120,
       "height": 84,
       "cornerRadius": 16,
-      "fillColor": "$if(nc(wifi)=1, if(si(darkmode)=1, #FFFFFFFF, #FF000000), if(si(darkmode)=1, #FF282828, #FFE2E2E2))$"
+      "fillColor": "$if(nc(wifi)=1, if(si(darkmode)=1, #FFFFFFFF, #FF000000), if(si(darkmode)=1, #FF242424, #FFE2E2E2))$"
     },
     {
       "type": "path",
@@ -90,7 +90,7 @@
       "width": 120,
       "height": 84,
       "cornerRadius": 16,
-      "fillColor": "$if(nc(bt)=1, if(si(darkmode)=1, #FFFFFFFF, #FF000000), if(si(darkmode)=1, #FF282828, #FFE2E2E2))$"
+      "fillColor": "$if(nc(bt)=1, if(si(darkmode)=1, #FFFFFFFF, #FF000000), if(si(darkmode)=1, #FF242424, #FFE2E2E2))$"
     },
     {
       "type": "path",
@@ -141,7 +141,7 @@
       "width": 120,
       "height": 84,
       "cornerRadius": 16,
-      "fillColor": "$if(nc(data)=1, if(si(darkmode)=1, #FFFFFFFF, #FF000000), if(si(darkmode)=1, #FF282828, #FFE2E2E2))$"
+      "fillColor": "$if(nc(data)=1, if(si(darkmode)=1, #FFFFFFFF, #FF000000), if(si(darkmode)=1, #FF242424, #FFE2E2E2))$"
     },
     {
       "type": "path",
@@ -192,7 +192,7 @@
       "width": 120,
       "height": 84,
       "cornerRadius": 16,
-      "fillColor": "$if(nc(flashlight)=1, if(si(darkmode)=1, #FFFFFFFF, #FF000000), if(si(darkmode)=1, #FF282828, #FFE2E2E2))$"
+      "fillColor": "$if(nc(flashlight)=1, if(si(darkmode)=1, #FFFFFFFF, #FF000000), if(si(darkmode)=1, #FF242424, #FFE2E2E2))$"
     },
     {
       "type": "path",
@@ -243,7 +243,7 @@
       "width": 248,
       "height": 84,
       "cornerRadius": 16,
-      "fillColor": "$if(si(darkmode)=1, #FF1E1E1E, #FFFFFFFF)$"
+      "fillColor": "$if(si(darkmode)=1, #FF141414, #FFFFFFFF)$"
     },
     {
       "type": "text",
@@ -280,7 +280,7 @@
       "y": 140,
       "width": 36,
       "height": 36,
-      "fillColor": "$if(si(darkmode)=1, #FF282828, #FFE2E2E2)$"
+      "fillColor": "$if(si(darkmode)=1, #FF242424, #FFE2E2E2)$"
     },
     {
       "type": "path",
@@ -304,7 +304,7 @@
       "height": 12,
       "cornerRadius": 6,
       "fillColor": "$if(si(darkmode)=1, #FFFFFFFF, #FF000000)$",
-      "trackColor": "$if(si(darkmode)=1, #FF383838, #FFCECECE)$",
+      "trackColor": "$if(si(darkmode)=1, #FF343434, #FFCECECE)$",
       "progressToken": "{{volume_media_pct}}"
     },
     {
@@ -314,7 +314,7 @@
       "y": 140,
       "width": 36,
       "height": 36,
-      "fillColor": "$if(si(darkmode)=1, #FF282828, #FFE2E2E2)$"
+      "fillColor": "$if(si(darkmode)=1, #FF242424, #FFE2E2E2)$"
     },
     {
       "type": "path",

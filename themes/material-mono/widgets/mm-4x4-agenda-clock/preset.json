@@ -18,7 +18,7 @@
       "width": 400,
       "height": 400,
       "cornerRadius": 28,
-      "fillColor": "$if(si(darkmode)=1, #FF141414, #FFF4F4F4)$"
+      "fillColor": "$if(si(darkmode)=1, #FF000000, #FFF4F4F4)$"
     },
     {
       "type": "text",
@@ -88,7 +88,7 @@
       "width": 86,
       "height": 24,
       "cornerRadius": 12,
-      "fillColor": "$if(si(darkmode)=1, #FF282828, #FFE2E2E2)$"
+      "fillColor": "$if(si(darkmode)=1, #FF242424, #FFE2E2E2)$"
     },
     {
       "type": "path",
@@ -126,7 +126,7 @@
       "height": 4,
       "cornerRadius": 2,
       "fillColor": "$if(si(darkmode)=1, #FFFFFFFF, #FF000000)$",
-      "trackColor": "$if(si(darkmode)=1, #FF383838, #FFCECECE)$",
+      "trackColor": "$if(si(darkmode)=1, #FF343434, #FFCECECE)$",
       "progressToken": "{{day_pct}}"
     },
     {
@@ -137,7 +137,7 @@
       "width": 368,
       "height": 62,
       "cornerRadius": 16,
-      "fillColor": "$if(si(darkmode)=1, #FF1E1E1E, #FFFFFFFF)$"
+      "fillColor": "$if(si(darkmode)=1, #FF141414, #FFFFFFFF)$"
     },
     {
       "type": "shape",
@@ -185,7 +185,7 @@
       "width": 76,
       "height": 26,
       "cornerRadius": 13,
-      "fillColor": "$if(si(darkmode)=1, #FF282828, #FFE2E2E2)$"
+      "fillColor": "$if(si(darkmode)=1, #FF242424, #FFE2E2E2)$"
     },
     {
       "type": "text",
@@ -209,7 +209,7 @@
       "width": 368,
       "height": 62,
       "cornerRadius": 16,
-      "fillColor": "$if(si(darkmode)=1, #FF1E1E1E, #FFFFFFFF)$",
+      "fillColor": "$if(si(darkmode)=1, #FF141414, #FFFFFFFF)$",
       "visibleWhen": "$if(ci(title, 1)!=\"\", 1, 0)$"
     },
     {
@@ -261,7 +261,7 @@
       "width": 76,
       "height": 26,
       "cornerRadius": 13,
-      "fillColor": "$if(si(darkmode)=1, #FF282828, #FFE2E2E2)$",
+      "fillColor": "$if(si(darkmode)=1, #FF242424, #FFE2E2E2)$",
       "visibleWhen": "$if(ci(title, 1)!=\"\", 1, 0)$"
     },
     {
@@ -287,7 +287,7 @@
       "width": 368,
       "height": 62,
       "cornerRadius": 16,
-      "fillColor": "$if(si(darkmode)=1, #FF1E1E1E, #FFFFFFFF)$",
+      "fillColor": "$if(si(darkmode)=1, #FF141414, #FFFFFFFF)$",
       "visibleWhen": "$if(ci(title, 2)!=\"\", 1, 0)$"
     },
     {
@@ -339,7 +339,7 @@
       "width": 76,
       "height": 26,
       "cornerRadius": 13,
-      "fillColor": "$if(si(darkmode)=1, #FF282828, #FFE2E2E2)$",
+      "fillColor": "$if(si(darkmode)=1, #FF242424, #FFE2E2E2)$",
       "visibleWhen": "$if(ci(title, 2)!=\"\", 1, 0)$"
     },
     {
@@ -365,7 +365,7 @@
       "width": 368,
       "height": 50,
       "cornerRadius": 25,
-      "fillColor": "$if(si(darkmode)=1, #FF282828, #FFE2E2E2)$"
+      "fillColor": "$if(si(darkmode)=1, #FF242424, #FFE2E2E2)$"
     },
     {
       "type": "shape",

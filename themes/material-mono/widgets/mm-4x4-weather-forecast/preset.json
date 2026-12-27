@@ -18,7 +18,7 @@
       "width": 400,
       "height": 400,
       "cornerRadius": 28,
-      "fillColor": "$if(si(darkmode)=1, #FF141414, #FFF4F4F4)$"
+      "fillColor": "$if(si(darkmode)=1, #FF000000, #FFF4F4F4)$"
     },
     {
       "type": "text",
@@ -155,7 +155,7 @@
       "y": 24,
       "width": 40,
       "height": 40,
-      "fillColor": "$if(si(darkmode)=1, #FF282828, #FFE2E2E2)$"
+      "fillColor": "$if(si(darkmode)=1, #FF242424, #FFE2E2E2)$"
     },
     {
       "type": "path",
@@ -178,7 +178,7 @@
       "width": 117,
       "height": 84,
       "cornerRadius": 16,
-      "fillColor": "$if(si(darkmode)=1, #FF1E1E1E, #FFFFFFFF)$"
+      "fillColor": "$if(si(darkmode)=1, #FF141414, #FFFFFFFF)$"
     },
     {
       "type": "text",
@@ -286,7 +286,7 @@
       "width": 117,
       "height": 84,
       "cornerRadius": 16,
-      "fillColor": "$if(si(darkmode)=1, #FF1E1E1E, #FFFFFFFF)$"
+      "fillColor": "$if(si(darkmode)=1, #FF141414, #FFFFFFFF)$"
     },
     {
       "type": "text",
@@ -394,7 +394,7 @@
       "width": 117,
       "height": 84,
       "cornerRadius": 16,
-      "fillColor": "$if(si(darkmode)=1, #FF1E1E1E, #FFFFFFFF)$"
+      "fillColor": "$if(si(darkmode)=1, #FF141414, #FFFFFFFF)$"
     },
     {
       "type": "text",
@@ -502,7 +502,7 @@
       "width": 368,
       "height": 132,
       "cornerRadius": 16,
-      "fillColor": "$if(si(darkmode)=1, #FF1E1E1E, #FFFFFFFF)$"
+      "fillColor": "$if(si(darkmode)=1, #FF141414, #FFFFFFFF)$"
     },
     {
       "type": "text",
@@ -848,7 +848,7 @@
       "width": 336,
       "height": 1,
       "cornerRadius": 0,
-      "fillColor": "$if(si(darkmode)=1, #FF282828, #FFE2E2E2)$"
+      "fillColor": "$if(si(darkmode)=1, #FF242424, #FFE2E2E2)$"
     },
     {
       "type": "shape",
@@ -858,7 +858,7 @@
       "width": 336,
       "height": 1,
       "cornerRadius": 0,
-      "fillColor": "$if(si(darkmode)=1, #FF282828, #FFE2E2E2)$"
+      "fillColor": "$if(si(darkmode)=1, #FF242424, #FFE2E2E2)$"
     },
     {
       "type": "shape",
@@ -868,7 +868,7 @@
       "width": 368,
       "height": 38,
       "cornerRadius": 19,
-      "fillColor": "$if(si(darkmode)=1, #FF282828, #FFE2E2E2)$"
+      "fillColor": "$if(si(darkmode)=1, #FF242424, #FFE2E2E2)$"
     },
     {
       "type": "text",
