@@ -18,7 +18,7 @@
       "width": 400,
       "height": 400,
       "cornerRadius": 28,
-      "fillColor": "$if(si(darkmode)=1, #FF000000, #FFF4F4F4)$"
+      "fillColor": "$if(si(darkmode)=1, #FF1B1B1B, #FFF3F3F3)$"
     },
     {
       "type": "text",
@@ -59,7 +59,7 @@
       "text": "{{month_full}} {{year}}",
       "fontSize": 12,
       "fontWeight": "semibold",
-      "color": "$if(si(darkmode)=1, #FFA8A8A8, #FF595959)$",
+      "color": "$if(si(darkmode)=1, #FFABABAB, #FF555555)$",
       "align": "left",
       "verticalAlign": "center",
       "maxLines": 1,
@@ -88,7 +88,7 @@
       "width": 86,
       "height": 24,
       "cornerRadius": 12,
-      "fillColor": "$if(si(darkmode)=1, #FF242424, #FFE2E2E2)$"
+      "fillColor": "$if(si(darkmode)=1, #FF2A2A2A, #FFE8E8E8)$"
     },
     {
       "type": "path",
@@ -126,7 +126,7 @@
       "height": 4,
       "cornerRadius": 2,
       "fillColor": "$if(si(darkmode)=1, #FFFFFFFF, #FF000000)$",
-      "trackColor": "$if(si(darkmode)=1, #FF343434, #FFCECECE)$",
+      "trackColor": "$if(si(darkmode)=1, #FF353535, #FFE2E2E2)$",
       "progressToken": "{{day_pct}}"
     },
     {
@@ -137,7 +137,7 @@
       "width": 368,
       "height": 62,
       "cornerRadius": 16,
-      "fillColor": "$if(si(darkmode)=1, #FF141414, #FFFFFFFF)$"
+      "fillColor": "$if(si(darkmode)=1, #FF1F1F1F, #FFEEEEEE)$"
     },
     {
       "type": "shape",
@@ -172,7 +172,7 @@
       "text": "{{cal_countdown}} · {{cal_date}}",
       "fontSize": 11.5,
       "fontWeight": "medium",
-      "color": "$if(si(darkmode)=1, #FFA8A8A8, #FF595959)$",
+      "color": "$if(si(darkmode)=1, #FFABABAB, #FF555555)$",
       "align": "left",
       "verticalAlign": "center",
       "maxLines": 1
@@ -185,7 +185,7 @@
       "width": 76,
       "height": 26,
       "cornerRadius": 13,
-      "fillColor": "$if(si(darkmode)=1, #FF242424, #FFE2E2E2)$"
+      "fillColor": "$if(si(darkmode)=1, #FF2A2A2A, #FFE8E8E8)$"
     },
     {
       "type": "text",
@@ -209,7 +209,7 @@
       "width": 368,
       "height": 62,
       "cornerRadius": 16,
-      "fillColor": "$if(si(darkmode)=1, #FF141414, #FFFFFFFF)$",
+      "fillColor": "$if(si(darkmode)=1, #FF1F1F1F, #FFEEEEEE)$",
       "visibleWhen": "$if(ci(title, 1)!=\"\", 1, 0)$"
     },
     {
@@ -220,7 +220,7 @@
       "width": 5,
       "height": 30,
       "cornerRadius": 2.5,
-      "fillColor": "$if(si(darkmode)=1, #FF666666, #FF8A8A8A)$",
+      "fillColor": "$if(si(darkmode)=1, #FF868686, #FF727272)$",
       "visibleWhen": "$if(ci(title, 1)!=\"\", 1, 0)$"
     },
     {
@@ -247,7 +247,7 @@
       "text": "{{cal2_countdown}} · {{cal2_date}}",
       "fontSize": 11.5,
       "fontWeight": "medium",
-      "color": "$if(si(darkmode)=1, #FFA8A8A8, #FF595959)$",
+      "color": "$if(si(darkmode)=1, #FFABABAB, #FF555555)$",
       "align": "left",
       "verticalAlign": "center",
       "maxLines": 1,
@@ -261,7 +261,7 @@
       "width": 76,
       "height": 26,
       "cornerRadius": 13,
-      "fillColor": "$if(si(darkmode)=1, #FF242424, #FFE2E2E2)$",
+      "fillColor": "$if(si(darkmode)=1, #FF2A2A2A, #FFE8E8E8)$",
       "visibleWhen": "$if(ci(title, 1)!=\"\", 1, 0)$"
     },
     {
@@ -287,7 +287,7 @@
       "width": 368,
       "height": 62,
       "cornerRadius": 16,
-      "fillColor": "$if(si(darkmode)=1, #FF141414, #FFFFFFFF)$",
+      "fillColor": "$if(si(darkmode)=1, #FF1F1F1F, #FFEEEEEE)$",
       "visibleWhen": "$if(ci(title, 2)!=\"\", 1, 0)$"
     },
     {
@@ -298,7 +298,7 @@
       "width": 5,
       "height": 30,
       "cornerRadius": 2.5,
-      "fillColor": "$if(si(darkmode)=1, #FF666666, #FF8A8A8A)$",
+      "fillColor": "$if(si(darkmode)=1, #FF868686, #FF727272)$",
       "visibleWhen": "$if(ci(title, 2)!=\"\", 1, 0)$"
     },
     {
@@ -325,7 +325,7 @@
       "text": "{{cal3_countdown}} · {{cal3_date}}",
       "fontSize": 11.5,
       "fontWeight": "medium",
-      "color": "$if(si(darkmode)=1, #FFA8A8A8, #FF595959)$",
+      "color": "$if(si(darkmode)=1, #FFABABAB, #FF555555)$",
       "align": "left",
       "verticalAlign": "center",
       "maxLines": 1,
@@ -339,7 +339,7 @@
       "width": 76,
       "height": 26,
       "cornerRadius": 13,
-      "fillColor": "$if(si(darkmode)=1, #FF242424, #FFE2E2E2)$",
+      "fillColor": "$if(si(darkmode)=1, #FF2A2A2A, #FFE8E8E8)$",
       "visibleWhen": "$if(ci(title, 2)!=\"\", 1, 0)$"
     },
     {
@@ -365,7 +365,7 @@
       "width": 368,
       "height": 50,
       "cornerRadius": 25,
-      "fillColor": "$if(si(darkmode)=1, #FF242424, #FFE2E2E2)$"
+      "fillColor": "$if(si(darkmode)=1, #FF2A2A2A, #FFE8E8E8)$"
     },
     {
       "type": "shape",
@@ -413,7 +413,7 @@
       "viewportWidth": 24,
       "viewportHeight": 24,
       "pathData": "M 18 10 A 6 6 0 0 0 6 10 L 6 15.5 L 4 17.5 L 20 17.5 L 18 15.5 Z M 9.8 20.2 A 2.4 2.4 0 0 0 14.2 20.2",
-      "strokeColor": "$if(si(darkmode)=1, #FFA8A8A8, #FF595959)$",
+      "strokeColor": "$if(si(darkmode)=1, #FFABABAB, #FF555555)$",
       "strokeWidth": 2.0,
       "strokeCap": "round"
     }

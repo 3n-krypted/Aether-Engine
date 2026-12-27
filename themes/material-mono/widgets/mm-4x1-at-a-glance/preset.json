@@ -18,7 +18,7 @@
       "width": 460,
       "height": 100,
       "cornerRadius": 50,
-      "fillColor": "$if(si(darkmode)=1, #FF000000, #FFF4F4F4)$"
+      "fillColor": "$if(si(darkmode)=1, #FF1B1B1B, #FFF3F3F3)$"
     },
     {
       "type": "shape",
@@ -27,7 +27,7 @@
       "y": 14,
       "width": 72,
       "height": 72,
-      "fillColor": "$if(si(darkmode)=1, #FF242424, #FFE2E2E2)$"
+      "fillColor": "$if(si(darkmode)=1, #FF2A2A2A, #FFE8E8E8)$"
     },
     {
       "type": "path",
@@ -65,7 +65,7 @@
       "text": "{{cal_title}}",
       "fontSize": 13,
       "fontWeight": "medium",
-      "color": "$if(si(darkmode)=1, #FFA8A8A8, #FF595959)$",
+      "color": "$if(si(darkmode)=1, #FFABABAB, #FF555555)$",
       "align": "left",
       "verticalAlign": "center",
       "maxLines": 1
@@ -78,7 +78,7 @@
       "width": 158,
       "height": 72,
       "cornerRadius": 36,
-      "fillColor": "$if(si(darkmode)=1, #FF242424, #FFE2E2E2)$"
+      "fillColor": "$if(si(darkmode)=1, #FF2A2A2A, #FFE8E8E8)$"
     },
     {
       "type": "path",
@@ -173,7 +173,7 @@
       "text": "{{weather_cond}}",
       "fontSize": 11.5,
       "fontWeight": "semibold",
-      "color": "$if(si(darkmode)=1, #FFA8A8A8, #FF595959)$",
+      "color": "$if(si(darkmode)=1, #FFABABAB, #FF555555)$",
       "align": "left",
       "verticalAlign": "center",
       "maxLines": 1

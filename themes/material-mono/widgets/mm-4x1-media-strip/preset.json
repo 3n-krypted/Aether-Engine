@@ -18,7 +18,7 @@
       "width": 460,
       "height": 100,
       "cornerRadius": 50,
-      "fillColor": "$if(si(darkmode)=1, #FF000000, #FFF4F4F4)$"
+      "fillColor": "$if(si(darkmode)=1, #FF1B1B1B, #FFF3F3F3)$"
     },
     {
       "type": "shape",
@@ -27,7 +27,7 @@
       "y": 12,
       "width": 76,
       "height": 76,
-      "fillColor": "$if(si(darkmode)=1, #FF242424, #FFE2E2E2)$"
+      "fillColor": "$if(si(darkmode)=1, #FF2A2A2A, #FFE8E8E8)$"
     },
     {
       "type": "path",
@@ -38,7 +38,7 @@
       "viewportWidth": 24,
       "viewportHeight": 24,
       "pathData": "M 10 17.5 L 10 6.2 L 19 4 L 19 15.3 M 10 10 L 19 7.8",
-      "strokeColor": "$if(si(darkmode)=1, #FFA8A8A8, #FF595959)$",
+      "strokeColor": "$if(si(darkmode)=1, #FFABABAB, #FF555555)$",
       "strokeWidth": 2.1,
       "strokeCap": "round"
     },
@@ -51,7 +51,7 @@
       "viewportWidth": 24,
       "viewportHeight": 24,
       "pathData": "M 7.2 15.1 A 2.8 2.4 0 1 0 7.2 19.9 A 2.8 2.4 0 1 0 7.2 15.1 Z",
-      "fillColor": "$if(si(darkmode)=1, #FFA8A8A8, #FF595959)$"
+      "fillColor": "$if(si(darkmode)=1, #FFABABAB, #FF555555)$"
     },
     {
       "type": "path",
@@ -62,7 +62,7 @@
       "viewportWidth": 24,
       "viewportHeight": 24,
       "pathData": "M 16.2 12.9 A 2.8 2.4 0 1 0 16.2 17.7 A 2.8 2.4 0 1 0 16.2 12.9 Z",
-      "fillColor": "$if(si(darkmode)=1, #FFA8A8A8, #FF595959)$"
+      "fillColor": "$if(si(darkmode)=1, #FFABABAB, #FF555555)$"
     },
     {
       "type": "shape",
@@ -105,7 +105,7 @@
       "text": "{{media_artist}}",
       "fontSize": 12.5,
       "fontWeight": "medium",
-      "color": "$if(si(darkmode)=1, #FFA8A8A8, #FF595959)$",
+      "color": "$if(si(darkmode)=1, #FFABABAB, #FF555555)$",
       "align": "left",
       "verticalAlign": "center",
       "maxLines": 1
@@ -117,7 +117,7 @@
       "y": 22,
       "width": 56,
       "height": 56,
-      "fillColor": "$if(si(darkmode)=1, #FF242424, #FFE2E2E2)$"
+      "fillColor": "$if(si(darkmode)=1, #FF2A2A2A, #FFE8E8E8)$"
     },
     {
       "type": "path",
@@ -171,7 +171,7 @@
       "y": 22,
       "width": 56,
       "height": 56,
-      "fillColor": "$if(si(darkmode)=1, #FF242424, #FFE2E2E2)$"
+      "fillColor": "$if(si(darkmode)=1, #FF2A2A2A, #FFE8E8E8)$"
     },
     {
       "type": "path",

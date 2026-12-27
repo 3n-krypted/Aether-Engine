@@ -21,6 +21,7 @@ from xml.sax.saxutils import escape as xml_escape
 
 from PIL import Image, ImageDraw, ImageOps
 
+from generate_wallpaper import encode_wallpaper_jpeg_bytes, generate_wallpapers_for_theme
 from generate_widgets import generate_for_theme
 from pack_widgets import (
     PackagedWidget,
@@ -246,8 +247,22 @@ def build_mtz(
         for pf in icon_paths:
             iz.write(pf, arcname=f"res/drawable-xxhdpi/{pf.name}")
 
-    # Wallpaper (1220x2712 JPEG q=98, subsampling=0)
+    # Wallpaper (1220x2712 JPEG q=98, subsampling=0; preserves pure 'L' grayscale for achromatic themes)
+    wp_style = cfg.get("wallpaperStyle")
     wp_path = resolve_repo_path(cfg.get("wallpaper"), theme_dir)
+    lock_wp_cfg = cfg.get("lockWallpaper")
+    lock_wp_path = resolve_repo_path(lock_wp_cfg, theme_dir) if lock_wp_cfg else None
+
+    if wp_style and (
+        wp_path is None
+        or not wp_path.is_file()
+        or (lock_wp_cfg and (lock_wp_path is None or not lock_wp_path.is_file()))
+    ):
+        gen_home, gen_lock = generate_wallpapers_for_theme(theme_dir, cfg=cfg)
+        wp_path = gen_home
+        if lock_wp_cfg:
+            lock_wp_path = gen_lock
+
     if wp_path and wp_path.is_file():
         wp_img = Image.open(wp_path).convert("RGB")
         if wp_img.size != (1220, 2712):
@@ -255,9 +270,15 @@ def build_mtz(
     else:
         wp_colors = cfg.get("wallpaperGradient", ["#1C1F24", "#0E1013"])
         wp_img = make_gradient_wallpaper(1220, 2712, wp_colors[0], wp_colors[1])
-    wp_buf = io.BytesIO()
-    wp_img.save(wp_buf, format="JPEG", quality=98, subsampling=0)
-    wp_bytes = wp_buf.getvalue()
+    wp_bytes = encode_wallpaper_jpeg_bytes(wp_img, quality=98)
+
+    if lock_wp_path and lock_wp_path.is_file():
+        lock_wp_img = Image.open(lock_wp_path).convert("RGB")
+        if lock_wp_img.size != (1220, 2712):
+            lock_wp_img = ImageOps.fit(lock_wp_img, (1220, 2712), method=Image.Resampling.LANCZOS)
+        lock_wp_bytes = encode_wallpaper_jpeg_bytes(lock_wp_img, quality=98)
+    else:
+        lock_wp_bytes = wp_bytes
 
     # Preview launcher (1080x2400 JPEG)
     prev_path = resolve_repo_path(cfg.get("preview"), theme_dir)
@@ -299,7 +320,7 @@ def build_mtz(
         z.writestr("description.xml", desc_bytes)
         z.writestr("icons", icons_buf.getvalue())
         z.writestr("wallpaper/default_wallpaper.jpg", wp_bytes)
-        z.writestr("wallpaper/default_lock_wallpaper.jpg", wp_bytes)
+        z.writestr("wallpaper/default_lock_wallpaper.jpg", lock_wp_bytes)
         z.writestr("preview/preview_launcher_0.jpg", prev_bytes_out)
         for pw in packaged_widgets:
             z.writestr(f"aether_widgets/{pw.arcname}", pw.data)
@@ -353,7 +374,13 @@ def verify_mtz(mtz_path: Path) -> None:
         wp = Image.open(io.BytesIO(z.read("wallpaper/default_wallpaper.jpg")))
         if wp.size != (1220, 2712):
             raise AssertionError(f"Expected 1220x2712 wallpaper, got {wp.size}")
-        print(f"Wallpaper OK: {wp.size} {wp.mode}")
+        if "wallpaper/default_lock_wallpaper.jpg" in names:
+            lwp = Image.open(io.BytesIO(z.read("wallpaper/default_lock_wallpaper.jpg")))
+            if lwp.size != (1220, 2712):
+                raise AssertionError(f"Expected 1220x2712 lock wallpaper, got {lwp.size}")
+            print(f"Wallpaper OK: home {wp.size} {wp.mode} | lock {lwp.size} {lwp.mode}")
+        else:
+            print(f"Wallpaper OK: {wp.size} {wp.mode}")
 
         widget_count, widget_warnings = verify_bundled_widgets_in_mtz(z)
         if widget_count > 0:

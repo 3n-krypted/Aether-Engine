@@ -97,6 +97,9 @@ IMAGE_EXTS = {".png", ".jpg", ".jpeg", ".webp"}
 ARCHIVE_EXTS = {".aether", ".zip"}
 
 HEX_COLOR_RE = re.compile(r"^#(?:[0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})$")
+DM_COLOR_RE = re.compile(
+    r"^\$if\(\s*si\(darkmode\)\s*=\s*1\s*,\s*(#[0-9A-Fa-f]{6,8})\s*,\s*(#[0-9A-Fa-f]{6,8})\s*\)\$$"
+)
 DRIVE_LETTER_RE = re.compile(r"^[A-Za-z]:")
 URL_SCHEME_RE = re.compile(r"^[A-Za-z][A-Za-z0-9+.-]*://")
 SAFE_SLUG_RE = re.compile(r"[^A-Za-z0-9._-]+")
@@ -439,6 +442,95 @@ def _validate_layer(
                 _validate_layer(child, f"{ctx}.children[{idx}]", available_files, result)
 
 
+def _parse_dm_colors(expr: Any) -> tuple[str, str] | None:
+    """Extract (dark_hex, light_hex) from plain hex or pure $if(si(darkmode)=1, D, L)$."""
+    if not isinstance(expr, str):
+        return None
+    s = expr.strip()
+    if HEX_COLOR_RE.match(s):
+        return (s, s)
+    m = DM_COLOR_RE.match(s)
+    if m:
+        return (m.group(1), m.group(2))
+    return None
+
+
+def _hex_to_rgb01_and_alpha(hex_color: str) -> tuple[float, float, float, float]:
+    h = hex_color.lstrip("#")
+    if len(h) == 6:
+        return (int(h[0:2], 16) / 255.0, int(h[2:4], 16) / 255.0, int(h[4:6], 16) / 255.0, 1.0)
+    return (
+        int(h[2:4], 16) / 255.0,
+        int(h[4:6], 16) / 255.0,
+        int(h[6:8], 16) / 255.0,
+        int(h[0:2], 16) / 255.0,
+    )
+
+
+def _wcag_contrast(fg_hex: str, bg_hex: str) -> float | None:
+    fr, fg, fb, fa = _hex_to_rgb01_and_alpha(fg_hex)
+    br, bg, bb, ba = _hex_to_rgb01_and_alpha(bg_hex)
+    if ba < 0.99 or fa < 0.99:
+        return None
+
+    def _lum(c: tuple[float, float, float]) -> float:
+        def _lin(v: float) -> float:
+            return v / 12.92 if v <= 0.03928 else ((v + 0.055) / 1.055) ** 2.4
+
+        return 0.2126 * _lin(c[0]) + 0.7152 * _lin(c[1]) + 0.0722 * _lin(c[2])
+
+    l1, l2 = _lum((fr, fg, fb)), _lum((br, bg, bb))
+    return (max(l1, l2) + 0.05) / (min(l1, l2) + 0.05)
+
+
+def _check_canvas_contrast(data: dict[str, Any], label: str, result: ValidationResult) -> None:
+    """Warn on static text layers failing WCAG 4.5:1 against their enclosing solid surface."""
+    canvas = data.get("canvas")
+    layers = data.get("layers")
+    if not isinstance(canvas, dict) or not isinstance(layers, list):
+        return
+    base_bg = _parse_dm_colors(canvas.get("backgroundColor"))
+    solid_shapes: list[tuple[float, float, float, float, tuple[str, str]]] = []
+    if base_bg is not None and _hex_to_rgb01_and_alpha(base_bg[0])[3] >= 0.99:
+        cw = float(canvas.get("width", 0) or 0)
+        ch = float(canvas.get("height", 0) or 0)
+        solid_shapes.append((0.0, 0.0, cw, ch, base_bg))
+
+    for i, layer in enumerate(layers):
+        if not isinstance(layer, dict):
+            continue
+        ltype = layer.get("type")
+        lx = layer.get("x")
+        ly = layer.get("y")
+        lw = layer.get("width")
+        lh = layer.get("height")
+        if not all(_is_number(v) for v in (lx, ly, lw, lh)):
+            continue
+        if ltype == "shape" and layer.get("shape") in {"rect", "pill", "circle"}:
+            fill = _parse_dm_colors(layer.get("fillColor"))
+            if fill is not None and _hex_to_rgb01_and_alpha(fill[0])[3] >= 0.99 and _hex_to_rgb01_and_alpha(fill[1])[3] >= 0.99:
+                solid_shapes.append((float(lx), float(ly), float(lw), float(lh), fill))
+        elif ltype == "text":
+            fg = _parse_dm_colors(layer.get("color"))
+            if fg is None:
+                continue
+            cx = float(lx) + float(lw) * 0.5
+            cy = float(ly) + float(lh) * 0.5
+            bg_pair: tuple[str, str] | None = None
+            for sx, sy, sw, sh, sfill in reversed(solid_shapes):
+                if sx <= cx <= sx + sw and sy <= cy <= sy + sh:
+                    bg_pair = sfill
+                    break
+            if bg_pair is None:
+                continue
+            for idx, mode in enumerate(("dark", "light")):
+                ratio = _wcag_contrast(fg[idx], bg_pair[idx])
+                if ratio is not None and ratio < 4.5:
+                    result.warnings.append(
+                        f"{label}: layers[{i}] ({mode}) text {fg[idx]} on {bg_pair[idx]} contrast {ratio:.2f}:1 < 4.5:1"
+                    )
+
+
 def validate_preset_bytes(
     raw_bytes: bytes,
     label: str,
@@ -540,6 +632,7 @@ def validate_preset_bytes(
                 if not isinstance(rval, str) or not rval.strip():
                     result.errors.append(f"{tctx}.action.{rf}: required non-empty string for '{atype}'")
 
+    _check_canvas_contrast(data, label, result)
     return result
 
 

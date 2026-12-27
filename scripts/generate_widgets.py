@@ -58,70 +58,74 @@ BAD_DOUBLE_UNITS = (
 )
 
 # ---------------------------------------------------------------------------
-# Built-In Adaptive Dark / Light Palettes (Strict #AARRGGBB M3 Hierarchy)
+# Built-In Adaptive Dark / Light Palettes (Strict M3 Tone Ladder + WCAG Gate)
 # ---------------------------------------------------------------------------
+# Surface Tones (CIE L*):
+#   Dark : lowest=4, low=10, base=12, high=17, highest=22
+#   Light: lowest=100, low=96, base=94, high=92, highest=90
+# Foreground guarantees across ALL 5 surfaces:
+#   ink / muted / on_pri >= 4.5:1 | outline >= 3.0:1
 BUILT_IN_PALETTES: dict[str, dict[str, tuple[str, str]]] = {
     # Exact match for Material Mono icons (#FFFFFF plates + #000000 glyphs, strict R=G=B)
-    # Dark mode anchors outer cards on true OLED #000000, stepping up in neutral grays.
     "material-mono": {
-        "lowest":  ("#FF000000", "#FFFFFFFF"),
-        "low":     ("#FF000000", "#FFF4F4F4"),
-        "base":    ("#FF141414", "#FFFFFFFF"),
-        "high":    ("#FF242424", "#FFE2E2E2"),
-        "highest": ("#FF343434", "#FFCECECE"),
+        "lowest":  ("#FF0E0E0E", "#FFFFFFFF"),
+        "low":     ("#FF1B1B1B", "#FFF3F3F3"),
+        "base":    ("#FF1F1F1F", "#FFEEEEEE"),
+        "high":    ("#FF2A2A2A", "#FFE8E8E8"),
+        "highest": ("#FF353535", "#FFE2E2E2"),
         "primary": ("#FFFFFFFF", "#FF000000"),
         "on_pri":  ("#FF000000", "#FFFFFFFF"),
         "ink":     ("#FFFFFFFF", "#FF000000"),
-        "muted":   ("#FFA8A8A8", "#FF595959"),
-        "outline": ("#FF666666", "#FF8A8A8A"),
+        "muted":   ("#FFABABAB", "#FF555555"),
+        "outline": ("#FF868686", "#FF727272"),
     },
     "matte-sage": {
-        "lowest":  ("#FF0B0F0D", "#FFFCFEFC"),
-        "low":     ("#FF121815", "#FFF0F4F1"),
-        "base":    ("#FF1A221E", "#FFFAFDFB"),
-        "high":    ("#FF242E29", "#FFDFE7E1"),
-        "highest": ("#FF323E38", "#FFC9D5CD"),
-        "primary": ("#FFB8D4C2", "#FF2E4D3C"),
-        "on_pri":  ("#FF0B1F14", "#FFFFFFFF"),
-        "ink":     ("#FFF2F6F3", "#FF121714"),
-        "muted":   ("#FFA0AEA6", "#FF4E5B53"),
-        "outline": ("#FF627068", "#FF818F87"),
+        "lowest":  ("#FF0B0F0D", "#FFFFFFFF"),
+        "low":     ("#FF151D19", "#FFF1F4F3"),
+        "base":    ("#FF18221C", "#FFEBEFEC"),
+        "high":    ("#FF202D25", "#FFE4E9E6"),
+        "highest": ("#FF29382F", "#FFDDE4E0"),
+        "primary": ("#FFB2D4C0", "#FF2F533E"),
+        "on_pri":  ("#FF14231A", "#FFFFFFFF"),
+        "ink":     ("#FFEFF1F0", "#FF181C1A"),
+        "muted":   ("#FFA0AEA6", "#FF4B5850"),
+        "outline": ("#FF778B7F", "#FF65766C"),
     },
     "ocean": {
-        "lowest":  ("#FF0A0E14", "#FFFCFDFE"),
-        "low":     ("#FF111821", "#FFEFF4FA"),
-        "base":    ("#FF18222F", "#FFFAFCFF"),
-        "high":    ("#FF222F40", "#FFDDE6F1"),
-        "highest": ("#FF2E3F54", "#FFC5D3E4"),
-        "primary": ("#FFACCDF2", "#FF1D4D82"),
-        "on_pri":  ("#FF081F38", "#FFFFFFFF"),
-        "ink":     ("#FFF2F6FB", "#FF10161D"),
-        "muted":   ("#FF9CAABC", "#FF4D5C6E"),
-        "outline": ("#FF5D6D80", "#FF7E8FA3"),
+        "lowest":  ("#FF0C0E12", "#FFFFFFFF"),
+        "low":     ("#FF171C22", "#FFF2F4F5"),
+        "base":    ("#FF1A2027", "#FFECEEF1"),
+        "high":    ("#FF232B34", "#FFE5E8EC"),
+        "highest": ("#FF2C3641", "#FFDFE3E7"),
+        "primary": ("#FFB8CEE8", "#FF264D79"),
+        "on_pri":  ("#FF14202F", "#FFFFFFFF"),
+        "ink":     ("#FFEFF1F2", "#FF191C1F"),
+        "muted":   ("#FFA4ACB5", "#FF4E565F"),
+        "outline": ("#FF7C8794", "#FF68737F"),
     },
     "plum": {
-        "lowest":  ("#FF0E0B12", "#FFFEFCFF"),
-        "low":     ("#FF16121C", "#FFF4EFF8"),
-        "base":    ("#FF201A29", "#FFFDFBFF"),
-        "high":    ("#FF2C2438", "#FFE6DDF0"),
-        "highest": ("#FF3B304A", "#FFD2C5E0"),
-        "primary": ("#FFD7BEEB", "#FF5B387A"),
-        "on_pri":  ("#FF251038", "#FFFFFFFF"),
-        "ink":     ("#FFF6F2FA", "#FF16111C"),
-        "muted":   ("#FFA99EB8", "#FF5A4E69"),
-        "outline": ("#FF6B5F7A", "#FF8C7F9C"),
+        "lowest":  ("#FF100D13", "#FFFFFFFF"),
+        "low":     ("#FF1F1924", "#FFF4F3F6"),
+        "base":    ("#FF241D2A", "#FFEFEDF1"),
+        "high":    ("#FF2F2637", "#FFEAE7EC"),
+        "highest": ("#FF3C3045", "#FFE5E1E8"),
+        "primary": ("#FFD8C5E8", "#FF63368A"),
+        "on_pri":  ("#FF291838", "#FFFFFFFF"),
+        "ink":     ("#FFF1F0F3", "#FF1D1A20"),
+        "muted":   ("#FFB0A8B7", "#FF5A5162"),
+        "outline": ("#FF8D8297", "#FF796E83"),
     },
     "amber": {
-        "lowest":  ("#FF110E0A", "#FFFFFEFB"),
-        "low":     ("#FF1A1610", "#FFF7F3EC"),
-        "base":    ("#FF251F17", "#FFFFFDFA"),
-        "high":    ("#FF322A1F", "#FFEBE3D5"),
-        "highest": ("#FF42382A", "#FFD9CEBC"),
-        "primary": ("#FFEDC88A", "#FF734F12"),
-        "on_pri":  ("#FF2B1B03", "#FFFFFFFF"),
-        "ink":     ("#FFF9F5EE", "#FF1A150F"),
-        "muted":   ("#FFB5AC9E", "#FF63594C"),
-        "outline": ("#FF756B5D", "#FF94897A"),
+        "lowest":  ("#FF100E0B", "#FFFFFFFF"),
+        "low":     ("#FF1F1B15", "#FFF5F3F2"),
+        "base":    ("#FF231F18", "#FFEFEEEB"),
+        "high":    ("#FF2F2921", "#FFEAE8E4"),
+        "highest": ("#FF3B3429", "#FFE5E2DE"),
+        "primary": ("#FFE3C8A0", "#FF62461C"),
+        "on_pri":  ("#FF271E11", "#FFFFFFFF"),
+        "ink":     ("#FFF2F0EF", "#FF1D1B18"),
+        "muted":   ("#FFB1AAA1", "#FF5A544B"),
+        "outline": ("#FF8E8578", "#FF797165"),
     },
 }
 
@@ -166,39 +170,150 @@ def _contrast_ratio(rgb1: tuple[float, float, float], rgb2: tuple[float, float, 
     return (hi + 0.05) / (lo + 0.05)
 
 
+def _tone_to_y(tone: float) -> float:
+    return ((tone + 16.0) / 116.0) ** 3 if tone > 8.0 else tone / 903.3
+
+
+def _luminance_to_tone(y: float) -> float:
+    return 116.0 * (y ** (1.0 / 3.0)) - 16.0 if y > 0.008856 else 903.3 * y
+
+
+def _tone_hex(tone: float, h: float, s: float) -> str:
+    """Solve HLS lightness via binary search to match exact CIE L* relative luminance."""
+    target_y = _tone_to_y(max(0.0, min(100.0, tone)))
+    if target_y <= 0.0:
+        return "#FF000000"
+    if target_y >= 1.0:
+        return "#FFFFFFFF"
+    sat = max(0.0, min(1.0, s))
+    lo, hi = 0.0, 1.0
+    for _ in range(40):
+        mid = (lo + hi) * 0.5
+        rgb = colorsys.hls_to_rgb(h % 1.0, mid, sat)
+        if _rel_luminance(rgb) < target_y:
+            lo = mid
+        else:
+            hi = mid
+    r, g, b = colorsys.hls_to_rgb(h % 1.0, (lo + hi) * 0.5, sat)
+    return f"#FF{int(round(r * 255)):02X}{int(round(g * 255)):02X}{int(round(b * 255)):02X}"
+
+
+def _clamp_fg_tone(
+    h: float,
+    s: float,
+    start_tone: float,
+    surfaces: tuple[str, ...],
+    min_ratio: float,
+    direction: int,
+) -> str:
+    """Step tone brighter (+1) or darker (-1) until min_ratio passes against all surfaces."""
+    surf_rgbs = [_hex_to_rgb01(c) for c in surfaces]
+    tone = start_tone
+    while 0.0 <= tone <= 100.0:
+        cand = _tone_hex(tone, h, s)
+        cand_rgb = _hex_to_rgb01(cand)
+        if all(_contrast_ratio(cand_rgb, bg) >= min_ratio for bg in surf_rgbs):
+            return cand
+        tone += direction
+    return "#FFFFFFFF" if direction > 0 else "#FF000000"
+
+
 def _best_on_color(bg_argb: str, hue: float, dark_sat: float) -> str:
     bg_rgb = _hex_to_rgb01(bg_argb)
-    dark_cand = _hls_to_argb(hue, 0.09, min(dark_sat, 0.35))
+    dark_cand = _tone_hex(12.0, hue, min(dark_sat, 0.40))
     light_cand = "#FFFFFFFF"
     c_dark = _contrast_ratio(bg_rgb, _hex_to_rgb01(dark_cand))
     c_light = _contrast_ratio(bg_rgb, (1.0, 1.0, 1.0))
-    return dark_cand if c_dark >= c_light else light_cand
+    best = dark_cand if c_dark >= c_light else light_cand
+    if _contrast_ratio(bg_rgb, _hex_to_rgb01(best)) < 4.5:
+        best = "#FF000000" if c_dark >= c_light else "#FFFFFFFF"
+    return best
+
+
+def audit_palette_contrast(roles: dict[str, tuple[str, str]], name: str = "palette") -> list[str]:
+    """Return error strings if M3 surface ordering or WCAG contrast floors fail."""
+    errors: list[str] = []
+    surface_roles = ("lowest", "low", "base", "high", "highest")
+    for idx, mode in enumerate(("dark", "light")):
+        tones = [_luminance_to_tone(_rel_luminance(_hex_to_rgb01(roles[r][idx]))) for r in surface_roles]
+        if mode == "dark":
+            if not all(tones[i] < tones[i + 1] for i in range(len(tones) - 1)):
+                errors.append(
+                    f"{name} ({mode}): surface tones must strictly increase lowest<low<base<high<highest, got {[round(t, 1) for t in tones]}"
+                )
+        else:
+            if not all(tones[i] > tones[i + 1] for i in range(len(tones) - 1)):
+                errors.append(
+                    f"{name} ({mode}): surface tones must strictly decrease lowest>low>base>high>highest, got {[round(t, 1) for t in tones]}"
+                )
+
+        for fg_role, min_cr in (("ink", 4.5), ("muted", 4.5), ("outline", 3.0)):
+            fg_rgb = _hex_to_rgb01(roles[fg_role][idx])
+            for bg_role in surface_roles:
+                bg_rgb = _hex_to_rgb01(roles[bg_role][idx])
+                ratio = _contrast_ratio(fg_rgb, bg_rgb)
+                if ratio < min_cr:
+                    errors.append(
+                        f"{name} ({mode}): {fg_role}({roles[fg_role][idx]}) on {bg_role}({roles[bg_role][idx]}) contrast {ratio:.2f}:1 < {min_cr:.1f}:1"
+                    )
+
+        pr = _contrast_ratio(_hex_to_rgb01(roles["on_pri"][idx]), _hex_to_rgb01(roles["primary"][idx]))
+        if pr < 4.5:
+            errors.append(
+                f"{name} ({mode}): on_pri({roles['on_pri'][idx]}) on primary({roles['primary'][idx]}) contrast {pr:.2f}:1 < 4.5:1"
+            )
+    return errors
 
 
 def palette_from_accent(accent_hex: str) -> dict[str, tuple[str, str]]:
-    """Derive a balanced 10-role Dark/Light M3 palette from a single accent hex."""
+    """Derive a strict M3 10-role Dark/Light palette with guaranteed WCAG contrast."""
     r, g, b = _hex_to_rgb01(accent_hex)
     h, _l, s = colorsys.rgb_to_hls(r, g, b)
     if s <= 0.04:
         return dict(BUILT_IN_PALETTES["material-mono"])
 
-    surf_s = min(s * 0.45, 0.22)
-    light_surf_s = min(s * 0.40, 0.18)
-    pri_s = max(0.32, min(s, 0.72))
+    surf_s = min(s * 0.40, 0.20)
+    light_surf_s = surf_s * 0.70
+    text_s = surf_s * 0.50
+    pri_s = max(0.32, min(s, 0.68))
 
-    pri_dark = _hls_to_argb(h, 0.78, pri_s)
-    pri_light = _hls_to_argb(h, 0.34, pri_s)
+    d_surfs = (
+        _tone_hex(4.0, h, surf_s),
+        _tone_hex(10.0, h, surf_s),
+        _tone_hex(12.0, h, surf_s),
+        _tone_hex(17.0, h, surf_s),
+        _tone_hex(22.0, h, surf_s),
+    )
+    l_surfs = (
+        "#FFFFFFFF",
+        _tone_hex(96.0, h, light_surf_s),
+        _tone_hex(94.0, h, light_surf_s),
+        _tone_hex(92.0, h, light_surf_s),
+        _tone_hex(90.0, h, light_surf_s),
+    )
+
+    pri_dark = _tone_hex(82.0, h, pri_s)
+    pri_light = _tone_hex(32.0, h, pri_s)
     return {
-        "lowest":  (_hls_to_argb(h, 0.045, surf_s), "#FFFFFFFF"),
-        "low":     (_hls_to_argb(h, 0.085, surf_s), _hls_to_argb(h, 0.955, light_surf_s)),
-        "base":    (_hls_to_argb(h, 0.125, surf_s), _hls_to_argb(h, 0.985, light_surf_s)),
-        "high":    (_hls_to_argb(h, 0.175, surf_s), _hls_to_argb(h, 0.895, light_surf_s)),
-        "highest": (_hls_to_argb(h, 0.235, surf_s), _hls_to_argb(h, 0.825, light_surf_s)),
+        "lowest":  (d_surfs[0], l_surfs[0]),
+        "low":     (d_surfs[1], l_surfs[1]),
+        "base":    (d_surfs[2], l_surfs[2]),
+        "high":    (d_surfs[3], l_surfs[3]),
+        "highest": (d_surfs[4], l_surfs[4]),
         "primary": (pri_dark, pri_light),
         "on_pri":  (_best_on_color(pri_dark, h, pri_s), _best_on_color(pri_light, h, pri_s)),
-        "ink":     (_hls_to_argb(h, 0.96, 0.14), _hls_to_argb(h, 0.08, 0.18)),
-        "muted":   (_hls_to_argb(h, 0.67, 0.14), _hls_to_argb(h, 0.35, 0.16)),
-        "outline": (_hls_to_argb(h, 0.44, 0.14), _hls_to_argb(h, 0.56, 0.14)),
+        "ink": (
+            _clamp_fg_tone(h, text_s, 95.0, d_surfs, 4.5, +1),
+            _clamp_fg_tone(h, text_s, 10.0, l_surfs, 4.5, -1),
+        ),
+        "muted": (
+            _clamp_fg_tone(h, text_s, 70.0, d_surfs, 4.5, +1),
+            _clamp_fg_tone(h, text_s, 36.0, l_surfs, 4.5, -1),
+        ),
+        "outline": (
+            _clamp_fg_tone(h, text_s, 56.0, d_surfs, 3.0, +1),
+            _clamp_fg_tone(h, text_s, 48.0, l_surfs, 3.0, -1),
+        ),
     }
 
 
@@ -252,6 +367,9 @@ def resolve_palette(
             else:
                 raise ValueError(f"widgetPalette.{role} must be '#HEX' or [darkHex, lightHex]")
 
+    contrast_errors = audit_palette_contrast(base, name=palette_arg or str(raw_wp or raw_accent or "palette"))
+    if contrast_errors:
+        raise ValueError("Palette failed M3 tone/WCAG audit:\n  - " + "\n  - ".join(contrast_errors))
     return base
 
 
@@ -751,7 +869,7 @@ def build_all_20(p: PaletteTheme) -> list[dict[str, Any]]:
         "canvas": {"width": 460, "height": 100, "cornerRadius": 50, "backgroundColor": "#00000000"},
         "layers": [
             shape_rect(0, 0, 460, 100, 50, dm("low")),
-            shape_rect(12, 12, 268, 76, 38, dm("base")),
+            shape_rect(12, 12, 268, 76, 38, dm("lowest")),
             icon_stroke("search", 32, 35, 30, dm("muted"), sw=2.3),
             txt(74, 34, 180, 32, "Search", 20, "medium", dm("muted"), align="left", valign="center"),
             shape_circle(288, 12, 76, dm("primary")),

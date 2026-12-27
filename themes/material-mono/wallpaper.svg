@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1220" height="2712" viewBox="0 0 1220 2712">
+  <title>Material Mono - Home (m3-geo)</title>
+  <rect x="0" y="0" width="1220" height="2712" fill="#0E0E0E" />
+  <circle cx="1540" cy="-100" r="430" fill="#1B1B1B" />
+  <path d="M 1523.53 371.71 A 472 472 0 0 1 1069.15 -132.93" fill="none" stroke="#353535" stroke-width="3" stroke-linecap="round" />
+  <circle cx="80" cy="2760" r="1290" fill="#1B1B1B" />
+  <circle cx="80" cy="2760" r="1010" fill="#0E0E0E" />
+  <circle cx="80" cy="2760" r="976" fill="#2A2A2A" />
+  <circle cx="80" cy="2760" r="710" fill="#0E0E0E" />
+  <circle cx="80" cy="2760" r="676" fill="#353535" />
+  <path d="M -107.61 1425.12 A 1348 1348 0 0 1 1362.02 2343.45" fill="none" stroke="#353535" stroke-width="3" stroke-linecap="round" />
+  <circle cx="1220" cy="2760" r="514" fill="#0E0E0E" />
+  <circle cx="1220" cy="2760" r="480" fill="#2A2A2A" />
+</svg>

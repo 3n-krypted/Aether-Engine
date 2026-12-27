@@ -18,7 +18,7 @@
       "width": 460,
       "height": 100,
       "cornerRadius": 50,
-      "fillColor": "$if(si(darkmode)=1, #FF000000, #FFF4F4F4)$"
+      "fillColor": "$if(si(darkmode)=1, #FF1B1B1B, #FFF3F3F3)$"
     },
     {
       "type": "shape",
@@ -28,7 +28,7 @@
       "width": 268,
       "height": 76,
       "cornerRadius": 38,
-      "fillColor": "$if(si(darkmode)=1, #FF141414, #FFFFFFFF)$"
+      "fillColor": "$if(si(darkmode)=1, #FF0E0E0E, #FFFFFFFF)$"
     },
     {
       "type": "path",
@@ -39,7 +39,7 @@
       "viewportWidth": 24,
       "viewportHeight": 24,
       "pathData": "M 10.5 4 A 6.5 6.5 0 1 0 10.5 17 A 6.5 6.5 0 1 0 10.5 4 Z M 15.4 15.4 L 20.5 20.5",
-      "strokeColor": "$if(si(darkmode)=1, #FFA8A8A8, #FF595959)$",
+      "strokeColor": "$if(si(darkmode)=1, #FFABABAB, #FF555555)$",
       "strokeWidth": 2.3,
       "strokeCap": "round"
     },
@@ -52,7 +52,7 @@
       "text": "Search",
       "fontSize": 20,
       "fontWeight": "medium",
-      "color": "$if(si(darkmode)=1, #FFA8A8A8, #FF595959)$",
+      "color": "$if(si(darkmode)=1, #FFABABAB, #FF555555)$",
       "align": "left",
       "verticalAlign": "center",
       "maxLines": 1
@@ -84,7 +84,7 @@
       "y": 12,
       "width": 76,
       "height": 76,
-      "fillColor": "$if(si(darkmode)=1, #FF242424, #FFE2E2E2)$"
+      "fillColor": "$if(si(darkmode)=1, #FF2A2A2A, #FFE8E8E8)$"
     },
     {
       "type": "path",
