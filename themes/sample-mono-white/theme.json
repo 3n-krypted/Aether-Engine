@@ -11,5 +11,8 @@
   "iconPattern": "samples/white_squircle_base.png",
   "fallbackFilter": "light",
   "wallpaper": "wallpaper.jpg",
-  "wallpaperGradient": ["#2A2F38", "#111318"]
+  "wallpaperGradient": ["#2A2F38", "#111318"],
+  "widgetPalette": "mono-white",
+  "widgetIdPrefix": "mp",
+  "exportWidgetPack": true
 }

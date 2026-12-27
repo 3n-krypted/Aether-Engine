@@ -1,0 +1,220 @@
+{
+  "schemaVersion": 2,
+  "id": "mp-4x1-toggles-trio",
+  "name": "Connectivity Trio",
+  "author": "MTZ-Engine",
+  "canvas": {
+    "width": 460,
+    "height": 100,
+    "cornerRadius": 28,
+    "backgroundColor": "#00000000"
+  },
+  "layers": [
+    {
+      "type": "shape",
+      "shape": "rect",
+      "x": 0,
+      "y": 0,
+      "width": 460,
+      "height": 100,
+      "cornerRadius": 28,
+      "fillColor": "$if(si(darkmode)=1, #FF141414, #FFF4F4F4)$"
+    },
+    {
+      "type": "shape",
+      "shape": "rect",
+      "x": 10,
+      "y": 10,
+      "width": 141,
+      "height": 80,
+      "cornerRadius": 18,
+      "fillColor": "$if(nc(wifi)=1, if(si(darkmode)=1, #FFFFFFFF, #FF000000), if(si(darkmode)=1, #FF282828, #FFE2E2E2))$"
+    },
+    {
+      "type": "path",
+      "x": 45,
+      "y": 37,
+      "width": 26,
+      "height": 26,
+      "viewportWidth": 24,
+      "viewportHeight": 24,
+      "pathData": "M 2.8 9.2 C 8.0 4.5 16.0 4.5 21.2 9.2 M 6.0 12.8 C 9.4 9.7 14.6 9.7 18.0 12.8 M 9.3 16.3 C 10.8 14.9 13.2 14.9 14.7 16.3",
+      "strokeColor": "$if(nc(wifi)=1, if(si(darkmode)=1, #FF000000, #FFFFFFFF), if(si(darkmode)=1, #FFA8A8A8, #FF595959))$",
+      "strokeWidth": 2.2,
+      "strokeCap": "round"
+    },
+    {
+      "type": "path",
+      "x": 45,
+      "y": 37,
+      "width": 26,
+      "height": 26,
+      "viewportWidth": 24,
+      "viewportHeight": 24,
+      "pathData": "M 12 18.2 A 1.35 1.35 0 1 0 12 20.9 A 1.35 1.35 0 1 0 12 18.2 Z",
+      "fillColor": "$if(nc(wifi)=1, if(si(darkmode)=1, #FF000000, #FFFFFFFF), if(si(darkmode)=1, #FFA8A8A8, #FF595959))$"
+    },
+    {
+      "type": "text",
+      "x": 80,
+      "y": 27,
+      "width": 56,
+      "height": 22,
+      "text": "Wi-Fi",
+      "fontSize": 14,
+      "fontWeight": "bold",
+      "color": "$if(nc(wifi)=1, if(si(darkmode)=1, #FF000000, #FFFFFFFF), if(si(darkmode)=1, #FFFFFFFF, #FF000000))$",
+      "align": "left",
+      "verticalAlign": "center",
+      "maxLines": 1
+    },
+    {
+      "type": "text",
+      "x": 80,
+      "y": 50,
+      "width": 56,
+      "height": 20,
+      "text": "{{wifi_toggle_state}}",
+      "fontSize": 12,
+      "fontWeight": "medium",
+      "color": "$if(nc(wifi)=1, if(si(darkmode)=1, #FF000000, #FFFFFFFF), if(si(darkmode)=1, #FFA8A8A8, #FF595959))$",
+      "align": "left",
+      "verticalAlign": "center",
+      "maxLines": 1
+    },
+    {
+      "type": "shape",
+      "shape": "rect",
+      "x": 159,
+      "y": 10,
+      "width": 142,
+      "height": 80,
+      "cornerRadius": 18,
+      "fillColor": "$if(nc(bt)=1, if(si(darkmode)=1, #FFFFFFFF, #FF000000), if(si(darkmode)=1, #FF282828, #FFE2E2E2))$"
+    },
+    {
+      "type": "path",
+      "x": 178,
+      "y": 37,
+      "width": 26,
+      "height": 26,
+      "viewportWidth": 24,
+      "viewportHeight": 24,
+      "pathData": "M 12 3 L 17.5 7.8 L 7.2 16.5 M 12 3 L 12 21 L 17.5 16.2 L 7.2 7.5",
+      "strokeColor": "$if(nc(bt)=1, if(si(darkmode)=1, #FF000000, #FFFFFFFF), if(si(darkmode)=1, #FFA8A8A8, #FF595959))$",
+      "strokeWidth": 2.1,
+      "strokeCap": "round"
+    },
+    {
+      "type": "text",
+      "x": 210,
+      "y": 27,
+      "width": 78,
+      "height": 22,
+      "text": "Bluetooth",
+      "fontSize": 13.5,
+      "fontWeight": "bold",
+      "color": "$if(nc(bt)=1, if(si(darkmode)=1, #FF000000, #FFFFFFFF), if(si(darkmode)=1, #FFFFFFFF, #FF000000))$",
+      "align": "left",
+      "verticalAlign": "center",
+      "maxLines": 1
+    },
+    {
+      "type": "text",
+      "x": 210,
+      "y": 50,
+      "width": 78,
+      "height": 20,
+      "text": "{{bluetooth_state}}",
+      "fontSize": 12,
+      "fontWeight": "medium",
+      "color": "$if(nc(bt)=1, if(si(darkmode)=1, #FF000000, #FFFFFFFF), if(si(darkmode)=1, #FFA8A8A8, #FF595959))$",
+      "align": "left",
+      "verticalAlign": "center",
+      "maxLines": 1
+    },
+    {
+      "type": "shape",
+      "shape": "rect",
+      "x": 309,
+      "y": 10,
+      "width": 141,
+      "height": 80,
+      "cornerRadius": 18,
+      "fillColor": "$if(nc(data)=1, if(si(darkmode)=1, #FFFFFFFF, #FF000000), if(si(darkmode)=1, #FF282828, #FFE2E2E2))$"
+    },
+    {
+      "type": "path",
+      "x": 347,
+      "y": 37,
+      "width": 26,
+      "height": 26,
+      "viewportWidth": 24,
+      "viewportHeight": 24,
+      "pathData": "M 8 19 L 8 6 M 4.8 9.2 L 8 6 L 11.2 9.2 M 16 5 L 16 18 M 12.8 14.8 L 16 18 L 19.2 14.8",
+      "strokeColor": "$if(nc(data)=1, if(si(darkmode)=1, #FF000000, #FFFFFFFF), if(si(darkmode)=1, #FFA8A8A8, #FF595959))$",
+      "strokeWidth": 2.1,
+      "strokeCap": "round"
+    },
+    {
+      "type": "text",
+      "x": 381,
+      "y": 27,
+      "width": 56,
+      "height": 22,
+      "text": "Data",
+      "fontSize": 14,
+      "fontWeight": "bold",
+      "color": "$if(nc(data)=1, if(si(darkmode)=1, #FF000000, #FFFFFFFF), if(si(darkmode)=1, #FFFFFFFF, #FF000000))$",
+      "align": "left",
+      "verticalAlign": "center",
+      "maxLines": 1
+    },
+    {
+      "type": "text",
+      "x": 381,
+      "y": 50,
+      "width": 56,
+      "height": 20,
+      "text": "{{data_state}}",
+      "fontSize": 12,
+      "fontWeight": "medium",
+      "color": "$if(nc(data)=1, if(si(darkmode)=1, #FF000000, #FFFFFFFF), if(si(darkmode)=1, #FFA8A8A8, #FF595959))$",
+      "align": "left",
+      "verticalAlign": "center",
+      "maxLines": 1
+    }
+  ],
+  "touchZones": [
+    {
+      "id": "wifi_toggle",
+      "x": 0,
+      "y": 0,
+      "width": 153,
+      "height": 100,
+      "action": {
+        "type": "toggle_wifi"
+      }
+    },
+    {
+      "id": "bt_toggle",
+      "x": 153,
+      "y": 0,
+      "width": 154,
+      "height": 100,
+      "action": {
+        "type": "toggle_bluetooth"
+      }
+    },
+    {
+      "id": "data_toggle",
+      "x": 307,
+      "y": 0,
+      "width": 153,
+      "height": 100,
+      "action": {
+        "type": "toggle_data"
+      }
+    }
+  ]
+}

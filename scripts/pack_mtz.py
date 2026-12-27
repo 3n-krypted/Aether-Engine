@@ -21,6 +21,7 @@ from xml.sax.saxutils import escape as xml_escape
 
 from PIL import Image, ImageDraw, ImageOps
 
+from generate_widgets import generate_for_theme
 from pack_widgets import (
     PackagedWidget,
     collect_and_pack_widgets,
@@ -188,7 +189,7 @@ def build_mtz(
     if not cfg_path.is_file():
         raise FileNotFoundError(f"Missing theme config: {cfg_path}")
 
-    cfg = json.loads(cfg_path.read_text(encoding="utf-8"))
+    cfg = json.loads(cfg_path.read_text(encoding="utf-8-sig"))
     title = str(cfg.get("title", theme_dir.name))
     slug = str(cfg.get("outputName", title.replace(" ", "_")))
     if not slug.lower().endswith(".mtz"):
@@ -278,7 +279,13 @@ def build_mtz(
             raise FileNotFoundError(f"Widgets directory not found: {raw_widgets_dir}")
     else:
         default_widgets_dir = theme_dir / "widgets"
-        widgets_dir = default_widgets_dir if default_widgets_dir.is_dir() else None
+        has_existing = default_widgets_dir.is_dir() and any(default_widgets_dir.iterdir())
+        if has_existing:
+            widgets_dir = default_widgets_dir
+        elif any(k in cfg for k in ("widgetPalette", "widgetAccent", "widgetBase")):
+            widgets_dir = generate_for_theme(theme_dir, cfg=cfg)
+        else:
+            widgets_dir = None
 
     packaged_widgets: list[PackagedWidget] = []
     if widgets_dir is not None:

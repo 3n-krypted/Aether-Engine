@@ -1,0 +1,113 @@
+{
+  "schemaVersion": 2,
+  "id": "mp-2x2-battery-card",
+  "name": "Battery Meter",
+  "author": "MTZ-Engine",
+  "canvas": {
+    "width": 200,
+    "height": 200,
+    "cornerRadius": 28,
+    "backgroundColor": "#00000000"
+  },
+  "layers": [
+    {
+      "type": "shape",
+      "shape": "rect",
+      "x": 0,
+      "y": 0,
+      "width": 200,
+      "height": 200,
+      "cornerRadius": 28,
+      "fillColor": "$if(si(darkmode)=1, #FF141414, #FFF4F4F4)$"
+    },
+    {
+      "type": "text",
+      "x": 18,
+      "y": 24,
+      "width": 110,
+      "height": 18,
+      "text": "Battery",
+      "fontSize": 11.5,
+      "fontWeight": "semibold",
+      "color": "$if(si(darkmode)=1, #FFA8A8A8, #FF595959)$",
+      "align": "left",
+      "verticalAlign": "center",
+      "maxLines": 1,
+      "letterSpacing": 0.08,
+      "uppercase": true
+    },
+    {
+      "type": "shape",
+      "shape": "circle",
+      "x": 142,
+      "y": 16,
+      "width": 40,
+      "height": 40,
+      "fillColor": "$if(bi(charging)=1, if(si(darkmode)=1, #FFFFFFFF, #FF000000), if(si(darkmode)=1, #FF282828, #FFE2E2E2))$"
+    },
+    {
+      "type": "path",
+      "x": 151,
+      "y": 25,
+      "width": 22,
+      "height": 22,
+      "viewportWidth": 24,
+      "viewportHeight": 24,
+      "pathData": "M 13.5 2 L 4.5 13.5 L 11.2 13.5 L 10.2 22 L 19.5 10.5 L 12.8 10.5 Z",
+      "fillColor": "$if(bi(charging)=1, if(si(darkmode)=1, #FF000000, #FFFFFFFF), if(si(darkmode)=1, #FFFFFFFF, #FF000000))$"
+    },
+    {
+      "type": "text",
+      "x": 16,
+      "y": 51,
+      "width": 168,
+      "height": 66,
+      "text": "{{battery}}%",
+      "fontSize": 46,
+      "fontWeight": "black",
+      "color": "$if(si(darkmode)=1, #FFFFFFFF, #FF000000)$",
+      "align": "left",
+      "verticalAlign": "center",
+      "maxLines": 1
+    },
+    {
+      "type": "text",
+      "x": 18,
+      "y": 116,
+      "width": 164,
+      "height": 22,
+      "text": "{{battery_state}} · {{battery_temp}}",
+      "fontSize": 12.5,
+      "fontWeight": "medium",
+      "color": "$if(si(darkmode)=1, #FFA8A8A8, #FF595959)$",
+      "align": "left",
+      "verticalAlign": "center",
+      "maxLines": 1
+    },
+    {
+      "type": "shape",
+      "shape": "bar",
+      "x": 16,
+      "y": 154,
+      "width": 168,
+      "height": 26,
+      "cornerRadius": 13,
+      "fillColor": "$if(si(darkmode)=1, #FFFFFFFF, #FF000000)$",
+      "trackColor": "$if(si(darkmode)=1, #FF383838, #FFCECECE)$",
+      "progressToken": "{{battery_pct}}"
+    }
+  ],
+  "touchZones": [
+    {
+      "id": "battery_open",
+      "x": 0,
+      "y": 0,
+      "width": 200,
+      "height": 200,
+      "action": {
+        "type": "open_uri",
+        "uri": "aether://battery"
+      }
+    }
+  ]
+}
