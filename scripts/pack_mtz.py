@@ -2,7 +2,7 @@
 """MTZ-Engine: Cross-platform Xiaomi / HyperOS .mtz builder & verifier.
 
 Usage:
-    python scripts/pack_mtz.py themes/sample-mono-white
+    python scripts/pack_mtz.py themes/material-mono
     python scripts/pack_mtz.py themes/my-theme --out output/MY_THEME.mtz
     python scripts/pack_mtz.py --verify output/MY_THEME.mtz
 """
@@ -379,7 +379,7 @@ def main() -> int:
         return 0
 
     if not args.theme_dir:
-        parser.error("Provide a theme directory (e.g. themes/sample-mono-white) or --verify <file.mtz>")
+        parser.error("Provide a theme directory (e.g. themes/material-mono) or --verify <file.mtz>")
 
     out_path = Path(args.out) if args.out else None
     built = build_mtz(

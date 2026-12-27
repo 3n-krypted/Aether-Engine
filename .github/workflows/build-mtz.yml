@@ -6,7 +6,7 @@ on:
       theme_dir:
         description: "Theme directory containing theme.json"
         required: true
-        default: "themes/sample-mono-white"
+        default: "themes/material-mono"
   push:
     branches:
       - main

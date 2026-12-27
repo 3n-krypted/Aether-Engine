@@ -6,14 +6,14 @@ Generates 20 curated, Pixel-inspired Aether widgets (4 per registered Android sl
 
 Usage:
     # Generate from a theme folder (reads theme.json author/widgetPalette/widgetAccent)
-    python scripts/generate_widgets.py themes/sample-mono-white
+    python scripts/generate_widgets.py themes/material-mono
 
     # Generate with a built-in palette or single accent hex into any widgets dir
     python scripts/generate_widgets.py --out themes/my-sage/widgets --palette matte-sage
     python scripts/generate_widgets.py --out themes/my-blue/widgets --accent "#7DA6D6" --id-prefix blue
 
     # Also render Dark/Light contact-sheet PNG previews (requires Pillow)
-    python scripts/generate_widgets.py themes/sample-mono-white --preview --preview-dir output
+    python scripts/generate_widgets.py themes/material-mono --preview --preview-dir output
 """
 
 from __future__ import annotations
@@ -61,8 +61,8 @@ BAD_DOUBLE_UNITS = (
 # Built-In Adaptive Dark / Light Palettes (Strict #AARRGGBB M3 Hierarchy)
 # ---------------------------------------------------------------------------
 BUILT_IN_PALETTES: dict[str, dict[str, tuple[str, str]]] = {
-    # Exact match for Mono White Icons (#FFFFFF plates + #000000 glyphs, strict R=G=B)
-    "mono-white": {
+    # Exact match for Material Mono icons (#FFFFFF plates + #000000 glyphs, strict R=G=B)
+    "material-mono": {
         "lowest":  ("#FF0A0A0A", "#FFFFFFFF"),
         "low":     ("#FF141414", "#FFF4F4F4"),
         "base":    ("#FF1E1E1E", "#FFFFFFFF"),
@@ -179,7 +179,7 @@ def palette_from_accent(accent_hex: str) -> dict[str, tuple[str, str]]:
     r, g, b = _hex_to_rgb01(accent_hex)
     h, _l, s = colorsys.rgb_to_hls(r, g, b)
     if s <= 0.04:
-        return dict(BUILT_IN_PALETTES["mono-white"])
+        return dict(BUILT_IN_PALETTES["material-mono"])
 
     surf_s = min(s * 0.45, 0.22)
     light_surf_s = min(s * 0.40, 0.18)
@@ -232,11 +232,11 @@ def resolve_palette(
         elif raw_accent:
             base = palette_from_accent(str(raw_accent))
         else:
-            base = dict(BUILT_IN_PALETTES["mono-white"])
+            base = dict(BUILT_IN_PALETTES["material-mono"])
     elif raw_accent:
         base = palette_from_accent(str(raw_accent))
     else:
-        base = dict(BUILT_IN_PALETTES["mono-white"])
+        base = dict(BUILT_IN_PALETTES["material-mono"])
 
     if isinstance(raw_wp, dict):
         for role in PALETTE_ROLES:
@@ -256,14 +256,14 @@ def resolve_palette(
 
 def sanitize_id_prefix(raw: str | None) -> str:
     cleaned = re.sub(r"[^a-z0-9-]+", "-", str(raw or "").strip().lower()).strip("-")
-    return cleaned or "mp"
+    return cleaned or "mm"
 
 
 @dataclass(frozen=True)
 class PaletteTheme:
     roles: dict[str, tuple[str, str]]
     author: str = "MTZ-Engine"
-    id_prefix: str = "mp"
+    id_prefix: str = "mm"
 
     def dm(self, role: str) -> str:
         dark, light = self.roles[role]
@@ -1329,10 +1329,10 @@ def generate_for_theme(
         prefix = sanitize_id_prefix(id_prefix_override)
     elif cfg.get("widgetIdPrefix"):
         prefix = sanitize_id_prefix(str(cfg["widgetIdPrefix"]))
-    elif theme_dir.name == "sample-mono-white" or (
+    elif theme_dir.name == "material-mono" or (
         not accent_override and not palette_override and not cfg.get("widgetPalette") and not cfg.get("widgetAccent")
     ):
-        prefix = "mp"
+        prefix = "mm"
     else:
         prefix = sanitize_id_prefix(theme_dir.name[:16])
 
@@ -1758,19 +1758,19 @@ def render_contact_sheets(presets: list[dict[str, Any]], out_dir: Path, slug: st
 # ---------------------------------------------------------------------------
 def main() -> int:
     parser = argparse.ArgumentParser(description="Generate 20 Aether Schema v2 widgets as a custom-theme basis.")
-    parser.add_argument("theme_dir", nargs="?", help="Theme folder containing theme.json (e.g. themes/sample-mono-white)")
+    parser.add_argument("theme_dir", nargs="?", help="Theme folder containing theme.json (e.g. themes/material-mono)")
     parser.add_argument("--out", help="Output widgets directory (overrides <theme_dir>/widgets)")
     parser.add_argument("--palette", help=f"Built-in palette preset ({', '.join(sorted(BUILT_IN_PALETTES))})")
     parser.add_argument("--accent", help="Accent hex color (#RRGGBB) to derive adaptive dark/light palette automatically")
     parser.add_argument("--author", help="Author string written into every preset.json")
-    parser.add_argument("--id-prefix", help="Widget ID prefix (defaults to 'mp' for sample-mono-white or theme folder slug)")
+    parser.add_argument("--id-prefix", help="Widget ID prefix (defaults to 'mm' for material-mono or theme folder slug)")
     parser.add_argument("--clean", action="store_true", help="Remove existing items in output dir before writing")
     parser.add_argument("--preview", action="store_true", help="Render dark & light contact-sheet PNG previews (requires Pillow)")
     parser.add_argument("--preview-dir", help="Directory for --preview PNGs (defaults to output/)")
     args = parser.parse_args()
 
     if not args.theme_dir and not args.out:
-        parser.error("Provide <theme_dir> (e.g. themes/sample-mono-white) or --out <widgets_dir>")
+        parser.error("Provide <theme_dir> (e.g. themes/material-mono) or --out <widgets_dir>")
 
     theme_dir = Path(args.theme_dir).resolve() if args.theme_dir else Path(args.out).resolve().parent
     out_override = Path(args.out).resolve() if args.out else None

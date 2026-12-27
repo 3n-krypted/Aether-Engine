@@ -10,7 +10,7 @@ Usage:
 
     # Trim, recenter, and composite onto a squircle base plate + generate preview:
     python scripts/slice_grid.py path/to/restyled_grids --out themes/my-theme/icons \\
-        --trim --plate samples/white_squircle_base.png --glyph-scale 0.62 \\
+        --trim --plate samples/squircle_base_plate.png --glyph-scale 0.62 \\
         --preview themes/my-theme/preview_grid.png
 """
 
@@ -293,7 +293,7 @@ def main() -> int:
     )
     parser.add_argument(
         "--plate",
-        help="Optional 512x512 base plate PNG (e.g. samples/white_squircle_base.png) to composite glyphs onto",
+        help="Optional 512x512 base plate PNG (e.g. samples/squircle_base_plate.png) to composite glyphs onto",
     )
     parser.add_argument(
         "--margin-pct",

@@ -18,19 +18,19 @@ Create complete **Xiaomi / HyperOS `.mtz` themes paired with Aether home screen 
 ## Repo Layout
 - `scripts/pack_mtz.py` — Cross-platform `.mtz` builder + verifier (`python scripts/pack_mtz.py themes/<slug>`, supports optional `--export-widget-pack`).
 - `scripts/pack_widgets.py` — Pure-Python Aether Schema v2 validator, `.aether` bundler, and standalone `*_widgets.zip` packager (`python scripts/pack_widgets.py themes/<slug>/widgets` or `--verify <path>`).
-- `scripts/generate_widgets.py` — Customizable 20-widget Schema v2 generator (`--palette mono-white|matte-sage|ocean|plum|amber`, `--accent "#HEX"`, or `theme.json` `widgetPalette`/`widgetAccent`). Serves as the reusable widget basis for all custom themes (`4` per registered slot).
+- `scripts/generate_widgets.py` — Customizable 20-widget Schema v2 generator (`--palette material-mono|matte-sage|ocean|plum|amber`, `--accent "#HEX"`, or `theme.json` `widgetPalette`/`widgetAccent`). Serves as the reusable widget basis for all custom themes (`4` per registered slot).
 - `scripts/slice_grid.py` — Proportional 6×6 grid slicer matched to `grid_manifest.json` (single `--grid` or folder, optional `--trim`, `--glyph-scale`, `--plate`, `--preview`).
 - `docs/AETHER_WIDGETS.md` — Compact Schema v2 reference for building and pairing Aether widgets with `.mtz` themes (works on Antigravity Remote without local skills).
 - `samples/icons_raw_bw/` — 196 starter `512x512` monochrome app icons (named by Android package name).
 - `samples/grids_6x6/` — 6×6 style-transfer grids (`grid_001.png`..`grid_006.png`), `grid_manifest.json`, and `Prompt.md`.
 - `samples/folders_transparent/` — 4 transparent `900x900` folder PNGs.
-- `samples/white_squircle_base.png` — Blank white squircle base plate (`icon_pattern.png`).
+- `samples/squircle_base_plate.png` — Blank white squircle base plate (`icon_pattern.png`).
 - `templates/` — `description.xml.tpl`, `transform_config_light.xml`, `transform_config_dark.xml`.
 - `themes/<slug>/` — One folder per theme containing `theme.json`, optional `widgets/`, and any generated icons/wallpaper/preview.
 - `output/` — Generated `.mtz` and optional `*_widgets.zip` outputs (gitignored).
 
 ## Vibe-Coding Workflow (Preview-First)
-1. **Create a theme folder:** Copy or create `themes/<slug>/theme.json` (see `themes/sample-mono-white/theme.json`).
+1. **Create a theme folder:** Copy or create `themes/<slug>/theme.json` (see `themes/material-mono/theme.json`).
 2. **Generate / transform assets:** Use pure Python (`Pillow`) with relative paths — never hard-code OS-specific paths like `B:\`. On Windows with Google Drive sync, avoid passing `--clean` to `scripts/generate_widgets.py` (locked folders trigger `WinError 5`); overwrite `preset.json` files in place instead.
 3. **Preview first:** Show a preview image (or sample icon contact sheet) before running a full batch if the user is still exploring the look.
 4. **Build & verify:**

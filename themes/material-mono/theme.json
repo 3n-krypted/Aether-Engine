@@ -1,0 +1,18 @@
+{
+  "title": "Material Mono",
+  "outputName": "MATERIAL_MONO.mtz",
+  "author": "MTZ-Engine",
+  "designer": "MTZ-Engine",
+  "version": "1.0",
+  "uiVersion": 17,
+  "editorVersion": "2.0.8",
+  "miuiAdapterVersion": "3.3",
+  "iconsDir": "samples/icons_raw_bw",
+  "iconPattern": "samples/squircle_base_plate.png",
+  "fallbackFilter": "light",
+  "wallpaper": "wallpaper.jpg",
+  "wallpaperGradient": ["#2A2F38", "#111318"],
+  "widgetPalette": "material-mono",
+  "widgetIdPrefix": "mm",
+  "exportWidgetPack": true
+}

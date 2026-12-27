@@ -21,32 +21,32 @@ themes/<slug>/
 Optional `theme.json` fields:
 - `"widgetsDir": "widgets"` — Override widgets folder path (default: auto-detect `themes/<slug>/widgets/`).
 - `"exportWidgetPack": true` — Also emit standalone `output/<THEME>_widgets.zip` next to `<THEME>.mtz` (can also pass `--export-widget-pack` CLI flag).
-- `"widgetPalette": "mono-white"` — Built-in adaptive dark/light palette (`mono-white`, `matte-sage`, `ocean`, `plum`, `amber`) OR an override object (`{"base": "mono-white", "primary": ["#FF...", "#FF..."]}`). If `themes/<slug>/widgets/` does not exist yet, `pack_mtz.py` auto-generates 20 paired widgets from this basis.
+- `"widgetPalette": "material-mono"` — Built-in adaptive dark/light palette (`material-mono`, `matte-sage`, `ocean`, `plum`, `amber`) OR an override object (`{"base": "material-mono", "primary": ["#FF...", "#FF..."]}`). If `themes/<slug>/widgets/` does not exist yet, `pack_mtz.py` auto-generates 20 paired widgets from this basis.
 - `"widgetAccent": "#7DA6D6"` — Derive a matching 10-role dark/light tonal widget palette automatically from one accent hex.
-- `"widgetIdPrefix": "mp"` — Custom widget ID/folder prefix (defaults to `mp` for `sample-mono-white` or folder slug for custom themes).
+- `"widgetIdPrefix": "mm"` — Custom widget ID/folder prefix (defaults to `mm` for `material-mono` or folder slug for custom themes).
 - `"widgetAuthor": "MTZ-Engine"` — Override `author` embedded inside generated `preset.json` files (defaults to `theme.json` `"author"`).
 
 ## CLI Commands
 
 ```bash
 # Generate/refresh the 20-widget custom-theme basis (or use --palette / --accent)
-python scripts/generate_widgets.py themes/sample-mono-white
+python scripts/generate_widgets.py themes/material-mono
 python scripts/generate_widgets.py themes/my-sage --palette matte-sage --preview
 
 # Validate widgets folder (strict Schema v2 errors, heuristic warnings)
-python scripts/pack_widgets.py themes/sample-mono-white/widgets
+python scripts/pack_widgets.py themes/material-mono/widgets
 
 # Export a standalone widget pack (.zip)
-python scripts/pack_widgets.py themes/sample-mono-white/widgets --out output/SAMPLE_MONO_WHITE_widgets.zip
+python scripts/pack_widgets.py themes/material-mono/widgets --out output/MATERIAL_MONO_widgets.zip
 
 # Build .mtz (auto-bundles aether_widgets/ if widgets/ exists) and verify both MTZ + widgets
-python scripts/pack_mtz.py themes/sample-mono-white
+python scripts/pack_mtz.py themes/material-mono
 
 # Build .mtz + standalone *_widgets.zip
-python scripts/pack_mtz.py themes/sample-mono-white --export-widget-pack
+python scripts/pack_mtz.py themes/material-mono --export-widget-pack
 
 # Verify an existing .mtz, .aether, .zip, .json, or widgets/ folder
-python scripts/pack_widgets.py --verify output/SAMPLE_MONO_WHITE.mtz
+python scripts/pack_widgets.py --verify output/MATERIAL_MONO.mtz
 ```
 
 ## MTZ Pairing & Palette Rules

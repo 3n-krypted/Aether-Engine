@@ -5,9 +5,9 @@ Matches Aether v1.0.13's `aether_widgets/` contract and zip limits so every
 bundled widget imports on the first try and stays editable in Widget Studio.
 
 Usage:
-    python scripts/pack_widgets.py themes/sample-mono-white/widgets
-    python scripts/pack_widgets.py themes/sample-mono-white/widgets --out output/SAMPLE_MONO_WHITE_widgets.zip
-    python scripts/pack_widgets.py --verify output/SAMPLE_MONO_WHITE.mtz
+    python scripts/pack_widgets.py themes/material-mono/widgets
+    python scripts/pack_widgets.py themes/material-mono/widgets --out output/MATERIAL_MONO_widgets.zip
+    python scripts/pack_widgets.py --verify output/MATERIAL_MONO.mtz
     python scripts/pack_widgets.py --verify path/to/widget.aether
 """
 
@@ -959,7 +959,7 @@ def main() -> int:
             return 1
 
     if not args.widgets_dir:
-        parser.error("Provide a widgets directory (e.g. themes/sample-mono-white/widgets) or --verify <path>")
+        parser.error("Provide a widgets directory (e.g. themes/material-mono/widgets) or --verify <path>")
 
     widgets_dir = Path(args.widgets_dir)
     if not widgets_dir.is_dir():
