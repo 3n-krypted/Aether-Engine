@@ -217,7 +217,7 @@
       "height": 100,
       "action": {
         "type": "open_uri",
-        "uri": "aether://sound"
+        "uri": "aether://volume"
       }
     },
     {

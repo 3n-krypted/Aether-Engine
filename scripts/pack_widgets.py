@@ -95,7 +95,42 @@ VALID_AETHER_URI_HOSTS = {
     "weather",
     "wellbeing",
     "wifi",
+    # Device-verified app deep-link routes (2026-12-29)
+    "alarm/new",
+    "calendar/new",
+    "camera/video",
+    "chatgpt",
+    "drive/scan",
+    "drive/search",
+    "drive/storage",
+    "fb/marketplace",
+    "fb/notifications",
+    "fb/watch",
+    "ig/dm",
+    "lazada/cart",
+    "lazada/search",
+    "messenger",
+    "qr",
+    "shopee/purchases",
+    "shopee/receive",
+    "shopee/search",
+    "volume",
+    "youtube/search",
+    "youtube/shorts",
+    "youtube/subs",
+    "youtube/watchlater",
 }
+BLOCKED_URI_SCHEMES = {
+    "file",
+    "content",
+    "javascript",
+    "data",
+    "intent",
+    "blob",
+    "about",
+    "vbscript",
+}
+URI_SCHEME_RE = re.compile(r"^[a-z][a-z0-9+.-]*$")
 BAD_DOUBLE_UNITS = (
     "{{battery_full}}%",
     "{{weather_temp}}°",
@@ -426,14 +461,53 @@ def _validate_action(action: Any, ctx: str, result: ValidationResult) -> None:
         if isinstance(cnt, bool) or not isinstance(cnt, int) or cnt < 2:
             result.errors.append(f"{ctx}.count: cycle_state count must be an integer >= 2, got {cnt!r}")
     if atype == "open_uri":
-        uri = str(action.get("uri", "")).strip()
-        if uri.lower().startswith("aether://"):
-            rest = uri[len("aether://"):]
-            host = rest.split("/", 1)[0].split("?", 1)[0].split("#", 1)[0].strip().lower()
-            if host not in VALID_AETHER_URI_HOSTS:
-                result.warnings.append(
-                    f"{ctx}.uri: unknown aether:// host '{host}' (check supported multi-fallback URIs)"
-                )
+        _validate_uri_field(str(action.get("uri", "")), f"{ctx}.uri", result, allow_blank=False)
+        if "fallbackUri" in action and action["fallbackUri"] is not None:
+            fb_raw = action["fallbackUri"]
+            if not isinstance(fb_raw, str) or not fb_raw.strip():
+                result.errors.append(f"{ctx}.fallbackUri: must be a non-empty string when provided")
+            else:
+                _validate_uri_field(fb_raw, f"{ctx}.fallbackUri", result, allow_blank=True)
+
+
+def _validate_uri_field(raw_uri: str, ctx: str, result: ValidationResult, allow_blank: bool = False) -> None:
+    uri = raw_uri.strip()
+    if not uri:
+        if not allow_blank:
+            result.errors.append(f"{ctx}: must be a non-empty URI")
+        return
+    if any(ord(ch) < 0x20 or ord(ch) == 0x7F for ch in uri):
+        result.errors.append(f"{ctx}: contains invalid control characters")
+        return
+    if ":" not in uri:
+        result.errors.append(f"{ctx}: missing URI scheme (e.g. https://, fb://, or aether://)")
+        return
+    scheme, after_colon = uri.split(":", 1)
+    scheme_low = scheme.lower()
+    if not URI_SCHEME_RE.match(scheme_low):
+        result.errors.append(f"{ctx}: invalid URI scheme '{scheme_low}'")
+        return
+    if scheme_low in BLOCKED_URI_SCHEMES:
+        result.errors.append(f"{ctx}: '{scheme_low}:' links are blocked for security")
+        return
+    if not after_colon.strip():
+        result.errors.append(f"{ctx}: incomplete '{scheme_low}:' link")
+        return
+    if scheme_low == "aether":
+        if not uri.lower().startswith("aether://"):
+            result.errors.append(f"{ctx}: use aether://<host> shortcut format")
+            return
+        rest = uri[len("aether://"):].split("#", 1)[0].split("?", 1)[0]
+        parts = [p.strip().lower() for p in rest.split("/") if p.strip()]
+        if not parts:
+            result.errors.append(f"{ctx}: missing aether:// shortcut host")
+            return
+        host = parts[0]
+        route_key = "/".join(parts)
+        if route_key not in VALID_AETHER_URI_HOSTS and host not in VALID_AETHER_URI_HOSTS:
+            result.warnings.append(
+                f"{ctx}: unknown aether:// route '{route_key}' (check supported multi-fallback URIs)"
+            )
 
 
 def _check_non_null_fields(obj: dict[str, Any], ctx: str, fields: tuple[str, ...], result: ValidationResult) -> None:

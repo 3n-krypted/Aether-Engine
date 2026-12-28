@@ -46,10 +46,16 @@ class TestPackWidgetsGuardrails(unittest.TestCase):
 
     def test_static_parity_constants(self) -> None:
         self.assertEqual(len(pw.VALID_ACTION_TYPES), 25)
-        self.assertEqual(len(pw.VALID_AETHER_URI_HOSTS), 34)
+        self.assertEqual(len(pw.VALID_AETHER_URI_HOSTS), 57)
         self.assertIn("files", pw.VALID_AETHER_URI_HOSTS)
         self.assertIn("calculator", pw.VALID_AETHER_URI_HOSTS)
         self.assertIn("music", pw.VALID_AETHER_URI_HOSTS)
+        self.assertIn("volume", pw.VALID_AETHER_URI_HOSTS)
+        self.assertIn("alarm/new", pw.VALID_AETHER_URI_HOSTS)
+        self.assertIn("qr", pw.VALID_AETHER_URI_HOSTS)
+        self.assertIn("youtube/search", pw.VALID_AETHER_URI_HOSTS)
+        self.assertIn("shopee/search", pw.VALID_AETHER_URI_HOSTS)
+        self.assertIn("lazada/search", pw.VALID_AETHER_URI_HOSTS)
 
     def test_generate_widgets_audit_passes(self) -> None:
         roles = gw.BUILT_IN_PALETTES["material-mono"]
@@ -141,7 +147,65 @@ class TestPackWidgetsGuardrails(unittest.TestCase):
         joined = "\n".join(res.warnings)
         self.assertIn("double unit suffix '{{ram_used}}%'", joined)
         self.assertIn("gv()", joined)
-        self.assertIn("unknown aether:// host 'nonexistent'", joined)
+        self.assertIn("unknown aether:// route 'nonexistent'", joined)
+
+    def test_deep_link_routes_fallback_and_blocked_schemes(self) -> None:
+        self.assertEqual(gw.uri_action("aether://volume"), {"type": "open_uri", "uri": "aether://volume"})
+        self.assertEqual(
+            gw.uri_action("fb://marketplace", "https://www.facebook.com/marketplace/"),
+            {"type": "open_uri", "uri": "fb://marketplace", "fallbackUri": "https://www.facebook.com/marketplace/"},
+        )
+
+        valid_uris = (
+            "aether://volume",
+            "aether://alarm/new",
+            "aether://camera/video",
+            "aether://calendar/new",
+            "aether://qr",
+            "aether://youtube/watchlater",
+            "aether://youtube/search?q=lofi",
+            "aether://shopee/purchases",
+            "aether://shopee/search?q=shoes",
+            "aether://lazada/search?q=case",
+            "aether://fb/marketplace",
+            "aether://ig/dm",
+            "aether://drive/scan",
+            "tel:09171234567",
+            "sms:09171234567",
+            "mailto:hello@example.com",
+            "geo:0,0?q=coffee",
+            "google.navigation:q=Manila&mode=d",
+            "whatsapp://send?phone=639171234567&text=hi",
+            "tg://resolve?domain=telegram",
+            "https://github.com/3n-krypted/Aether",
+        )
+        for u in valid_uris:
+            res = _validate(_base_preset(touchZones=[
+                {"id": "dl", "x": 0, "y": 0, "width": 100, "height": 100, "action": gw.uri_action(u, "https://example.com")},
+            ]))
+            self.assertTrue(res.ok, f"Expected valid deep link {u!r}: {res.errors}")
+            self.assertEqual(res.warnings, [], f"Unexpected warning for {u!r}: {res.warnings}")
+
+        for bad_scheme in ("file:///etc/hosts", "content://media/external", "javascript:alert(1)", "data:text/html,hi", "intent://scan", "blob:foo", "about:blank", "vbscript:msgbox(1)"):
+            res_uri = _validate(_base_preset(touchZones=[
+                {"id": "b1", "x": 0, "y": 0, "width": 100, "height": 100, "action": {"type": "open_uri", "uri": bad_scheme}},
+            ]))
+            self.assertFalse(res_uri.ok, f"Blocked URI should fail: {bad_scheme}")
+            res_fb = _validate(_base_preset(touchZones=[
+                {"id": "b2", "x": 0, "y": 0, "width": 100, "height": 100, "action": {"type": "open_uri", "uri": "aether://qr", "fallbackUri": bad_scheme}},
+            ]))
+            self.assertFalse(res_fb.ok, f"Blocked fallbackUri should fail: {bad_scheme}")
+
+        for bad_uri in ("facebook.com", "https:", "   "):
+            res = _validate(_base_preset(touchZones=[
+                {"id": "b3", "x": 0, "y": 0, "width": 100, "height": 100, "action": {"type": "open_uri", "uri": bad_uri}},
+            ]))
+            self.assertFalse(res.ok, f"Invalid URI should fail: {bad_uri!r}")
+
+        res_blank_fb = _validate(_base_preset(touchZones=[
+            {"id": "b4", "x": 0, "y": 0, "width": 100, "height": 100, "action": {"type": "open_uri", "uri": "aether://qr", "fallbackUri": "  "}},
+        ]))
+        self.assertFalse(res_blank_fb.ok)
 
 
 if __name__ == "__main__":

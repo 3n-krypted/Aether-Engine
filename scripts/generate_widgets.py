@@ -73,6 +73,25 @@ BAD_DOUBLE_UNITS = (
     "{{refresh_rate}} Hz",
     "{{battery_voltage}} V",
 )
+BLOCKED_URI_SCHEMES = {
+    "file",
+    "content",
+    "javascript",
+    "data",
+    "intent",
+    "blob",
+    "about",
+    "vbscript",
+}
+URI_SCHEME_RE = re.compile(r"^[a-z][a-z0-9+.-]*$")
+
+
+def uri_action(uri: str, fallback_uri: str | None = None) -> dict[str, str]:
+    """Build a Schema v2 `open_uri` Deep Link action dict (optional fallbackUri)."""
+    action: dict[str, str] = {"type": "open_uri", "uri": uri.strip()}
+    if fallback_uri is not None and fallback_uri.strip():
+        action["fallbackUri"] = fallback_uri.strip()
+    return action
 
 # ---------------------------------------------------------------------------
 # Built-In Adaptive Dark / Light Palettes (Strict M3 Tone Ladder + WCAG Gate)
@@ -1895,7 +1914,7 @@ def build_all_42(p: PaletteTheme) -> list[dict[str, Any]]:
         ],
         "touchZones": [
             {"id": "sv_ringer", "x": 0, "y": 0, "width": 156, "height": 100, "action": {"type": "toggle_ringer"}},
-            {"id": "sv_sound", "x": 156, "y": 0, "width": 158, "height": 100, "action": {"type": "open_uri", "uri": "aether://sound"}},
+            {"id": "sv_sound", "x": 156, "y": 0, "width": 158, "height": 100, "action": uri_action("aether://volume")},
             {"id": "sv_voldown", "x": 314, "y": 0, "width": 68, "height": 100, "action": {"type": "volume_down"}},
             {"id": "sv_volup", "x": 382, "y": 0, "width": 78, "height": 100, "action": {"type": "volume_up"}},
         ],
@@ -2418,6 +2437,27 @@ def audit_presets(presets: list[dict[str, Any]]) -> None:
             if bad in raw:
                 errors.append(f"{pid}: double unit suffix '{bad}'")
 
+        def _audit_uri_value(raw_uri: Any, ctx: str) -> None:
+            if not isinstance(raw_uri, str) or not raw_uri.strip():
+                errors.append(f"{pid}: {ctx} must be a non-empty URI")
+                return
+            u = raw_uri.strip()
+            if any(ord(ch) < 0x20 or ord(ch) == 0x7F for ch in u) or ":" not in u:
+                errors.append(f"{pid}: {ctx} invalid URI '{u}'")
+                return
+            scheme, rest = u.split(":", 1)
+            sl = scheme.lower()
+            if not URI_SCHEME_RE.match(sl) or sl in BLOCKED_URI_SCHEMES or not rest.strip():
+                errors.append(f"{pid}: {ctx} blocked or invalid scheme '{sl}:'")
+
+        def _audit_action(action: Any, ctx: str) -> None:
+            if isinstance(action, dict) and action.get("type") == "open_uri":
+                _audit_uri_value(action.get("uri"), f"{ctx}.uri")
+                if "fallbackUri" in action and action["fallbackUri"] is not None:
+                    _audit_uri_value(action["fallbackUri"], f"{ctx}.fallbackUri")
+
+        _audit_action(data.get("defaultTapAction"), "defaultTapAction")
+
         seen_tz: set[str] = set()
         for tz in data.get("touchZones", []):
             if tz["id"] in seen_tz:
@@ -2425,8 +2465,10 @@ def audit_presets(presets: list[dict[str, Any]]) -> None:
             seen_tz.add(tz["id"])
             if tz["width"] < 56 or tz["height"] < 56:
                 errors.append(f"{pid}: touchZone {tz['id']} too small ({tz['width']}x{tz['height']})")
+            _audit_action(tz.get("action"), f"touchZone[{tz['id']}].action")
 
         for i, layer in enumerate(data.get("layers", [])):
+            _audit_action(layer.get("onTap"), f"layers[{i}].onTap")
             lt = layer.get("type")
             if lt == "shape" and layer.get("shape") == "rect":
                 if layer.get("strokeWidth", 0) > 0 and layer.get("width", 0) >= cw - 4 and layer.get("height", 0) >= ch - 4:
