@@ -32,6 +32,9 @@ jobs:
       - name: Install dependencies
         run: pip install -r requirements.txt
 
+      - name: Run widget validator unit tests
+        run: python scripts/test_widgets_engine.py
+
       - name: Detect target themes and build MTZ
         env:
           EVENT_NAME: ${{ github.event_name }}

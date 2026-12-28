@@ -59,6 +59,73 @@ VALID_GRADIENT_TYPES = {"linear", "radial", "sweep"}
 VALID_STROKE_CAPS = {"round", "butt", "square"}
 VALID_FILL_TYPES = {"nonZero", "evenOdd"}
 VALID_SCALE_TYPES = {"crop", "fit"}
+VALID_CLOCK_FORMATS = {"12h", "24h"}
+VALID_AETHER_URI_HOSTS = {
+    "aether",
+    "battery",
+    "bluetooth",
+    "books",
+    "calculator",
+    "calendar",
+    "camera",
+    "clock",
+    "compass",
+    "contacts",
+    "data",
+    "drive",
+    "files",
+    "fit",
+    "gemini",
+    "gmail",
+    "home",
+    "maps",
+    "media",
+    "modes",
+    "music",
+    "notes",
+    "photos",
+    "recorder",
+    "search",
+    "sound",
+    "tasks",
+    "timer",
+    "translate",
+    "vpn",
+    "wallet",
+    "weather",
+    "wellbeing",
+    "wifi",
+}
+BAD_DOUBLE_UNITS = (
+    "{{battery_full}}%",
+    "{{weather_temp}}°",
+    "{{weather_hi}}°",
+    "{{weather_lo}}°",
+    "{{weather_feels}}°",
+    "{{battery_temp}}°",
+    "{{battery_temp_f}}°",
+    "{{volume_media}}%",
+    "{{volume_ring}}%",
+    "{{volume_alarm}}%",
+    "{{brightness}}%",
+    "{{weather_humidity}}%",
+    "{{weather_wind}} km/h",
+    "{{ram_used}}%",
+    "{{storage_used}}%",
+    "{{cpu_used}}%",
+    "{{bt_device_battery}}%",
+    "{{ram_used_gb}} GB",
+    "{{ram_free_gb}} GB",
+    "{{ram_total_gb}} GB",
+    "{{storage_free}} GB",
+    "{{storage_total}} GB",
+    "{{refresh_rate}} Hz",
+    "{{battery_voltage}} V",
+    "{{wifi_rssi}} dBm",
+)
+MAX_FORMULA_DEPTH = 6
+FORMULA_DOLLAR_RE = re.compile(r"\$([^$]+)\$")
+LEGACY_GV_RE = re.compile(r"\bgv\s*\(", re.IGNORECASE)
 VALID_ACTION_TYPES = {
     "launch_app",
     "open_uri",
@@ -263,6 +330,112 @@ def _check_asset_ref(
             result.errors.append(f"{ctx}: missing bundled asset '{norm}'")
 
 
+def _formula_call_depth(expr: str) -> int:
+    """Compute max FormulaEvaluator.kt evalExpr recursion depth for one `$...$` expression.
+
+    `evaluateString` enters `evalExpr` at depth 1; plain grouping parentheses `(...)`
+    do not increase depth, while each nested `fn(...)` argument evaluates at `depth + 1`.
+    """
+    s = expr
+    n = len(s)
+    pos = 0
+    in_quote: str | None = None
+    # Stack entries: (is_function_call, depth_added)
+    paren_stack: list[bool] = []
+    cur_depth = 1
+    max_depth = 1
+    while pos < n:
+        ch = s[pos]
+        if in_quote is not None:
+            if ch == "\\" and pos + 1 < n:
+                pos += 2
+                continue
+            if ch == in_quote:
+                in_quote = None
+            pos += 1
+            continue
+        if ch in ('"', "'"):
+            in_quote = ch
+            pos += 1
+            continue
+        if ch == "(":
+            # Look back past whitespace to detect identifier(...)
+            j = pos - 1
+            while j >= 0 and s[j].isspace():
+                j -= 1
+            is_fn = j >= 0 and (s[j].isalnum() or s[j] == "_")
+            if is_fn:
+                # Confirm it's an identifier, not a bare numeric literal like `2(`
+                k = j
+                while k >= 0 and (s[k].isalnum() or s[k] == "_"):
+                    k -= 1
+                ident = s[k + 1 : j + 1]
+                is_fn = bool(ident) and (ident[0].isalpha() or ident[0] == "_")
+            paren_stack.append(is_fn)
+            if is_fn:
+                cur_depth += 1
+                if cur_depth > max_depth:
+                    max_depth = cur_depth
+            pos += 1
+            continue
+        if ch == ")":
+            if paren_stack:
+                was_fn = paren_stack.pop()
+                if was_fn:
+                    cur_depth = max(1, cur_depth - 1)
+            pos += 1
+            continue
+        pos += 1
+    return max_depth
+
+
+def _check_formula_string(val: Any, ctx: str, result: ValidationResult) -> None:
+    if not isinstance(val, str) or "$" not in val:
+        return
+    for match in FORMULA_DOLLAR_RE.finditer(val):
+        inner = match.group(1).strip()
+        if not inner:
+            continue
+        depth = _formula_call_depth(inner)
+        if depth > MAX_FORMULA_DEPTH:
+            result.errors.append(
+                f"{ctx}: formula depth {depth} exceeds FormulaEvaluator max depth {MAX_FORMULA_DEPTH} (flatten nested if() calls or use {{{{token}}}} literals)"
+            )
+        if LEGACY_GV_RE.search(inner):
+            result.warnings.append(
+                f"{ctx}: gv() references legacy 'globals' (removed from Aether Studio)"
+            )
+
+
+def _validate_action(action: Any, ctx: str, result: ValidationResult) -> None:
+    if not isinstance(action, dict):
+        result.errors.append(f"{ctx}: must be an action object")
+        return
+    atype = action.get("type")
+    if atype not in VALID_ACTION_TYPES:
+        result.errors.append(f"{ctx}.type: invalid action '{atype}'")
+        return
+    if atype in ACTION_REQUIRED_FIELDS:
+        rf = ACTION_REQUIRED_FIELDS[atype]
+        rval = action.get(rf)
+        if not isinstance(rval, str) or not rval.strip():
+            result.errors.append(f"{ctx}.{rf}: required non-empty string for '{atype}'")
+            return
+    if atype == "cycle_state" and "count" in action and action["count"] is not None:
+        cnt = action["count"]
+        if isinstance(cnt, bool) or not isinstance(cnt, int) or cnt < 2:
+            result.errors.append(f"{ctx}.count: cycle_state count must be an integer >= 2, got {cnt!r}")
+    if atype == "open_uri":
+        uri = str(action.get("uri", "")).strip()
+        if uri.lower().startswith("aether://"):
+            rest = uri[len("aether://"):]
+            host = rest.split("/", 1)[0].split("?", 1)[0].split("#", 1)[0].strip().lower()
+            if host not in VALID_AETHER_URI_HOSTS:
+                result.warnings.append(
+                    f"{ctx}.uri: unknown aether:// host '{host}' (check supported multi-fallback URIs)"
+                )
+
+
 def _check_non_null_fields(obj: dict[str, Any], ctx: str, fields: tuple[str, ...], result: ValidationResult) -> None:
     for f in fields:
         if f in obj and obj[f] is None:
@@ -298,18 +471,7 @@ def _validate_layer(
             )
 
     if "onTap" in layer and layer["onTap"] is not None:
-        ot = layer["onTap"]
-        if not isinstance(ot, dict):
-            result.errors.append(f"{ctx}.onTap: must be an action object")
-        else:
-            atype = ot.get("type")
-            if atype not in VALID_ACTION_TYPES:
-                result.errors.append(f"{ctx}.onTap.type: invalid action '{atype}'")
-            elif atype in ACTION_REQUIRED_FIELDS:
-                rf = ACTION_REQUIRED_FIELDS[atype]
-                rval = ot.get(rf)
-                if not isinstance(rval, str) or not rval.strip():
-                    result.errors.append(f"{ctx}.onTap.{rf}: required non-empty string for '{atype}'")
+        _validate_action(layer["onTap"], f"{ctx}.onTap", result)
 
     for anim_key in ("animX", "animY"):
         if anim_key in layer and layer[anim_key] is not None:
@@ -317,6 +479,9 @@ def _validate_layer(
                 result.errors.append(
                     f"{ctx}.{anim_key}: must be a string formula (e.g. \"$lerp(0, 138, anim())$\"), got {type(layer[anim_key]).__name__}"
                 )
+
+    for fkey in ("visibleWhen", "rotation", "animX", "animY"):
+        _check_formula_string(layer.get(fkey), f"{ctx}.{fkey}", result)
 
     if layer.get("locked") is True:
         result.warnings.append(f"{ctx}.locked: true (keep unlocked/false so layer stays editable in Studio)")
@@ -342,6 +507,8 @@ def _validate_layer(
         )
         for ck in ("fillColor", "strokeColor", "trackColor"):
             _check_color(layer.get(ck), f"{ctx}.{ck}", result)
+            _check_formula_string(layer.get(ck), f"{ctx}.{ck}", result)
+        _check_formula_string(layer.get("progressToken"), f"{ctx}.progressToken", result)
         _check_gradient(layer.get("fillGradient"), f"{ctx}.fillGradient", result)
         _check_gradient(layer.get("strokeGradient"), f"{ctx}.strokeGradient", result)
         _check_shadow(layer.get("shadow"), f"{ctx}.shadow", result)
@@ -367,6 +534,7 @@ def _validate_layer(
         )
         for ck in ("fillColor", "strokeColor"):
             _check_color(layer.get(ck), f"{ctx}.{ck}", result)
+            _check_formula_string(layer.get(ck), f"{ctx}.{ck}", result)
         _check_gradient(layer.get("fillGradient"), f"{ctx}.fillGradient", result)
         _check_gradient(layer.get("strokeGradient"), f"{ctx}.strokeGradient", result)
         _check_shadow(layer.get("shadow"), f"{ctx}.shadow", result)
@@ -383,7 +551,10 @@ def _validate_layer(
             result,
         )
         _check_color(layer.get("color"), f"{ctx}.color", result)
+        _check_formula_string(layer.get("color"), f"{ctx}.color", result)
         _check_color(layer.get("strokeColor"), f"{ctx}.strokeColor", result)
+        _check_formula_string(layer.get("strokeColor"), f"{ctx}.strokeColor", result)
+        _check_formula_string(layer.get("text"), f"{ctx}.text", result)
         _check_gradient(layer.get("fillGradient"), f"{ctx}.fillGradient", result)
         _check_shadow(layer.get("shadow"), f"{ctx}.shadow", result)
         _check_asset_ref(layer.get("font"), f"{ctx}.font", available_files, FONT_EXTS, result, is_font=True)
@@ -407,6 +578,12 @@ def _validate_layer(
                 )
 
         raw_text = layer.get("text", "")
+        if isinstance(raw_text, str):
+            for bad_unit in BAD_DOUBLE_UNITS:
+                if bad_unit in raw_text:
+                    result.warnings.append(
+                        f"{ctx}.text: double unit suffix '{bad_unit}' (token already includes its unit)"
+                    )
         if isinstance(raw_text, str) and not layer.get("uppercase", False):
             static_only = TOKEN_RE.sub("", raw_text).strip()
             alpha_chars = [c for c in static_only if c.isalpha()]
@@ -420,7 +597,9 @@ def _validate_layer(
             result.errors.append(f"{ctx}.src: required non-empty string")
         else:
             _check_asset_ref(layer.get("src"), f"{ctx}.src", available_files, IMAGE_EXTS, result)
+            _check_formula_string(layer.get("src"), f"{ctx}.src", result)
         _check_asset_ref(layer.get("fallbackSrc"), f"{ctx}.fallbackSrc", available_files, IMAGE_EXTS, result)
+        _check_formula_string(layer.get("fallbackSrc"), f"{ctx}.fallbackSrc", result)
         _check_color(layer.get("tint"), f"{ctx}.tint", result)
         _check_non_null_fields(layer, ctx, ("cornerRadius", "blurRadius", "dimAmount", "grayscale"), result)
         if layer.get("scaleType") is not None and layer.get("scaleType") not in VALID_SCALE_TYPES:
@@ -429,7 +608,9 @@ def _validate_layer(
     elif ltype == "group":
         _check_non_null_fields(layer, ctx, ("spacing",), result)
         _check_color(layer.get("tintColor"), f"{ctx}.tintColor", result)
+        _check_formula_string(layer.get("tintColor"), f"{ctx}.tintColor", result)
         _check_color(layer.get("sharedStrokeColor"), f"{ctx}.sharedStrokeColor", result)
+        _check_formula_string(layer.get("sharedStrokeColor"), f"{ctx}.sharedStrokeColor", result)
         if layer.get("layoutMode") is not None and layer.get("layoutMode") not in VALID_LAYOUT_MODE:
             result.errors.append(f"{ctx}.layoutMode: invalid value '{layer.get('layoutMode')}'")
         if layer.get("alignItems") is not None and layer.get("alignItems") not in VALID_ALIGN_ITEMS:
@@ -576,6 +757,16 @@ def validate_preset_bytes(
     result.widget_id = data.get("id") if isinstance(data.get("id"), str) else None
     result.widget_name = data.get("name") if isinstance(data.get("name"), str) else None
 
+    if "clockFormat" in data and data["clockFormat"] is not None:
+        cf = data["clockFormat"]
+        if not isinstance(cf, str) or cf not in VALID_CLOCK_FORMATS:
+            result.errors.append(
+                f"{label}: clockFormat must be '12h' or '24h', got {cf!r}"
+            )
+
+    if "defaultTapAction" in data and data["defaultTapAction"] is not None:
+        _validate_action(data["defaultTapAction"], f"{label}: defaultTapAction", result)
+
     canvas = data.get("canvas")
     if not isinstance(canvas, dict):
         result.errors.append(f"{label}: 'canvas' must be an object")
@@ -620,17 +811,7 @@ def validate_preset_bytes(
                 result.warnings.append(f"{tctx}: tap target {zw}x{zh} is smaller than recommended 56x56")
 
             action = tz.get("action")
-            if not isinstance(action, dict):
-                result.errors.append(f"{tctx}.action: must be an object")
-                continue
-            atype = action.get("type")
-            if atype not in VALID_ACTION_TYPES:
-                result.errors.append(f"{tctx}.action.type: invalid action '{atype}'")
-            elif atype in ACTION_REQUIRED_FIELDS:
-                rf = ACTION_REQUIRED_FIELDS[atype]
-                rval = action.get(rf)
-                if not isinstance(rval, str) or not rval.strip():
-                    result.errors.append(f"{tctx}.action.{rf}: required non-empty string for '{atype}'")
+            _validate_action(action, f"{tctx}.action", result)
 
     _check_canvas_contrast(data, label, result)
     return result

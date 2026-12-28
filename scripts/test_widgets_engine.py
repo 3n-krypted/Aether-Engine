@@ -1,0 +1,148 @@
+#!/usr/bin/env python3
+"""Pure-Python unit tests for MTZ-Engine Aether Widget Schema v2 validator & generator."""
+
+from __future__ import annotations
+
+import json
+import sys
+import unittest
+from pathlib import Path
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(REPO_ROOT / "scripts"))
+
+import generate_widgets as gw
+import pack_widgets as pw
+
+
+def _base_preset(**overrides) -> dict:
+    preset = {
+        "schemaVersion": 2,
+        "id": "test-widget",
+        "name": "Test Widget",
+        "author": "Test",
+        "canvas": {"width": 200, "height": 100, "cornerRadius": 28, "backgroundColor": "#00000000"},
+        "layers": [
+            {"type": "shape", "shape": "rect", "x": 0, "y": 0, "width": 200, "height": 100, "cornerRadius": 28, "fillColor": "#FF1B1B1B"},
+        ],
+        "touchZones": [],
+    }
+    preset.update(overrides)
+    return preset
+
+
+def _validate(preset: dict) -> pw.ValidationResult:
+    raw = json.dumps(preset, ensure_ascii=False).encode("utf-8")
+    return pw.validate_preset_bytes(raw, label="test/preset.json", available_files=None)
+
+
+class TestPackWidgetsGuardrails(unittest.TestCase):
+    def test_all_material_mono_presets_clean(self) -> None:
+        widgets_dir = REPO_ROOT / "themes" / "material-mono" / "widgets"
+        items = pw.collect_and_pack_widgets(widgets_dir)
+        self.assertEqual(len(items), 42)
+        for item in items:
+            self.assertEqual(item.warnings, [], f"Unexpected warning in {item.arcname}: {item.warnings}")
+
+    def test_static_parity_constants(self) -> None:
+        self.assertEqual(len(pw.VALID_ACTION_TYPES), 25)
+        self.assertEqual(len(pw.VALID_AETHER_URI_HOSTS), 34)
+        self.assertIn("files", pw.VALID_AETHER_URI_HOSTS)
+        self.assertIn("calculator", pw.VALID_AETHER_URI_HOSTS)
+        self.assertIn("music", pw.VALID_AETHER_URI_HOSTS)
+
+    def test_generate_widgets_audit_passes(self) -> None:
+        roles = gw.BUILT_IN_PALETTES["material-mono"]
+        presets = gw.build_all_42(gw.PaletteTheme(roles=roles, author="Test", id_prefix="mm"))
+        gw.audit_presets(presets)
+        self.assertEqual(len(presets), 42)
+
+    def test_clock_format_validation(self) -> None:
+        for ok_val in ("12h", "24h", None):
+            res = _validate(_base_preset(clockFormat=ok_val))
+            self.assertTrue(res.ok, f"Expected valid clockFormat={ok_val!r}: {res.errors}")
+        for bad_val in ("36h", "AMPM", 12):
+            res = _validate(_base_preset(clockFormat=bad_val))
+            self.assertFalse(res.ok, f"Expected error for clockFormat={bad_val!r}")
+            self.assertTrue(any("clockFormat" in e for e in res.errors), res.errors)
+
+    def test_default_tap_action_validation(self) -> None:
+        res_ok = _validate(_base_preset(defaultTapAction={"type": "open_uri", "uri": "aether://clock"}))
+        self.assertTrue(res_ok.ok, res_ok.errors)
+        self.assertEqual(res_ok.warnings, [])
+
+        res_bad = _validate(_base_preset(defaultTapAction={"type": "launch_bogus"}))
+        self.assertFalse(res_bad.ok)
+        self.assertTrue(any("defaultTapAction" in e for e in res_bad.errors), res_bad.errors)
+
+    def test_cycle_state_count_validation(self) -> None:
+        ok_p = _base_preset(touchZones=[
+            {"id": "c1", "x": 0, "y": 0, "width": 100, "height": 100, "action": {"type": "cycle_state", "key": "tab", "count": 3}},
+        ])
+        self.assertTrue(_validate(ok_p).ok)
+
+        for bad_count in (1, 0, -2, "3", True):
+            bad_p = _base_preset(touchZones=[
+                {"id": "c1", "x": 0, "y": 0, "width": 100, "height": 100, "action": {"type": "cycle_state", "key": "tab", "count": bad_count}},
+            ])
+            res = _validate(bad_p)
+            self.assertFalse(res.ok, f"Expected error for cycle_state count={bad_count!r}")
+            self.assertTrue(any("cycle_state count" in e for e in res.errors), res.errors)
+
+    def test_formula_depth_enforcement(self) -> None:
+        # Plain arithmetic grouping does NOT increase evalExpr depth
+        cal_expr = (
+            "$if((29-((((7%7)-(27-1))%7+7)%7))<="
+            "if(12=2&&((2026%4=0&&2026%100!=0)||2026%400=0),29,12=2,28,12=4||12=6||12=9||12=11,30,31),1,0)$"
+        )
+        self.assertEqual(pw._formula_call_depth(cal_expr.strip("$")), 3)
+        res_ok = _validate(_base_preset(layers=[
+            {"type": "text", "x": 0, "y": 0, "width": 100, "height": 40, "fontSize": 14, "text": cal_expr, "color": "#FFFFFFFF"},
+        ]))
+        self.assertTrue(res_ok.ok, res_ok.errors)
+
+        # Depth 4 (outer if -> inner if -> si) must pass
+        d4 = "$if(1=1,if(si(darkmode)=1,#FFFFFFFF,#FF000000),#FF000000)$"
+        self.assertEqual(pw._formula_call_depth(d4.strip("$")), 4)
+        self.assertTrue(_validate(_base_preset(layers=[
+            {"type": "shape", "shape": "rect", "x": 0, "y": 0, "width": 100, "height": 100, "fillColor": d4},
+        ])).ok)
+
+        # Depth 7 (6 nested function calls inside evalExpr depth 1) must FAIL
+        d7 = "$if(if(if(if(if(if(1,1,0),1,0),1,0),1,0),1,0),1,0)$"
+        self.assertEqual(pw._formula_call_depth(d7.strip("$")), 7)
+        res_bad = _validate(_base_preset(layers=[
+            {"type": "text", "x": 0, "y": 0, "width": 100, "height": 40, "fontSize": 14, "text": "x", "visibleWhen": d7, "color": "#FFFFFFFF"},
+        ]))
+        self.assertFalse(res_bad.ok)
+        self.assertTrue(any("max depth 6" in e for e in res_bad.errors), res_bad.errors)
+
+    def test_warnings_double_units_uri_and_legacy_gv(self) -> None:
+        # Valid URIs produce zero warnings
+        for valid_uri in ("aether://files", "aether://books", "aether://calculator", "aether://music"):
+            res = _validate(_base_preset(touchZones=[
+                {"id": "u", "x": 0, "y": 0, "width": 100, "height": 100, "action": {"type": "open_uri", "uri": valid_uri}},
+            ]))
+            self.assertTrue(res.ok, res.errors)
+            self.assertEqual(res.warnings, [], f"False positive warning for {valid_uri}: {res.warnings}")
+
+        # Unknown URI, double unit, and legacy gv() emit warnings (non-blocking)
+        warn_p = _base_preset(
+            layers=[
+                {"type": "text", "x": 0, "y": 0, "width": 200, "height": 40, "fontSize": 14, "text": "{{ram_used}}%", "color": "#FFFFFFFF"},
+                {"type": "text", "x": 0, "y": 40, "width": 200, "height": 40, "fontSize": 14, "text": "$gv(accent)$", "color": "#FFFFFFFF"},
+            ],
+            touchZones=[
+                {"id": "bad_u", "x": 0, "y": 0, "width": 100, "height": 100, "action": {"type": "open_uri", "uri": "aether://nonexistent"}},
+            ],
+        )
+        res = _validate(warn_p)
+        self.assertTrue(res.ok, res.errors)
+        joined = "\n".join(res.warnings)
+        self.assertIn("double unit suffix '{{ram_used}}%'", joined)
+        self.assertIn("gv()", joined)
+        self.assertIn("unknown aether:// host 'nonexistent'", joined)
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)

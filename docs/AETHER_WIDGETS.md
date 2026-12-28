@@ -1,6 +1,6 @@
 # Aether Widgets Integration Guide (Schema v2)
 
-Reference for **MTZ-Engine** agents (including **Antigravity Remote** / cloud sandboxes) to build, validate, and bundle **Aether** home screen widgets inside `.mtz` themes (`aether_widgets/`) — matching **Aether v1.0.13+**.
+Reference for **MTZ-Engine** agents (including **Antigravity Remote** / cloud sandboxes) to build, validate, and bundle **Aether** home screen widgets inside `.mtz` themes (`aether_widgets/`) — matching **Aether v1.0.19+**.
 
 ## Folder Convention
 
@@ -37,6 +37,9 @@ python scripts/generate_widgets.py themes/my-sage --palette matte-sage --preview
 # Validate widgets folder (strict Schema v2 errors, heuristic warnings)
 python scripts/pack_widgets.py themes/material-mono/widgets
 
+# Run validator & parity unit tests
+python scripts/test_widgets_engine.py
+
 # Export a standalone widget pack (.zip)
 python scripts/pack_widgets.py themes/material-mono/widgets --out output/MATERIAL_MONO_widgets.zip
 
@@ -65,59 +68,94 @@ python scripts/pack_widgets.py --verify output/MATERIAL_MONO.mtz
 - Keep one primary accent hue so Aether Studio's **Quick Style** recolors cleanly.
 - If referencing any `assets/...` or `fonts/...` file, put the real file inside that widget folder so `pack_widgets.py` bundles it into `.aether` with exact case-sensitive relative forward-slash paths.
 
-## Canvas Sizes & Archetypes
+## Canvas Sizes, Slot Parity & Adaptive Card Fill (`v1.0.19`)
 
 Only the **5 real Android `AppWidgetProvider` slots** exist in Aether (`SLOT_2X1`, `SLOT_4X1`, `SLOT_2X2`, `SLOT_4X2`, `SLOT_4X4`):
-- `2×1`: `160×84` / `200×100` (`cornerRadius: 22–26`)
+- `2×1`: `160×84` / `200×100` (`cornerRadius: 22–28` or `50` pill)
 - `4×1`: `340×84`, `400×100`, or `460×100` (POCO/HyperOS `4.58:1` slot parity, `cornerRadius: 26–28` or `50` full pill)
 - `2×2`: `200×200` (`cornerRadius: 24–28`)
-- `4×2`: `400×190` (`cornerRadius: 24–28`)
+- `4×2`: `400×190` or `400×200` (`cornerRadius: 24–28`)
 - `4×4`: `400×400` (`cornerRadius: 28–36`)
+- Analog Dial (`4×4` or `2×2`): `400×400` / `200×200` (`cornerRadius: 200`/`100`, `backgroundColor: "#00000000"`)
 
 Never emit `1×1`, `4×3`, `4×5`, or `4×6` (`400×300`/`400×500`/`400×600`) canvases — they letterbox inside `SLOT_4X4`/`SLOT_2X2` on HyperOS/POCO Launcher. Always pin 1 test widget per slot on device before scaling a pack.
-- Analog Dial (`4×4`): `400×400` (`cornerRadius: 200`, `backgroundColor: "#00000000"`)
-- Full-bleed Layer-0 cards/pills: set `canvas.backgroundColor: "#00000000"` whenever Layer 0 is already an opaque background rect so scaled widgets avoid light anti-aliased edge halos.
+- **Full-bleed Layer-0 cards/pills:** Set `canvas.backgroundColor: "#00000000"` whenever Layer 0 is already an opaque background rect so scaled widgets avoid light anti-aliased edge halos.
+- **Adaptive Edge-to-Edge Card Fill (`v1.0.19`):** `WidgetStyleApplier.resolveExpandedCardBounds()` auto-expands eligible full-bleed `shape: "rect"` Layer 0 cards to fill the full launcher slot bounds while keeping inner layers centered at `1:1` scale (giving exact `0 px` top/bottom height parity between stacked `2×1`×2 and `2×2`). Expressive non-rect silhouettes (`shape: "circle"`, `PathLayer` scallops/clovers), image-filled cards, rotated backdrops, and transparent floating widgets stay strictly `1:1` unstretched.
 
-## Strict Schema v2 Rules
+## Strict Schema v2 Rules & Field Reference
 
 - **Valid UTF-8 JSON:** Double quotes, no comments, no trailing commas, no `null` on numeric/boolean/enum fields.
-- **Root required:** `schemaVersion: 2`, string `id`, string `name`, string `author`, `canvas`, `layers`, `touchZones`. Never output `globals`.
+- **Root (`WidgetPreset`):** `schemaVersion: 2`, string `id`, string `name`, string `author`, `canvas`, `layers`, `touchZones`. Optional: `clockFormat` (`"12h"|"24h"|null`), `defaultTapAction` (`TouchAction|null`). Never output `globals` (legacy compatibility field, removed from Studio).
+- **`canvas`:** `width`, `height`, `cornerRadius`, `backgroundColor`, `backgroundGradient`.
 - **Colors:** Android `#AARRGGBB` (alpha first, e.g. `"#26FFFFFF"`, clear `"#00000000"`) or `#RRGGBB`. Never CSS `#RRGGBBAA`.
-- **Layer `type`:** `"shape"`, `"text"`, `"path"`, `"image"`, `"group"` only.
-- **`rotation`:** Always a string (`"45"`, `"{{hour_angle}}"`), never a raw number.
-- **Required fields:** `path` needs `pathData`, `viewportWidth`, `viewportHeight`; `image` needs `src`.
-- **Shapes:** `rect`, `pill`, `circle`, `triangle`, `right_triangle`, `hexagon`, `slice`, `arc`, `bar`, `line`. `arc` uses `strokeColor` + `strokeWidth` + `trackColor` + `progressToken`.
-- **Text math:** `height >= fontSize * 1.38 * maxLines`. Write natural casing with `"uppercase": true` instead of hardcoded ALL CAPS.
-- **Touch zones & per-layer `onTap`:** You can attach `"onTap": { "type": "..." }` directly on any layer (auto-compiled to a `TouchZone`, resolving `GroupLayer` offsets) OR provide explicit `touchZones` (unique string `id`, `x`, `y`, `width`, `height`, `action: { "type": "..." }`). Explicit `touchZones` win ties over `layer.onTap`. Interactive buttons `>= 56×56`.
-  - Standard actions: `launch_app` (`packageName`), `open_uri` (`uri`), `toggle_state` (`key`), `cycle_state` (`key`, optional `count` default `2`), `toggle_flashlight`, `toggle_ringer`, `refresh_weather`, `refresh`, `media_play_pause`, `media_next`, `media_prev`, `open_media_app`, `volume_up`, `volume_down`.
-  - Shizuku 1-tap curated toggles (silent on success, auto-fallback to Android Settings panel when Shizuku is off; zero arbitrary shell commands allowed): `toggle_wifi`, `toggle_bluetooth`, `toggle_data`, `toggle_airplane`, `toggle_dnd`, `toggle_dark_mode`, `toggle_power_save`, `toggle_auto_rotate`, `toggle_location`, `toggle_nfc`, `toggle_auto_brightness`.
-  - Multi-fallback Aether URIs (prefer over hardcoded packages so Xiaomi/HyperOS & AOSP both work): `aether://clock`, `aether://timer`, `aether://calendar`, `aether://media`, `aether://aether`, `aether://wifi`, `aether://bluetooth`, `aether://data`, `aether://weather`, `aether://calculator`, `aether://recorder`, `aether://notes`, `aether://gemini`, `aether://search`, `aether://drive`, `aether://photos`, `aether://fit`, `aether://maps`, `aether://home`, `aether://wallet`, `aether://contacts`, `aether://battery`, `aether://sound`, `aether://modes`, `aether://vpn`.
-- **Studio editability:** Omit `locked` (or set `false`). Material You / M3 cards use flat tonal surface fills with **zero outer border stroke** (reserve full-canvas stroked `rect` `x: 1, y: 1, width: W-2, height: H-2, fillColor: "#00000000"` strictly for dark-glass / hardware archetypes). Group related parts via `type: "group"` (`layoutMode`: `"free"|"row"|"column"`).
-- **Visibility & string conditions (`visibleWhen`, `fillColor`, `color`):** `"$if(mi(state)=PLAYING, 1, 0)$"`, `"$if(bi(charging)=1, 1, 0)$"`. Quote strings containing spaces or Unicode emojis: `"$if(wi(cond)=\"Partly Cloudy\", 1, 0)$"`, `"$if(\"{{weather_hr1_icon}}\"=\"☀\", 1, 0)$"`. Note `TouchZone` does not filter by `visibleWhen` (`effectiveTouchZones()` stays fixed across `cycle_state` pages, so place shared controls in a fixed dock row and keep cycled panels non-interactive). `PathLayer` does not support `progressToken` — use rounded `"shape": "bar"` / `"arc"` with `segments` + `progressToken` for live meters.
+- **Shared specs:**
+  - `GradientSpec`: `{ "type": "linear"|"radial"|"sweep", "angle": 135, "colors": ["#HEX","#HEX"], "stops": [0,1] }`
+  - `ShadowSpec`: `{ "radius": 6, "dx": 0, "dy": 2, "color": "#55000000" }`
+- **Common (all 5 layer types):** `x`, `y`, `width`, `height`, `alpha` (`0–1`), `rotation` (string, e.g. `"45"` or `"{{hour_angle}}"` — never a raw number), `pivotX`/`pivotY` (`0.5`), `flipX`/`flipY`, `locked` (`false`), `removeColor` (`"none"|"black"|"white"`), `visibleWhen`, optional `onTap` (`TouchAction`, auto-compiled into a `TouchZone` with `GroupLayer` offset resolution), optional `animX`/`animY` (string formula offsets for tap transitions). Legacy engine-only `blendMode` defaults to `"normal"` (removed from Studio UI — avoid relying on it in new widgets).
+- **`type: "shape"`:** `shape` (`"rect"|"pill"|"circle"|"triangle"|"right_triangle"|"hexagon"|"slice"|"arc"|"bar"|"line"`), `cornerRadius`, `fillColor`, `fillGradient`, `fillImage`, `fillImageScaleType` (`"crop"|"fit"`), `fillImageBlur` (`0–32`), `fillImageDim` (`0–1`), `fillImageGrayscale`, `strokeColor`, `strokeGradient`, `strokeWidth`, `strokeCap` (`"round"|"butt"|"square"`), `strokeDash`, `strokeDashGap`, `trackColor`, `startAngle` (`-90`), `sweepAngle` (`360`), `progressToken`, `segments` (`0` or `4..60`), `segmentGap` (`4`), `maskMode` (`"none"|"clip_next"|"clip_all"|"invert_next"|"invert_all"`), `shadow`. (`arc` uses `strokeColor`/`strokeWidth` + `trackColor` + `progressToken`.)
+- **`type: "path"`:** `viewportWidth`, `viewportHeight`, `pathData` (Android supports `M/L/H/V/C/S/Q/T/A/Z`; use strictly **uppercase `M/L/C/A/Z`** in `generate_widgets.py` for Python preview parity), `fillColor`, `fillGradient`, `fillType` (`"nonZero"|"evenOdd"`), `strokeColor`, `strokeGradient`, `strokeWidth` (scaled by `layer/viewport` avg scale at render time), `strokeCap`, `strokeDash`, `strokeDashGap`, `maskMode`, `shadow`. Note: `PathLayer` has no `progressToken` — use `shape: "bar"` or `"arc"`.
+- **`type: "text"`:** `text`, `font`, `fontSize`, `fontWeight` (`"thin"|"light"|"normal"|"medium"|"semibold"|"bold"|"black"|"mono"`), `color`, `fillGradient`, `strokeColor`, `strokeWidth`, `align` (`"left"|"center"|"right"`), `verticalAlign` (`"top"|"center"|"bottom"`), `maxLines`, `letterSpacing`, `lineSpacingMultiplier`, `uppercase`, `curveRadius`, `maskMode`, `shadow`. Text math: `height >= fontSize * 1.38 * maxLines`. Write natural casing with `"uppercase": true` instead of hardcoded ALL CAPS.
+- **`type: "image"`:** `src` (`"{{media_art}}"` or `"assets/..."`), `fallbackSrc`, `scaleType` (`"crop"|"fit"`), `cornerRadius`, `tint`, `blurRadius` (`0–32`), `dimAmount` (`0–1`), `grayscale`.
+- **`type: "group"`:** `name`, `children`, `layoutMode` (`"free"|"row"|"column"`), `spacing`, `alignItems` (`"start"|"center"|"end"`), `tintColor`, `sharedStrokeColor`, `sharedStrokeWidth`.
+- **Touch zones & per-layer `onTap`:** Attach `"onTap": { "type": "..." }` directly on any layer OR declare explicit `touchZones` (unique string `id`, `x`, `y`, `width`, `height`, `action: { "type": "..." }`). Explicit `touchZones` win ties over `layer.onTap`. Interactive buttons `>= 56×56`. Note `TouchZone` does not filter by `visibleWhen` (`cycle_state` pages share fixed touch zones).
+  - **All 25 `TouchAction` types:** `launch_app` (`packageName`), `open_uri` (`uri`), `toggle_state` (`key`), `cycle_state` (`key`, optional `count >= 2` default `2`), `toggle_wifi`, `toggle_bluetooth`, `toggle_data`, `toggle_flashlight`, `toggle_airplane`, `toggle_dnd`, `toggle_dark_mode`, `toggle_power_save`, `toggle_auto_rotate`, `toggle_location`, `toggle_nfc`, `toggle_auto_brightness`, `toggle_ringer`, `refresh_weather`, `refresh`, `media_play_pause`, `media_next`, `media_prev`, `open_media_app`, `volume_up`, `volume_down`.
+  - **All 34 `aether://` multi-fallback URIs** (prefer over hardcoded package names so Xiaomi/HyperOS & AOSP both work): `aether://aether`, `aether://battery`, `aether://bluetooth`, `aether://books`, `aether://calculator`, `aether://calendar`, `aether://camera`, `aether://clock`, `aether://compass`, `aether://contacts`, `aether://data`, `aether://drive`, `aether://files`, `aether://fit`, `aether://gemini`, `aether://gmail`, `aether://home`, `aether://maps`, `aether://media`, `aether://modes`, `aether://music`, `aether://notes`, `aether://photos`, `aether://recorder`, `aether://search`, `aether://sound`, `aether://tasks`, `aether://timer`, `aether://translate`, `aether://vpn`, `aether://wallet`, `aether://weather`, `aether://wellbeing`, `aether://wifi`.
+- **Studio editability:** Omit `locked` (or set `false`). Material You / M3 cards use flat tonal surface fills with **zero outer border stroke** (reserve full-canvas stroked `rect` `x: 1, y: 1, width: W-2, height: H-2, fillColor: "#00000000"` strictly for dark-glass / hardware archetypes).
 - **Limits (matches Aether `WidgetRepository.kt`):**
   - Candidate JSON `<= 2 MB`, font `<= 12 MB`
   - Single `.aether` bundle: `<= 300` entries, `<= 40 MB` total, `<= 12 MB` per entry
   - Multi-widget pack / `aether_widgets/`: `<= 1200` entries, `<= 120 MB` total, `<= 40 MB` per entry
 
-## Common Live Tokens (`{{...}}`)
+## Formula Language, Functions & Engine Limits (`FormulaEvaluator.kt`)
 
-- **Time/Date:** `time:HH:mm`, `time:h:mm`, `time:h:mm a`, `time:HH`, `time:mm`, `ampm`, `greeting`, `date:EEE, MMM d`, `date:d MMM`, `day_of_week`, `day_short`, `day_num`, `month_full`, `month_short`, `year`, `next_alarm_time`.
-- **Battery:** `battery` (no `%` suffix), `battery_full` (has `%`), `battery_state`, `charging_symbol` (`⚡` or empty), `battery_pct` (`0–1`), `battery_angle` (`0–360`).
-- **Progress (`0–1`):** `battery_pct`, `ram_pct`, `storage_pct`, `media_pct`, `volume_media_pct`, `brightness_pct`, `day_pct`, `month_pct`, `year_pct`.
-- **Angles (`0–360°`):** `hour_angle`, `minute_angle`, `second_angle`, `battery_angle`.
-- **Media:** `media_title`, `media_artist`, `media_state`, `media_play_icon`, `media_art` (`image.src` only).
-- **Weather / Forecast / AQI:** `weather_temp`, `weather_temp_f`, `weather_feels`, `weather_cond`, `weather_icon`, `weather_hi`, `weather_lo`, `weather_humidity`, `weather_wind`, `weather_city`, `weather_sunrise`, `weather_sunset`, `weather_aqi`, `weather_hr1..3_time`, `weather_hr1..3_temp`, `weather_hr1..3_icon`, `weather_d1..3_day`, `weather_d1..3_hi`, `weather_d1..3_lo`, `weather_d1..3_icon`.
-- **Unit formatting (avoid double-suffixing):** `battery` has **no** `%`. Pre-formatted with units: `battery_full`/`ram_used`/`storage_used`/`cpu_used`/`brightness`/`volume_media`/`volume_ring`/`volume_alarm`/`weather_humidity`/`bt_device_battery` (`%`), `weather_temp*`/`weather_feels`/`weather_hi`/`weather_lo`/`weather_hr*_temp`/`weather_d*_hi`/`weather_d*_lo` (`°` only, **no** `C`/`F`), `battery_temp*` (`°C`/`°F`), `battery_voltage` (`V`), `ram_*_gb`/`storage_free`/`storage_total` (`GB`), `weather_wind` (`km/h`), `refresh_rate` (`Hz`), `wifi_rssi` (`dBm`).
-- **Calendar (next 3 events):** `cal_title`, `cal_time`, `cal_date`, `cal_location`, `cal_countdown`, plus `cal2_*` and `cal3_*`.
-- **System / Shizuku cached reads (zero idle polling):** `cpu_used`, `cpu_pct`, `ram_used`, `storage_used`, `refresh_rate`, `bt_device_name`, `bt_device_battery`, `wifi_ssid`, `wifi_rssi`, `network_type`, `wifi_state`, `wifi_toggle_state`, `wifi_enabled`, `bluetooth_state`, `bluetooth_enabled`, `data_state`, `data_enabled`, `flashlight_state`, `flashlight_enabled`, `airplane_mode`, `airplane_enabled`, `dnd_state`, `dnd_enabled`, `autorotate_state`, `autorotate_enabled`, `location_state`, `location_enabled`, `nfc_state`, `nfc_enabled`, `auto_brightness_state`, `auto_brightness_enabled`, `power_save_enabled`, `dark_mode_enabled`, `cycle:<key>`.
-- **Dynamic formulas (`fillColor`, `strokeColor`, `color`, `visibleWhen`):** `nc(wifi|wifi_connected|network_type|ssid|rssi|bt|bt_name|bt_battery|data|airplane|flashlight|dnd|dark|powersave|autorotate|location|nfc|autobrightness)`, `st(<key>)`, `cy(<key>)`, `wi(temp|flike|cond|icon|city|hum|wind|hi|lo)`, `wf(max|min|cond|icon|day, [idx])`, `aq()`, `ai(sunrise|sunset)`, `ni(count|title|app)`, `ci(title|time|date|loc|countdown, [idx])`, `bi(level|status|temp|charging|plugged|voltage|health)`, `si(darkmode|brightness|ringer|vol_ring|vol_alarm|refresh_rate|powersave|uptime|alarm|alarmt)`, `rm(mused|mfree|mtot|fsfree|fstot|fsused|cused)`.
-- **Tap micro-animations (`animX`, `animY`, `anim()`, `{{anim_t}}`, `lerp(a, b, t)`, `lerpColor(fromHex, toHex, t)`):** Optional string formula offsets/colors evaluated during 6-frame (~260ms) ease-out tap transitions (`anim()` goes `0→1`, rests at `1`). For **multi-toggle cards**, prefer pure state formulas (`"fillColor": "$if(nc(wifi)=1, #FFF2F2F2, #FF242428)$"`) so the engine's per-pixel crossfade glides only the tapped tile without flashing untouched sibling tiles. Reserve `anim()` / `lerp()` / `animX` / `animY` for spatial motion (sliding switch thumb `"animX": "$if(nc(data)=1, lerp(0, 138, anim()), lerp(138, 0, anim()))$"`) or single-key transitions (controlled by **Tap Animations** in Widget Engine settings).
+- **Evaluation order:** `{{...}}` live tokens substitute **first** (`TokenResolver.resolveText`), **then** `$...$` formulas evaluate (`FormulaEvaluator.evaluateString`). Because tokens substitute before formula parsing, using `{{year}}`/`{{month_num}}`/`{{day_num}}`/`{{date:u}}` costs **0 recursion depth**.
+- **Max recursion depth = `6`:** `FormulaEvaluator.kt` returns `""` whenever `evalExpr` exceeds `depth > 6` (`evaluateString` enters at `depth = 1`; each nested `fn(...)` argument adds `+1`; plain arithmetic grouping `( ... )` does NOT add depth). Flatten nested conditionals into **multi-branch `if(c1, v1, c2, v2, ..., else)`** to stay at depth `<= 4`. Enforced as a strict error in `scripts/pack_widgets.py`.
+- **Operators (C-style precedence):** `||` (`|`), `&&` (`&`), `=` / `==`, `!=` / `<>`, `<`, `<=`, `>`, `>=`, `+`, `-`, `*`, `/`, `%` (IEEE/Java sign on negatives — normalize with `((x % 7) + 7) % 7`), unary `-` / `+` / `!`, `( )`. Quote strings containing spaces or Unicode emojis: `"$if(wi(cond)=\"Partly Cloudy\", 1, 0)$"`, `"$if(\"{{weather_hr1_icon}}\"=\"☀\", 1, 0)$"`.
+- **`visibleWhen` 24h quirk:** `TokenResolver.resolveVisibility()` does **not** pass `use12HourClock`, so `hour_d1`/`hour_d2` inside `visibleWhen` always evaluate in **24-hour mode** (safe for `00..23` clocks; use `hour12_d1`/`hour12_d2` or `hour24_d1`/`hour24_d2` explicitly when mixing modes).
+- **All 25 functions (case-insensitive):**
+  - **Control & variables:** `if(c1, v1, [c2, v2, ...], else)` · `lv(key, [val])` (read/write local var) · `gv(key)` *(legacy global var — avoid; `globals` is banned)*
+  - **Math:** `mu(sin|cos|floor|ceil|round|abs|sqrt|pow|min|max|rnd, a, [b])` *(trig in degrees)*
+  - **Text:** `tc(up|low|cap|len|ell|cut|split, text, [arg1], [arg2])`
+  - **Color:** `ce(hex, alpha|sat|lum|invert, [pct])` · `cm(a, r, g, b)`
+  - **Date / Time format:** `df(pattern)` · `tf(val, [h|hh|m|s])`
+  - **Animation:** `anim()` (`0→1`, rests at `1`) · `lerp(a, b, [t])` · `lerpColor(fromHex, toHex, [t])`
+    - *Toggle motion rule:* On **multi-toggle cards**, prefer pure state formulas (`"$if(nc(wifi)=1, #FFF2F2F2, #FF242428)$"`) so the engine's zero-dim per-pixel crossfade glides only the tapped tile without flashing untouched siblings. Reserve `anim()` / `lerp()` / `lerpColor()` / `animX` / `animY` strictly for single-key spatial motion (e.g., sliding switch thumb `"animX": "$if(nc(data)=1, lerp(0, 138, anim()), lerp(138, 0, anim()))$"`).
+  - **Device & system data:**
+    - `bi(level|status|temp|charging|plugged|voltage|health|fullempty)`
+    - `mi(title|artist|album|state|percent|pos|len|cover|package|vol)`
+    - `si(darkmode|brightness|ringer|vol_ring|vol_alarm|refresh_rate|powersave|uptime|rwidth|rheight|alarm|alarmt|pkgname|sysca1|syscn1|wpcolor1)`
+    - `rm(mused|mfree|mtot|fsfree|fstot|fsused|cused|csys|mem|free)`
+    - `nc(wifi|wifi_connected|network_type|ssid|rssi|bt|bluetooth|bt_name|bt_battery|data|mobile_data|airplane|flashlight|torch|dnd|zen|dark|dark_mode|powersave|power_save|autorotate|auto_rotate|location|gps|nfc|autobrightness|auto_brightness|aname)`
+    - `st(key)` (boolean `toggle_state`) · `cy(key)` (integer `cycle_state`)
+    - `ci(title|loc|location|time|date|countdown, [idx])` (calendar event `0..2`)
+    - `wi(temp|flike|tempu|cond|icon|city|hum|wind|hi|max|lo|min)`
+    - `wf(max|hi|min|lo|cond|icon|day, [idx])` (daily forecast `0..2`)
+    - `ni(count|title|app)` · `aq([index|aqi|val])` · `ai(sunrise|sunset)`
+
+## Complete Live Token Reference (`164` Tokens · `TokenResolver.kt`)
+
+- **Time / Date / Clock Digits (35):** `time:HH:mm`, `time:h:mm`, `time:h:mm a`, `time:HH:mm:ss`, `time:HH`, `time:hh`, `time:mm`, `time:ss`, `ampm`, `greeting`, `date:EEE, MMM d`, `date:d MMM`, `date:d`, `date:u` (`1=Mon..7=Sun`, API 24+/minSdk 29), `date:EEE`, `date:MMMM, yyyy`, `day_of_week`, `day_short`, `day_num`, `month_full`, `month_short`, `month_num`, `year`, `week_of_year`, `day_of_year`, `days_left_year`, `timezone`, `timezone_id`, `next_alarm`, `next_alarm_time`, `hour_d1`, `hour_d2`, `hour12_d1`, `hour12_d2`, `hour24_d1`, `hour24_d2`, `min_d1`, `min_d2`, `sec_d1`, `sec_d2`.
+- **Battery / Power (13):** `battery` (no `%`), `battery_full` (has `%`), `battery_pct` (`0–1`), `battery_angle` (`0–360`), `battery_state`, `battery_plugged`, `battery_temp` (`°C`), `battery_temp_f` (`°F`), `battery_voltage` (`V`), `battery_health`, `charging_symbol` (`⚡` or empty), `power_save`, `power_save_enabled`.
+- **Device / System / Audio (32):** `device_model`, `device_brand`, `device_name`, `android_version`, `api_level`, `uptime`, `cpu_used`, `cpu_pct`, `refresh_rate`, `ram_used`, `ram_pct`, `ram_used_gb`, `ram_free_gb`, `ram_total_gb`, `storage_used`, `storage_pct`, `storage_free`, `storage_total`, `theme_mode`, `dark_mode_enabled`, `brightness`, `brightness_pct`, `auto_brightness_state`, `auto_brightness_enabled`, `ringer_mode`, `volume_media`, `volume_media_pct`, `volume_ring`, `volume_alarm`, `state:<key>`, `cycle:<key>`, `anim_t`.
+- **Network & Shizuku Cached Reads (zero idle polling, 24):** `network_type`, `wifi_state` (`Connected`/`Off`), `wifi_toggle_state` (`On`/`Off`), `wifi_enabled` (`1`/`0`), `wifi_ssid`, `wifi_rssi`, `bluetooth_state` (`On`/`Off`), `bluetooth_enabled`, `bt_device_name`, `bt_device_battery`, `data_state`, `data_enabled`, `flashlight_state`, `flashlight_enabled`, `airplane_mode`, `airplane_enabled`, `dnd_state`, `dnd_enabled`, `autorotate_state`, `autorotate_enabled`, `location_state`, `location_enabled`, `nfc_state`, `nfc_enabled`.
+- **Weather / Forecast / AQI (34):** `weather_temp`, `weather_temp_f`, `weather_feels`, `weather_cond`, `weather_icon`, `weather_hi`, `weather_lo`, `weather_humidity`, `weather_wind`, `weather_city`, `weather_sunrise`, `weather_sunset`, `weather_aqi`, `weather_hr1_time`, `weather_hr1_temp`, `weather_hr1_icon`, `weather_hr2_time`, `weather_hr2_temp`, `weather_hr2_icon`, `weather_hr3_time`, `weather_hr3_temp`, `weather_hr3_icon`, `weather_d1_day`, `weather_d1_hi`, `weather_d1_lo`, `weather_d1_icon`, `weather_d2_day`, `weather_d2_hi`, `weather_d2_lo`, `weather_d2_icon`, `weather_d3_day`, `weather_d3_hi`, `weather_d3_lo`, `weather_d3_icon`.
+- **Calendar (next 3 events, 15):** `cal_title`, `cal_time`, `cal_date`, `cal_location`, `cal_countdown`, `cal2_title`, `cal2_time`, `cal2_date`, `cal2_location`, `cal2_countdown`, `cal3_title`, `cal3_time`, `cal3_date`, `cal3_location`, `cal3_countdown`.
+- **Notifications (3):** `notif_count`, `notif_title`, `notif_app`.
+- **Media (10):** `media_title`, `media_artist`, `media_album`, `media_state`, `media_play_icon`, `media_art` (`image.src` only), `media_pct`, `media_pos`, `media_dur`, `media_app`.
+- **Time Progress & Angles (6):** `day_pct`, `month_pct`, `year_pct`, `hour_angle`, `minute_angle`, `second_angle`.
+- **Unit formatting (avoid double-suffixing):** `battery` has **no** `%`. Pre-formatted with units: `battery_full`/`ram_used`/`storage_used`/`cpu_used`/`brightness`/`volume_media`/`volume_ring`/`volume_alarm`/`weather_humidity`/`bt_device_battery` (`%`), `weather_temp*`/`weather_feels`/`weather_hi`/`weather_lo`/`weather_hr*_temp`/`weather_d*_hi`/`weather_d*_lo` (`°` only, **no** `C`/`F`), `battery_temp*` (`°C`/`°F`), `battery_voltage` (`V`), `ram_*_gb`/`storage_free`/`storage_total` (`GB`), `weather_wind` (`km/h`), `refresh_rate` (`Hz`), `wifi_rssi` (`dBm`). `charging_symbol` is `⚡` or empty. `day_of_week`/`day_short`/`month_short`/`month_full` resolve uppercase automatically (use `date:EEEE`, `date:EEE`, `date:MMMM`, `date:MMM` for Title Case).
+- **Fallbacks & permissions:** `weather_city` defaults to `"Local"` (other unset `weather_*` → `"—"`). `cal_*` needs `READ_CALENDAR` (else `"Grant Calendar"` / `"No events"`). `notif_*` and `media_*` need Notification Access (else `"No notifications"` / `"Not Playing"`). `time:*`/`date:*` accept any `SimpleDateFormat` pattern.
+
+## Advanced Live Patterns (`v1.0.19`)
+
+- **Live 6×7 Gregorian Monthly Calendar & Month-End Rollover:** Compute the Sun=0 weekday offset of day 1 with `FIRST_DOW = (((({{date:u}}%7)-({{day_num}}-1))%7+7)%7)` (`date:u` = ISO `1=Mon..7=Sun`, valid on `minSdk 29`), plus leap-year-aware `DIM`/`PREV_DIM` multi-branch `if(...)` expressions. Each cell renders `${i+1 - FIRST_DOW}$` with `visibleWhen` gating leading/trailing blanks (`depth <= 4`). Verified with `0` mismatches across `2024–2030` (`2,557` days). See `themes/material-mono/widgets/mm-2x2-month-calendar/` and `mm-4x2-clock-calendar/`.
+- **Dynamic Per-Digit Custom Vector Clocks:** Use `PathLayer` stacks gated by `visibleWhen: "$if({{hour_d1}}=0,1,0)$"` across `hour_d1` (`0..2`), `hour_d2` (`0..9`), `min_d1` (`0..5`), `min_d2` (`0..9`) = `29` layers (`4` drawn per minute tick; `8` for two-tone Bauhaus). Use `fillType: "evenOdd"` for clean display counters and strictly uppercase `M/L/C/A/Z` path commands for Python preview parity. See `mm-4x2-bauhaus-clock`, `mm-4x2-mosaic-clock`, and `mm-4x2-editorial-clock`.
 
 ## Pre-Output 6-Point Audit
 
-1. Valid JSON, no `globals`, `schemaVersion: 2`.
-2. Root has string `id`, `name`, `author`; unique `touchZones[].id` and valid `action.type`.
-3. Layer `type` in `{shape, text, path, image, group}`; string `rotation`; `pathData` / `src` present.
+1. Valid JSON, no `globals`, `schemaVersion: 2`, valid `clockFormat` (`"12h"|"24h"`) and `defaultTapAction`.
+2. Root has string `id`, `name`, `author`; unique `touchZones[].id` and valid `action.type` (prefer the 34 `aether://` URIs).
+3. Layer `type` in `{shape, text, path, image, group}`; string `rotation`; `pathData` / `src` present; all formulas stay within `depth <= 6`.
 4. Colors use `#AARRGGBB` (alpha first) or `#RRGGBB`.
-5. `text` height `>= fontSize * 1.38 * maxLines`; natural casing + `uppercase: true`; `locked` omitted/`false`.
+5. `text` height `>= fontSize * 1.38 * maxLines`; no double-unit suffixes; natural casing + `uppercase: true`; `locked` omitted/`false`.
 6. Every referenced `assets/` or `fonts/` file exists with exact relative forward-slash path.
