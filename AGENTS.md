@@ -19,7 +19,7 @@ Create complete **Xiaomi / HyperOS `.mtz` themes paired with Aether home screen 
 ## Repo Layout
 - `scripts/pack_mtz.py` — Cross-platform `.mtz` builder + verifier (`python scripts/pack_mtz.py themes/<slug>`, supports optional `--export-widget-pack`).
 - `scripts/pack_widgets.py` — Pure-Python Aether Schema v2 validator, `.aether` bundler, and standalone `*_widgets.zip` packager (`python scripts/pack_widgets.py themes/<slug>/widgets` or `--verify <path>`).
-- `scripts/generate_widgets.py` — Customizable 20-widget Schema v2 generator (`--palette material-mono|matte-sage|ocean|plum|amber`, `--accent "#HEX"`, or `theme.json` `widgetPalette`/`widgetAccent`). Serves as the reusable widget basis for all custom themes (`4` per registered slot).
+- `scripts/generate_widgets.py` — Customizable 42-widget Schema v2 generator (`--palette material-mono|matte-sage|ocean|plum|amber`, `--accent "#HEX"`, or `theme.json` `widgetPalette`/`widgetAccent`). Serves as the reusable widget basis for all custom themes (`2×1`: 7, `4×1`: 7, `2×2`: 10, `4×2`: 11, `4×4`: 7, including live Gregorian calendar grids and dynamic per-digit vector clocks).
 - `scripts/generate_wallpaper.py` — Pure-Python 2D flat vector wallpaper generator (`m3-geo`) synced directly to `generate_widgets.py`'s M3 10-role palette. Outputs paired `1220x2712` Home/Lock JPEGs + lossless `.svg` sources and 4-panel mockup `--preview` sheets.
 - `scripts/slice_grid.py` — Proportional 6×6 grid slicer matched to `grid_manifest.json` (single `--grid` or folder, optional `--trim`, `--glyph-scale`, `--plate`, `--preview`).
 - `docs/AETHER_WIDGETS.md` — Compact Schema v2 reference for building and pairing Aether widgets with `.mtz` themes (works on Antigravity Remote without local skills).

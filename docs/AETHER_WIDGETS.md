@@ -21,7 +21,7 @@ themes/<slug>/
 Optional `theme.json` fields:
 - `"widgetsDir": "widgets"` — Override widgets folder path (default: auto-detect `themes/<slug>/widgets/`).
 - `"exportWidgetPack": true` — Also emit standalone `output/<THEME>_widgets.zip` next to `<THEME>.mtz` (can also pass `--export-widget-pack` CLI flag).
-- `"widgetPalette": "material-mono"` — Built-in adaptive dark/light palette (`material-mono`, `matte-sage`, `ocean`, `plum`, `amber`) OR an override object (`{"base": "material-mono", "primary": ["#FF...", "#FF..."]}`). If `themes/<slug>/widgets/` does not exist yet, `pack_mtz.py` auto-generates 20 paired widgets from this basis.
+- `"widgetPalette": "material-mono"` — Built-in adaptive dark/light palette (`material-mono`, `matte-sage`, `ocean`, `plum`, `amber`) OR an override object (`{"base": "material-mono", "primary": ["#FF...", "#FF..."]}`). If `themes/<slug>/widgets/` does not exist yet, `pack_mtz.py` auto-generates 42 paired widgets (`2×1`: 7, `4×1`: 7, `2×2`: 10, `4×2`: 11, `4×4`: 7, including live Gregorian calendar grids and dynamic per-digit vector clocks) from this basis.
 - `"widgetAccent": "#7DA6D6"` — Derive a matching 10-role dark/light tonal widget palette automatically from one accent hex.
 - `"widgetIdPrefix": "mm"` — Custom widget ID/folder prefix (defaults to `mm` for `material-mono` or folder slug for custom themes).
 - `"widgetAuthor": "MTZ-Engine"` — Override `author` embedded inside generated `preset.json` files (defaults to `theme.json` `"author"`).
@@ -30,7 +30,7 @@ Optional `theme.json` fields:
 ## CLI Commands
 
 ```bash
-# Generate/refresh the 20-widget custom-theme basis (or use --palette / --accent)
+# Generate/refresh the 42-widget custom-theme basis (or use --palette / --accent)
 python scripts/generate_widgets.py themes/material-mono
 python scripts/generate_widgets.py themes/my-sage --palette matte-sage --preview
 

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""MTZ-Engine: Parameterized 20-widget Schema v2 generator & custom-theme basis.
+"""MTZ-Engine: Parameterized 42-widget Schema v2 generator & custom-theme basis.
 
-Generates 20 curated, Pixel-inspired Aether widgets (4 per registered Android slot:
-2x1, 4x1 [460x100 POCO parity], 2x2, 4x2, 4x4) matching a theme's palette.
+Generates 42 curated, Material 3 Expressive Aether widgets across the 5 registered Android slots
+(2x1: 7, 4x1 [460x100 POCO parity]: 7, 2x2: 10, 4x2: 11, 4x4: 7) matching a theme's palette.
 
 Usage:
     # Generate from a theme folder (reads theme.json author/widgetPalette/widgetAccent)
@@ -33,6 +33,13 @@ from typing import Any
 REPO_ROOT = Path(__file__).resolve().parent.parent
 
 ALLOWED_SLOTS = {(200, 100), (460, 100), (200, 200), (400, 200), (400, 400)}
+EXPECTED_SLOT_COUNTS = {
+    (200, 100): 7,
+    (460, 100): 7,
+    (200, 200): 10,
+    (400, 200): 11,
+    (400, 400): 7,
+}
 PALETTE_ROLES = (
     "lowest",
     "low",
@@ -55,6 +62,16 @@ BAD_DOUBLE_UNITS = (
     "{{volume_media}}%",
     "{{weather_humidity}}%",
     "{{weather_wind}} km/h",
+    "{{ram_used}}%",
+    "{{storage_used}}%",
+    "{{cpu_used}}%",
+    "{{bt_device_battery}}%",
+    "{{ram_used_gb}} GB",
+    "{{ram_total_gb}} GB",
+    "{{storage_free}} GB",
+    "{{storage_total}} GB",
+    "{{refresh_rate}} Hz",
+    "{{battery_voltage}} V",
 )
 
 # ---------------------------------------------------------------------------
@@ -403,6 +420,10 @@ class PaletteTheme:
         i_d, i_l = self.roles[idle_role]
         return f"$if(bi(charging)=1, if(si(darkmode)=1, {a_d}, {a_l}), if(si(darkmode)=1, {i_d}, {i_l}))$"
 
+    def bauhaus_dot(self) -> str:
+        role = "primary" if self.roles["primary"] != self.roles["ink"] else "outline"
+        return self.dm(role)
+
 
 # ---------------------------------------------------------------------------
 # Smooth Cubic-Bezier Expressive Shapes (Normalized inside [1, 199])
@@ -483,6 +504,333 @@ def _scallop_cookie_path(lobes: int = 12, outer: float = 96.0, notch_depth: floa
 
 SCALLOP_12_PATH = _scallop_cookie_path(lobes=12, outer=96.0, notch_depth=6.5)
 CLOVER_4_PATH = _polar_cubic_path(lobes=4, amp=13.5, phase=math.pi / 4.0, samples_per_lobe=4)
+WAVY_DIVIDER_PATH = (
+    "M 2 7 C 12 1 22 1 32 7 C 42 13 52 13 62 7 "
+    "C 72 1 82 1 92 7 C 102 13 112 13 122 7 "
+    "C 132 1 142 1 158 7"
+)
+WAVY_V_DIVIDER_PATH = (
+    "M 10 4 "
+    "C 17 10 17 17 10 23 "
+    "C 3 29 3 36 10 42 "
+    "C 17 48 17 55 10 61 "
+    "C 3 67 3 74 10 80 "
+    "C 17 86 17 93 10 99 "
+    "C 3 105 3 112 10 118 "
+    "C 17 124 17 131 10 137 "
+    "C 3 143 3 150 10 156"
+)
+
+
+# ---------------------------------------------------------------------------
+# Pure Uppercase M/L/C/A/Z Expressive Vector Digits (0-9) & Live Calendar Helpers
+# ---------------------------------------------------------------------------
+def _circle_subpath(cx: float, cy: float, r: float) -> str:
+    return (
+        f"M {cx - r:g} {cy:g} "
+        f"A {r:g} {r:g} 0 1 0 {cx + r:g} {cy:g} "
+        f"A {r:g} {r:g} 0 1 0 {cx - r:g} {cy:g} Z"
+    )
+
+
+def _mosaic_tile_path(kind: str, x0: float, y0: float, x1: float, y1: float) -> str:
+    if kind == "NONE":
+        return ""
+    rx = (x1 - x0) * 0.5
+    ry = (y1 - y0) * 0.5
+    if kind == "SQ":
+        return f"M {x0:g} {y0:g} L {x1:g} {y0:g} L {x1:g} {y1:g} L {x0:g} {y1:g} Z"
+    if kind == "CIR":
+        cy = (y0 + y1) * 0.5
+        return (
+            f"M {x0:g} {cy:g} "
+            f"A {rx:g} {ry:g} 0 1 0 {x1:g} {cy:g} "
+            f"A {rx:g} {ry:g} 0 1 0 {x0:g} {cy:g} Z"
+        )
+    if kind == "Q_TL":
+        return f"M {x0:g} {y1:g} A {x1 - x0:g} {y1 - y0:g} 0 0 1 {x1:g} {y0:g} L {x1:g} {y1:g} Z"
+    if kind == "Q_TR":
+        return f"M {x0:g} {y0:g} A {x1 - x0:g} {y1 - y0:g} 0 0 1 {x1:g} {y1:g} L {x0:g} {y1:g} Z"
+    if kind == "Q_BL":
+        return f"M {x1:g} {y1:g} A {x1 - x0:g} {y1 - y0:g} 0 0 1 {x0:g} {y0:g} L {x1:g} {y0:g} Z"
+    if kind == "Q_BR":
+        return f"M {x1:g} {y0:g} A {x1 - x0:g} {y1 - y0:g} 0 0 1 {x0:g} {y1:g} L {x0:g} {y0:g} Z"
+    if kind == "BAR_C":
+        return f"M {x0 + 16:g} {y0 + 12:g} L {x1:g} {y0 + 12:g} L {x1:g} {y1 - 12:g} L {x0 + 16:g} {y1 - 12:g} Z"
+    if kind == "WAIST":
+        return f"M {x0:g} {y0:g} L {x1:g} {y0:g} C {x1 - 14:g} {y0 + 16:g} {x1 - 14:g} {y1 - 16:g} {x1:g} {y1:g} L {x0:g} {y1:g} Z"
+    raise ValueError(f"Unknown mosaic tile kind '{kind}'")
+
+
+def _build_mosaic_digits() -> dict[int, str]:
+    cols = ((0.0, 48.0), (52.0, 100.0))
+    rows = ((0.0, 48.0), (51.0, 99.0), (102.0, 150.0))
+    spec: dict[int, tuple[str, ...]] = {
+        0: ("Q_TL", "Q_TR", "SQ", "SQ", "Q_BL", "Q_BR"),
+        1: ("CIR", "SQ", "NONE", "SQ", "NONE", "SQ"),
+        2: ("CIR", "Q_TR", "NONE", "Q_BR", "SQ", "SQ"),
+        3: ("CIR", "Q_TR", "BAR_C", "WAIST", "CIR", "Q_BR"),
+        4: ("SQ", "SQ", "Q_BL", "SQ", "NONE", "SQ"),
+        5: ("SQ", "SQ", "Q_BL", "Q_TR", "CIR", "Q_BR"),
+        6: ("Q_TL", "CIR", "SQ", "Q_TR", "Q_BL", "Q_BR"),
+        7: ("SQ", "SQ", "NONE", "Q_BR", "NONE", "SQ"),
+        8: ("Q_TL", "Q_TR", "CIR", "CIR", "Q_BL", "Q_BR"),
+        9: ("Q_TL", "Q_TR", "Q_BL", "SQ", "CIR", "Q_BR"),
+    }
+    out: dict[int, str] = {}
+    for d, tiles in spec.items():
+        parts = []
+        for idx, kind in enumerate(tiles):
+            r, c = divmod(idx, 2)
+            p_str = _mosaic_tile_path(kind, cols[c][0], rows[r][0], cols[c][1], rows[r][1])
+            if p_str:
+                parts.append(p_str)
+        out[d] = " ".join(parts)
+    return out
+
+
+MOSAIC_DIGITS: dict[int, str] = _build_mosaic_digits()
+
+BAUHAUS_DIGITS: dict[int, tuple[str, str]] = {
+    0: (
+        "M 50 0 A 50 50 0 0 1 100 50 L 100 100 A 50 50 0 0 1 0 100 L 0 50 A 50 50 0 0 1 50 0 Z",
+        _circle_subpath(50, 75, 22),
+    ),
+    1: (
+        "M 50 0 L 100 0 L 100 150 L 50 150 Z",
+        _circle_subpath(25, 25, 25),
+    ),
+    2: (
+        "M 50 0 A 50 50 0 0 1 50 100 L 100 100 L 100 150 L 0 150 L 0 100 A 50 50 0 0 1 50 50 Z",
+        _circle_subpath(25, 25, 25),
+    ),
+    3: (
+        "M 0 0 L 56 0 A 44 37.5 0 0 1 56 75 A 44 37.5 0 0 1 56 150 L 0 150 "
+        "L 0 120 L 52 120 L 52 88 L 22 88 L 22 62 L 52 62 L 52 30 L 0 30 Z",
+        f"{_circle_subpath(19, 46, 15)} {_circle_subpath(19, 104, 15)}",
+    ),
+    4: (
+        "M 56 0 L 96 0 L 96 72 L 100 72 L 100 106 L 96 106 L 96 150 L 56 150 "
+        "L 56 106 L 0 106 L 0 72 L 56 0 Z "
+        "M 56 34 L 26 72 L 56 72 Z",
+        _circle_subpath(25, 128, 22),
+    ),
+    5: (
+        "M 0 0 L 100 0 L 100 50 L 50 50 A 50 50 0 0 1 50 150 L 50 100 L 0 100 Z",
+        _circle_subpath(25, 125, 25),
+    ),
+    6: (
+        "M 50 0 A 50 50 0 0 0 0 50 L 0 100 A 50 50 0 0 0 50 150 A 50 50 0 0 0 100 100 A 50 50 0 0 0 50 50 Z",
+        _circle_subpath(75, 25, 25),
+    ),
+    7: (
+        "M 0 0 L 100 0 L 100 150 L 50 150 L 50 50 L 0 50 Z",
+        _circle_subpath(25, 75, 25),
+    ),
+    8: (
+        "M 50 0 A 50 37.5 0 0 1 50 75 A 50 37.5 0 0 1 50 150 A 50 37.5 0 0 1 50 75 A 50 37.5 0 0 1 50 0 Z",
+        f"{_circle_subpath(50, 37.5, 17)} {_circle_subpath(50, 112.5, 17)}",
+    ),
+    9: (
+        "M 50 150 A 50 50 0 0 0 100 100 L 100 50 A 50 50 0 0 0 50 0 A 50 50 0 0 0 0 50 A 50 50 0 0 0 50 100 Z",
+        _circle_subpath(25, 125, 25),
+    ),
+}
+
+# Reverse-contrast editorial art-deco display digits (viewport 100x160, fillType="evenOdd").
+# Heavy horizontal tops/bottoms/slabs (~34-40u) with crisp >= 7u vertical walls so stems stay sharp.
+EDITORIAL_DIGITS: dict[int, str] = {
+    0: (
+        "M 50 0 C 86 0 100 32 100 80 C 100 128 86 160 50 160 "
+        "C 14 160 0 128 0 80 C 0 32 14 0 50 0 Z "
+        "M 50 38 C 78 38 93 52 93 80 C 93 108 78 122 50 122 "
+        "C 22 122 7 108 7 80 C 7 52 22 38 50 38 Z"
+    ),
+    1: (
+        "M 56 0 L 56 122 L 90 122 L 90 160 L 10 160 L 10 122 "
+        "L 47 122 L 47 40 L 14 54 L 14 16 L 56 0 Z"
+    ),
+    2: (
+        "M 6 60 C 6 24 24 0 54 0 C 82 0 96 20 96 48 "
+        "C 96 76 80 96 48 118 L 42 122 L 98 122 L 98 160 "
+        "L 4 160 L 4 128 C 46 104 88 78 88 52 "
+        "C 88 40 76 36 52 36 C 28 36 14 44 14 60 L 6 60 Z"
+    ),
+    3: (
+        "M 8 56 C 8 22 26 0 54 0 C 80 0 95 16 95 42 "
+        "C 95 60 84 72 64 78 L 64 81 C 86 87 96 101 96 120 "
+        "C 96 145 80 160 52 160 C 24 160 6 138 6 102 L 14 102 "
+        "C 14 118 28 126 52 126 C 74 126 88 122 88 112 "
+        "C 88 102 74 96 44 96 L 34 96 L 34 62 L 44 62 "
+        "C 74 62 87 56 87 46 C 87 38 74 34 54 34 "
+        "C 30 34 16 42 16 56 L 8 56 Z"
+    ),
+    4: (
+        "M 68 0 L 76 0 L 76 92 L 96 92 L 96 128 L 76 128 "
+        "L 76 160 L 68 160 L 68 128 L 4 128 L 4 92 L 68 0 Z "
+        "M 68 20 L 20 92 L 68 92 L 68 20 Z"
+    ),
+    5: (
+        "M 10 0 L 92 0 L 92 38 L 18 38 L 18 62 C 28 56 40 54 52 54 "
+        "C 82 54 96 74 96 108 C 96 140 80 160 48 160 "
+        "C 20 160 6 140 6 112 L 14 112 C 14 124 28 128 48 128 "
+        "C 74 128 88 120 88 106 C 88 92 74 86 48 86 "
+        "C 34 86 20 88 10 92 L 10 0 Z"
+    ),
+    6: (
+        "M 88 38 C 78 36 68 34 56 34 C 28 34 10 52 8 82 "
+        "C 18 66 34 58 54 58 C 82 58 98 78 98 110 "
+        "C 98 140 82 160 50 160 C 18 160 2 138 2 90 "
+        "C 2 34 20 0 58 0 C 70 0 80 2 88 6 L 88 38 Z "
+        "M 50 92 C 76 92 90 98 90 110 C 90 122 76 128 50 128 "
+        "C 24 128 10 122 10 110 C 10 98 24 92 50 92 Z"
+    ),
+    7: (
+        "M 4 0 L 96 0 L 96 38 L 48 160 L 18 160 L 66 38 L 4 38 L 4 0 Z"
+    ),
+    8: (
+        "M 50 0 C 80 0 96 18 96 44 C 96 62 86 74 70 79 C 86 84 98 97 98 116 "
+        "C 98 142 82 160 50 160 C 18 160 2 142 2 116 "
+        "C 2 97 14 84 30 79 C 14 74 4 62 4 44 C 4 18 20 0 50 0 Z "
+        "M 50 32 C 74 32 88 38 88 49 C 88 60 74 66 50 66 "
+        "C 26 66 12 60 12 49 C 12 38 26 32 50 32 Z "
+        "M 50 92 C 76 92 90 98 90 110 C 90 122 76 128 50 128 "
+        "C 24 128 10 122 10 110 C 10 98 24 92 50 92 Z"
+    ),
+    9: (
+        "M 12 122 C 22 124 32 126 44 126 C 72 126 90 108 92 78 "
+        "C 82 94 66 102 46 102 C 18 102 2 82 2 50 "
+        "C 2 20 18 0 50 0 C 82 0 98 22 98 70 "
+        "C 98 126 80 160 42 160 C 30 160 20 158 12 154 L 12 122 Z "
+        "M 50 32 C 76 32 90 38 90 50 C 90 62 76 68 50 68 "
+        "C 24 68 10 62 10 50 C 10 38 24 32 50 32 Z"
+    ),
+}
+
+FIRST_DOW_EXPR = "(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7)"
+DIM_EXPR = (
+    "if({{month_num}}=2&&(({{year}}%4=0&&{{year}}%100!=0)||{{year}}%400=0),29,"
+    "{{month_num}}=2,28,"
+    "{{month_num}}=4||{{month_num}}=6||{{month_num}}=9||{{month_num}}=11,30,31)"
+)
+PREV_DIM_EXPR = (
+    "if({{month_num}}=3&&(({{year}}%4=0&&{{year}}%100!=0)||{{year}}%400=0),29,"
+    "{{month_num}}=3,28,"
+    "{{month_num}}=5||{{month_num}}=7||{{month_num}}=10||{{month_num}}=12,30,31)"
+)
+
+
+def build_month_grid_layers(
+    p: PaletteTheme,
+    gx: float,
+    gy: float,
+    gw: float,
+    gh: float,
+    font_size: float,
+    pill_size: float,
+    pill_r: float,
+) -> list[dict[str, Any]]:
+    """Build 100% live mathematical 6x7 Gregorian monthly calendar grid layers."""
+    layers: list[dict[str, Any]] = []
+    ink_d, ink_l = p.roles["ink"]
+    mut_d, mut_l = p.roles["muted"]
+    onp_d, onp_l = p.roles["on_pri"]
+    dm_ink = f"if(si(darkmode)=1,{ink_d},{ink_l})"
+    dm_mut = f"if(si(darkmode)=1,{mut_d},{mut_l})"
+    dm_onp = f"if(si(darkmode)=1,{onp_d},{onp_l})"
+
+    col_w = gw / 7.0
+    hdr_fs = 9.5
+    hdr_h = 16.0
+    row_h = (gh - hdr_h - 4.0) / 6.0
+    wd_labels = ("S", "M", "T", "W", "T", "F", "S")
+    for col, lbl in enumerate(wd_labels):
+        cx = round(gx + col * col_w, 2)
+        wd_col = f"$if(({{{{date:u}}}}%7)={col},{dm_ink},{dm_mut})$"
+        layers.append(
+            text_layer(
+                p, cx, round(gy, 2), round(col_w, 2), hdr_h, lbl,
+                hdr_fs, "bold", wd_col, align="center", valign="center",
+            )
+        )
+
+    day_y0 = gy + hdr_h + 4.0
+    for i in range(42):
+        row, col = divmod(i, 7)
+        cell_x = gx + col * col_w
+        cell_y = day_y0 + row * row_h
+        cell_expr = f"({i + 1}-{FIRST_DOW_EXPR})"
+        px = round(cell_x + (col_w - pill_size) * 0.5, 2)
+        py = round(cell_y + (row_h - pill_size) * 0.5, 2)
+        layers.append(
+            shape_rect(
+                px, py, pill_size, pill_size, pill_r, p.dm("primary"),
+                visible_when=f"$if({cell_expr}={{{{day_num}}}},1,0)$",
+            )
+        )
+        if i < 6:
+            vis = f"$if({cell_expr}>=1,1,0)$"
+        elif i < 28:
+            vis = None
+        else:
+            vis = f"$if({cell_expr}<={DIM_EXPR},1,0)$"
+        col_expr = (
+            f"$if({cell_expr}={{{{day_num}}}},{dm_onp},"
+            f"{cell_expr}<{{{{day_num}}}},{dm_ink},{dm_mut})$"
+        )
+        layers.append(
+            text_layer(
+                p, round(cell_x, 2), round(cell_y, 2), round(col_w, 2), round(row_h, 2),
+                f"${cell_expr}$", font_size, "semibold", col_expr,
+                align="center", valign="center", visible_when=vis,
+            )
+        )
+    return layers
+
+
+def build_digit_slot_layers(
+    slots: list[tuple[float, str, range]],
+    y: float,
+    w: float,
+    h: float,
+    vp_w: float,
+    vp_h: float,
+    digit_paths: dict[int, Any],
+    fill_color: str,
+    dot_color: str | None = None,
+    fill_type: str | None = None,
+) -> list[dict[str, Any]]:
+    """Emit visibleWhen-gated PathLayer stacks for live clock digits (hour_d1..min_d2)."""
+    layers: list[dict[str, Any]] = []
+    for x, tok, rng in slots:
+        for d in rng:
+            vis = f"$if({{{{{tok}}}}}={d},1,0)$"
+            val = digit_paths[d]
+            if dot_color is not None:
+                body_d, dot_d = val
+                body_entry: dict[str, Any] = {
+                    "type": "path", "x": x, "y": y, "width": w, "height": h,
+                    "viewportWidth": vp_w, "viewportHeight": vp_h,
+                    "pathData": body_d, "fillColor": fill_color, "visibleWhen": vis,
+                }
+                if fill_type:
+                    body_entry["fillType"] = fill_type
+                layers.append(body_entry)
+                layers.append({
+                    "type": "path", "x": x, "y": y, "width": w, "height": h,
+                    "viewportWidth": vp_w, "viewportHeight": vp_h,
+                    "pathData": dot_d, "fillColor": dot_color, "visibleWhen": vis,
+                })
+            else:
+                entry: dict[str, Any] = {
+                    "type": "path", "x": x, "y": y, "width": w, "height": h,
+                    "viewportWidth": vp_w, "viewportHeight": vp_h,
+                    "pathData": val, "fillColor": fill_color, "visibleWhen": vis,
+                }
+                if fill_type:
+                    entry["fillType"] = fill_type
+                layers.append(entry)
+    return layers
 
 # ---------------------------------------------------------------------------
 # Crisp Monochrome 24x24 Vector Icon Library
@@ -597,6 +945,89 @@ ICON_PATHS = {
     ),
     "prev": "M 6 5.5 L 8.2 5.5 L 8.2 18.5 L 6 18.5 Z M 18.5 5.8 L 9.8 12 L 18.5 18.2 Z",
     "next": "M 15.8 5.5 L 18 5.5 L 18 18.5 L 15.8 18.5 Z M 5.5 5.8 L 14.2 12 L 5.5 18.2 Z",
+    "vibrate": (
+        "M 8 5 L 16 5 C 17.1 5 18 5.9 18 7 L 18 17 C 18 18.1 17.1 19 16 19 "
+        "L 8 19 C 6.9 19 6 18.1 6 17 L 6 7 C 6 5.9 6.9 5 8 5 Z "
+        "M 3 8 L 3 16 M 21 8 L 21 16"
+    ),
+    "bell_off": (
+        "M 18 10 A 6 6 0 0 0 6 10 L 6 15.5 L 4 17.5 L 20 17.5 L 18 15.5 Z "
+        "M 9.8 20.2 A 2.4 2.4 0 0 0 14.2 20.2 M 4 4 L 20 20"
+    ),
+    "chip": (
+        "M 7 7 L 17 7 L 17 17 L 7 17 Z "
+        "M 10 10 L 14 10 L 14 14 L 10 14 Z "
+        "M 9.5 3 L 9.5 7 M 14.5 3 L 14.5 7 M 9.5 17 L 9.5 21 M 14.5 17 L 14.5 21 "
+        "M 3 9.5 L 7 9.5 M 3 14.5 L 7 14.5 M 17 9.5 L 21 9.5 M 17 14.5 L 21 14.5"
+    ),
+    "storage": (
+        "M 4 5.5 C 4 4.7 4.7 4 5.5 4 L 18.5 4 C 19.3 4 20 4.7 20 5.5 "
+        "L 20 18.5 C 20 19.3 19.3 20 18.5 20 L 5.5 20 C 4.7 20 4 19.3 4 18.5 Z "
+        "M 4 12 L 20 12 M 8 8 L 10 8 M 8 16 L 10 16"
+    ),
+    "earbuds": (
+        "M 7.5 4 C 5.6 4 4 5.6 4 7.5 C 4 9.1 5.1 10.4 6.5 10.8 L 6.5 18.5 "
+        "C 6.5 19.3 7.2 20 8 20 C 8.8 20 9.5 19.3 9.5 18.5 L 9.5 7.5 "
+        "C 9.5 5.6 8.6 4 7.5 4 Z "
+        "M 16.5 4 C 18.4 4 20 5.6 20 7.5 C 20 9.1 18.9 10.4 17.5 10.8 L 17.5 18.5 "
+        "C 17.5 19.3 16.8 20 16 20 C 15.2 20 14.5 19.3 14.5 18.5 L 14.5 7.5 "
+        "C 14.5 5.6 15.4 4 16.5 4 Z"
+    ),
+    "sunrise": (
+        "M 3 18.5 L 21 18.5 M 7.5 18.5 A 4.5 4.5 0 0 1 16.5 18.5 "
+        "M 12 3.5 L 12 10.5 M 8.5 7 L 12 3.5 L 15.5 7 "
+        "M 4.2 12.2 L 5.6 13.6 M 19.8 12.2 L 18.4 13.6"
+    ),
+    "sunset": (
+        "M 3 18.5 L 21 18.5 M 7.5 18.5 A 4.5 4.5 0 0 1 16.5 18.5 "
+        "M 12 3.5 L 12 10.5 M 8.5 7 L 12 10.5 L 15.5 7 "
+        "M 4.2 12.2 L 5.6 13.6 M 19.8 12.2 L 18.4 13.6"
+    ),
+    "wind": (
+        "M 3 8.5 L 14.5 8.5 C 16.4 8.5 17.8 7.2 17.8 5.6 C 17.8 4.1 16.6 3 15.1 3 "
+        "C 13.8 3 12.8 3.9 12.6 5.1 "
+        "M 3 12.5 L 18 12.5 C 19.7 12.5 21 13.8 21 15.5 C 21 17.1 19.7 18.5 18 18.5 "
+        "C 16.5 18.5 15.3 17.4 15.1 16 M 3 16.5 L 11 16.5"
+    ),
+    "droplet": (
+        "M 12 3 C 12 3 5.5 10.2 5.5 14.5 C 5.5 18.1 8.4 21 12 21 "
+        "C 15.6 21 18.5 18.1 18.5 14.5 C 18.5 10.2 12 3 12 3 Z"
+    ),
+    "note": (
+        "M 6 3.5 L 15 3.5 L 19 7.5 L 19 19 C 19 19.8 18.3 20.5 17.5 20.5 "
+        "L 6 20.5 C 5.2 20.5 4.5 19.8 4.5 19 L 4.5 5 C 4.5 4.2 5.2 3.5 6 3.5 Z "
+        "M 8 11 L 16 11 M 8 15 L 13.5 15"
+    ),
+    "translate": (
+        "M 4 6.5 L 13 6.5 M 8.5 4 L 8.5 6.5 "
+        "M 11.2 6.5 C 10.6 10.5 8.1 13.2 4.5 15 "
+        "M 6.5 9.8 C 7.9 11.9 9.8 13.5 12 14.4 "
+        "M 13 20 L 16.5 10 L 20 20 M 14.2 17 L 18.8 17"
+    ),
+    "power_save": (
+        "M 19.5 4.5 C 12.5 4.5 6.5 7.5 5 14.5 C 4.5 16.8 6 19 8.2 19.2 "
+        "C 15 19.8 19.5 13 19.5 4.5 Z M 5 19.5 L 12.5 12"
+    ),
+    "rotate": (
+        "M 6.5 12 A 5.5 5.5 0 0 1 16.5 8.8 M 17.5 12 A 5.5 5.5 0 0 1 7.5 15.2 "
+        "M 16.8 5.2 L 16.8 9 L 13 9 M 7.2 18.8 L 7.2 15 L 11 15"
+    ),
+    "nfc": (
+        "M 7.5 5.5 L 16.5 5.5 C 17.6 5.5 18.5 6.4 18.5 7.5 L 18.5 16.5 "
+        "C 18.5 17.6 17.6 18.5 16.5 18.5 L 7.5 18.5 C 6.4 18.5 5.5 17.6 5.5 16.5 "
+        "L 5.5 7.5 C 5.5 6.4 6.4 5.5 7.5 5.5 Z "
+        "M 9.2 15.2 L 9.2 8.8 L 14.8 15.2 L 14.8 8.8"
+    ),
+    "location": (
+        "M 12 21 C 12 21 6 15.2 6 10 A 6 6 0 1 1 18 10 C 18 15.2 12 21 12 21 Z "
+        "M 12 7.5 A 2.5 2.5 0 1 0 12 12.5 A 2.5 2.5 0 1 0 12 7.5 Z"
+    ),
+    "airplane": (
+        "M 21 16 L 21 14 L 13.5 9.5 L 13.5 4.2 C 13.5 3.3 12.8 2.6 12 2.6 "
+        "C 11.2 2.6 10.5 3.3 10.5 4.2 L 10.5 9.5 L 3 14 L 3 16 "
+        "L 10.5 13.6 L 10.5 18.5 L 8.2 20 L 8.2 21.4 L 12 20.2 "
+        "L 15.8 21.4 L 15.8 20 L 13.5 18.5 L 13.5 13.6 Z"
+    ),
 }
 
 
@@ -754,6 +1185,14 @@ def icon_fill(name: str, x: float, y: float, size: float, color: str, visible_wh
     return d
 
 
+def ringer_icon_layers(x: float, y: float, size: float, color: str, stroke_w: float = 2.0) -> list[dict[str, Any]]:
+    return [
+        icon_stroke("bell", x, y, size, color, sw=stroke_w, visible_when='$if(si(ringer)="Vibrate" || si(ringer)="Silent", 0, 1)$'),
+        icon_stroke("vibrate", x, y, size, color, sw=stroke_w, visible_when='$if(si(ringer)="Vibrate", 1, 0)$'),
+        icon_stroke("bell_off", x, y, size, color, sw=stroke_w, visible_when='$if(si(ringer)="Silent", 1, 0)$'),
+    ]
+
+
 def toggle_tile(
     p: PaletteTheme,
     x: float, y: float, w: float, h: float, r: float, nc_key: str, icon_name: str, title: str,
@@ -779,9 +1218,9 @@ def toggle_tile(
 
 
 # ---------------------------------------------------------------------------
-# All 20 Pixel-Inspired Widgets (4 per real registered Aether slot)
+# All 35 Material 3 Expressive Widgets (7 per real registered Aether slot)
 # ---------------------------------------------------------------------------
-def build_all_20(p: PaletteTheme) -> list[dict[str, Any]]:
+def build_all_42(p: PaletteTheme) -> list[dict[str, Any]]:
     dm = p.dm
     tf = p.toggle_fill
     fg = p.toggle_fg
@@ -1350,7 +1789,604 @@ def build_all_20(p: PaletteTheme) -> list[dict[str, Any]]:
         ],
     })
 
+    # =====================================================================
+    # EXPANSION (+15 Expressive Widgets — +3 per slot → 35 total)
+    # =====================================================================
+    def ringer_dm(active_role: str, silent_role: str) -> str:
+        ad, al = p.roles[active_role]
+        sd, sl = p.roles[silent_role]
+        return f'$if(si(ringer)="Silent", if(si(darkmode)=1, {sd}, {sl}), if(si(darkmode)=1, {ad}, {al}))$'
+
+    # ================= EXPANSION SLOT 1: 2x1 (200x100) =================
+    presets.append({
+        "schemaVersion": 2, "id": wid("2x1-sound-mode"), "name": "Ringer Pill", "author": p.author,
+        "canvas": {"width": 200, "height": 100, "cornerRadius": 50, "backgroundColor": "#00000000"},
+        "layers": [
+            shape_rect(0, 0, 200, 100, 50, dm("low")),
+            shape_circle(28, 33, 8, dm("outline")),
+            shape_circle(164, 33, 8, dm("outline")),
+            {"type": "path", "x": 71, "y": 8, "width": 58, "height": 58, "viewportWidth": 200, "viewportHeight": 200, "pathData": SCALLOP_12_PATH, "fillColor": ringer_dm("primary", "high")},
+            *ringer_icon_layers(88, 25, 24, ringer_dm("on_pri", "ink"), stroke_w=2.1),
+            txt(50, 71, 100, 20, "{{ringer_mode}}", 11.5, "bold", dm("ink"), align="center", valign="center"),
+        ],
+        "touchZones": [
+            {"id": "ringer_toggle", "x": 0, "y": 0, "width": 200, "height": 100, "action": {"type": "toggle_ringer"}},
+        ],
+    })
+
+    presets.append({
+        "schemaVersion": 2, "id": wid("2x1-mini-media"), "name": "Mini Media Pill", "author": p.author,
+        "canvas": {"width": 200, "height": 100, "cornerRadius": 50, "backgroundColor": "#00000000"},
+        "layers": [
+            shape_rect(0, 0, 200, 100, 50, dm("low")),
+            icon_fill("prev", 20, 37, 26, dm("ink")),
+            {"type": "path", "x": 66, "y": 16, "width": 68, "height": 68, "viewportWidth": 200, "viewportHeight": 200, "pathData": SCALLOP_12_PATH, "fillColor": dm("primary")},
+            icon_fill("pause", 87, 37, 26, dm("on_pri"), visible_when='$if(mi(state)=PLAYING, 1, 0)$'),
+            icon_fill("play", 88, 37, 26, dm("on_pri"), visible_when='$if(mi(state)=PLAYING, 0, 1)$'),
+            icon_fill("next", 154, 37, 26, dm("ink")),
+        ],
+        "touchZones": [
+            {"id": "mm_prev", "x": 0, "y": 0, "width": 66, "height": 100, "action": {"type": "media_prev"}},
+            {"id": "mm_play", "x": 66, "y": 0, "width": 68, "height": 100, "action": {"type": "media_play_pause"}},
+            {"id": "mm_next", "x": 134, "y": 0, "width": 66, "height": 100, "action": {"type": "media_next"}},
+        ],
+    })
+
+    presets.append({
+        "schemaVersion": 2, "id": wid("2x1-ram-storage"), "name": "RAM Meter", "author": p.author,
+        "canvas": {"width": 200, "height": 100, "cornerRadius": 28, "backgroundColor": "#00000000"},
+        "layers": [
+            shape_rect(0, 0, 200, 100, 28, dm("low")),
+            txt(16, 15, 128, 16, "Ram · {{ram_used}}", 10.5, "semibold", dm("muted"), align="left", valign="center", letter_spacing=0.06, uppercase=True),
+            txt(16, 33, 130, 22, "{{ram_used_gb}} / {{ram_total_gb}}", 12.5, "bold", dm("ink"), align="left", valign="center"),
+            shape_circle(148, 13, 36, dm("high")),
+            icon_stroke("chip", 156, 21, 20, dm("ink"), sw=1.7),
+            shape_bar(16, 68, 168, 16, 8, dm("primary"), dm("highest"), "{{ram_pct}}"),
+        ],
+        "touchZones": [
+            {"id": "ram_refresh", "x": 0, "y": 0, "width": 200, "height": 100, "action": {"type": "refresh"}},
+        ],
+    })
+
+    # ================= EXPANSION SLOT 2: 4x1 (460x100) =================
+    presets.append({
+        "schemaVersion": 2, "id": wid("4x1-productivity-dock"), "name": "Quick Tools Bar", "author": p.author,
+        "canvas": {"width": 460, "height": 100, "cornerRadius": 50, "backgroundColor": "#00000000"},
+        "layers": [
+            shape_rect(0, 0, 460, 100, 50, dm("low")),
+            shape_rect(12, 16, 168, 68, 34, dm("high")),
+            icon_stroke("search", 28, 38, 24, dm("ink"), sw=2.2),
+            txt(60, 34, 108, 32, "Search", 15, "medium", dm("muted"), align="left", valign="center"),
+            shape_circle(192, 21, 58, dm("primary")),
+            icon_fill("sparkle", 209, 38, 24, dm("on_pri")),
+            shape_circle(258, 21, 58, dm("high")),
+            icon_stroke("camera", 275, 38, 24, dm("ink"), sw=2.1),
+            shape_circle(324, 21, 58, dm("high")),
+            icon_stroke("note", 341, 38, 24, dm("ink"), sw=2.1),
+            shape_circle(390, 21, 58, dm("high")),
+            icon_stroke("translate", 407, 38, 24, dm("ink"), sw=2.1),
+        ],
+        "touchZones": [
+            {"id": "pt_search", "x": 0, "y": 0, "width": 188, "height": 100, "action": {"type": "open_uri", "uri": "aether://search"}},
+            {"id": "pt_gemini", "x": 188, "y": 0, "width": 66, "height": 100, "action": {"type": "open_uri", "uri": "aether://gemini"}},
+            {"id": "pt_camera", "x": 254, "y": 0, "width": 66, "height": 100, "action": {"type": "open_uri", "uri": "aether://camera"}},
+            {"id": "pt_notes", "x": 320, "y": 0, "width": 66, "height": 100, "action": {"type": "open_uri", "uri": "aether://notes"}},
+            {"id": "pt_translate", "x": 386, "y": 0, "width": 74, "height": 100, "action": {"type": "open_uri", "uri": "aether://translate"}},
+        ],
+    })
+
+    presets.append({
+        "schemaVersion": 2, "id": wid("4x1-sound-volume"), "name": "Audio & Volume Strip", "author": p.author,
+        "canvas": {"width": 460, "height": 100, "cornerRadius": 50, "backgroundColor": "#00000000"},
+        "layers": [
+            shape_rect(0, 0, 460, 100, 50, dm("low")),
+            shape_rect(12, 14, 136, 72, 36, dm("high")),
+            shape_circle(22, 26, 48, ringer_dm("primary", "lowest")),
+            *ringer_icon_layers(35, 39, 22, ringer_dm("on_pri", "ink"), stroke_w=2.0),
+            txt(76, 28, 64, 22, "{{ringer_mode}}", 13.5, "bold", dm("ink"), align="left", valign="center"),
+            txt(76, 49, 64, 18, "Sound", 10.5, "medium", dm("muted"), align="left", valign="center"),
+            txt(162, 26, 74, 18, "Volume", 10.5, "semibold", dm("muted"), align="left", valign="center", letter_spacing=0.06, uppercase=True),
+            txt(242, 26, 64, 18, "{{volume_media}}", 12, "bold", dm("ink"), align="right", valign="center"),
+            shape_bar(162, 54, 144, 18, 9, dm("primary"), dm("highest"), "{{volume_media_pct}}"),
+            shape_circle(320, 21, 58, dm("high")),
+            icon_stroke("minus", 337, 38, 24, dm("ink"), sw=2.4),
+            {"type": "path", "x": 386, "y": 19, "width": 62, "height": 62, "viewportWidth": 200, "viewportHeight": 200, "pathData": SCALLOP_12_PATH, "fillColor": dm("primary")},
+            icon_stroke("plus", 405, 38, 24, dm("on_pri"), sw=2.5),
+        ],
+        "touchZones": [
+            {"id": "sv_ringer", "x": 0, "y": 0, "width": 156, "height": 100, "action": {"type": "toggle_ringer"}},
+            {"id": "sv_sound", "x": 156, "y": 0, "width": 158, "height": 100, "action": {"type": "open_uri", "uri": "aether://sound"}},
+            {"id": "sv_voldown", "x": 314, "y": 0, "width": 68, "height": 100, "action": {"type": "volume_down"}},
+            {"id": "sv_volup", "x": 382, "y": 0, "width": 78, "height": 100, "action": {"type": "volume_up"}},
+        ],
+    })
+
+    presets.append({
+        "schemaVersion": 2, "id": wid("4x1-next-event"), "name": "Agenda & Alarm Strip", "author": p.author,
+        "canvas": {"width": 460, "height": 100, "cornerRadius": 28, "backgroundColor": "#00000000"},
+        "layers": [
+            shape_rect(0, 0, 460, 100, 28, dm("low")),
+            shape_rect(12, 12, 76, 76, 20, dm("primary")),
+            txt(12, 20, 76, 18, "{{day_short}}", 10.5, "bold", dm("on_pri"), align="center", valign="center", letter_spacing=0.06, uppercase=True),
+            txt(12, 37, 76, 40, "{{day_num}}", 28, "black", dm("on_pri"), align="center", valign="center"),
+            txt(102, 24, 236, 26, "{{cal_title}}", 15.5, "bold", dm("ink"), align="left", valign="center"),
+            txt(102, 52, 236, 20, "{{cal_time}} · {{cal_countdown}}", 11.5, "medium", dm("muted"), align="left", valign="center"),
+            shape_rect(348, 16, 100, 68, 18, dm("high")),
+            icon_stroke("alarm", 387, 25, 22, dm("ink"), sw=2.1),
+            txt(354, 52, 88, 22, "{{next_alarm_time}}", 12.5, "bold", dm("ink"), align="center", valign="center"),
+        ],
+        "touchZones": [
+            {"id": "ne_calendar", "x": 0, "y": 0, "width": 344, "height": 100, "action": {"type": "open_uri", "uri": "aether://calendar"}},
+            {"id": "ne_alarm", "x": 344, "y": 0, "width": 116, "height": 100, "action": {"type": "open_uri", "uri": "aether://clock"}},
+        ],
+    })
+
+    # ================= EXPANSION SLOT 3: 2x2 (200x200) =================
+    presets.append({
+        "schemaVersion": 2, "id": wid("2x2-scallop-media"), "name": "Scallop Media Art", "author": p.author,
+        "canvas": {"width": 200, "height": 200, "cornerRadius": 28, "backgroundColor": "#00000000"},
+        "layers": [
+            {"type": "path", "x": 0, "y": 0, "width": 200, "height": 200, "viewportWidth": 200, "viewportHeight": 200, "pathData": SCALLOP_12_PATH, "fillColor": dm("base")},
+            icon_stroke("music", 72, 72, 54, dm("muted"), sw=2.3),
+            icon_fill("music_head1", 72, 72, 54, dm("muted")),
+            icon_fill("music_head2", 72, 72, 54, dm("muted")),
+            {"type": "path", "x": 0, "y": 0, "width": 200, "height": 200, "viewportWidth": 200, "viewportHeight": 200, "pathData": SCALLOP_12_PATH, "maskMode": "clip_next"},
+            {"type": "image", "x": 0, "y": 0, "width": 200, "height": 200, "src": "{{media_art}}", "scaleType": "crop"},
+            shape_rect(96, 14, 92, 42, 21, dm("highest")),
+            icon_fill("prev", 109, 24, 22, dm("ink")),
+            icon_fill("next", 155, 24, 22, dm("ink")),
+            shape_circle(12, 132, 56, dm("primary")),
+            icon_fill("pause", 29, 149, 22, dm("on_pri"), visible_when='$if(mi(state)=PLAYING, 1, 0)$'),
+            icon_fill("play", 30, 149, 22, dm("on_pri"), visible_when='$if(mi(state)=PLAYING, 0, 1)$'),
+        ],
+        "touchZones": [
+            {"id": "sm_open", "x": 0, "y": 0, "width": 88, "height": 120, "action": {"type": "open_media_app"}},
+            {"id": "sm_prev", "x": 88, "y": 0, "width": 56, "height": 80, "action": {"type": "media_prev"}},
+            {"id": "sm_next", "x": 144, "y": 0, "width": 56, "height": 80, "action": {"type": "media_next"}},
+            {"id": "sm_play", "x": 0, "y": 120, "width": 88, "height": 80, "action": {"type": "media_play_pause"}},
+            {"id": "sm_open2", "x": 88, "y": 80, "width": 112, "height": 120, "action": {"type": "open_media_app"}},
+        ],
+    })
+
+    dv_layers: list[dict[str, Any]] = [shape_rect(0, 0, 200, 200, 28, dm("low"))]
+    dv_rows = [
+        (16, "Battery", "{{battery}}%", "{{battery_pct}}"),
+        (60, "Ram", "{{ram_used}}", "{{ram_pct}}"),
+        (104, "Storage", "{{storage_used}}", "{{storage_pct}}"),
+        (148, "Cpu", "{{cpu_used}}", "{{cpu_pct}}"),
+    ]
+    for ry, lbl, val, tok in dv_rows:
+        dv_layers.extend([
+            txt(16, ry, 108, 16, lbl, 10.5, "semibold", dm("muted"), align="left", valign="center", letter_spacing=0.06, uppercase=True),
+            txt(124, ry, 60, 16, val, 11.5, "bold", dm("ink"), align="right", valign="center"),
+            shape_bar(16, ry + 20, 168, 11, 5.5, dm("primary"), dm("highest"), tok),
+        ])
+    presets.append({
+        "schemaVersion": 2, "id": wid("2x2-device-vitals"), "name": "Device Vitals 2×2", "author": p.author,
+        "canvas": {"width": 200, "height": 200, "cornerRadius": 28, "backgroundColor": "#00000000"},
+        "layers": dv_layers,
+        "touchZones": [
+            {"id": "dv_refresh", "x": 0, "y": 0, "width": 200, "height": 200, "action": {"type": "refresh"}},
+        ],
+    })
+
+    presets.append({
+        "schemaVersion": 2, "id": wid("2x2-volume-ringer"), "name": "Audio & Volume 2×2", "author": p.author,
+        "canvas": {"width": 200, "height": 200, "cornerRadius": 28, "backgroundColor": "#00000000"},
+        "layers": [
+            shape_rect(0, 0, 200, 200, 28, dm("low")),
+            {"type": "path", "x": 14, "y": 14, "width": 82, "height": 82, "viewportWidth": 200, "viewportHeight": 200, "pathData": SCALLOP_12_PATH, "fillColor": dm("primary")},
+            icon_stroke("plus", 41, 41, 28, dm("on_pri"), sw=2.6),
+            shape_circle(106, 16, 78, dm("high")),
+            icon_stroke("minus", 131, 41, 28, dm("ink"), sw=2.5),
+            shape_rect(14, 110, 172, 76, 38, dm("high")),
+            shape_circle(24, 122, 52, ringer_dm("primary", "lowest")),
+            *ringer_icon_layers(37, 135, 26, ringer_dm("on_pri", "ink"), stroke_w=2.1),
+            txt(86, 124, 88, 22, "{{ringer_mode}}", 14.5, "bold", dm("ink"), align="left", valign="center"),
+            txt(86, 148, 88, 18, "Vol {{volume_media}}", 11.5, "medium", dm("muted"), align="left", valign="center"),
+        ],
+        "touchZones": [
+            {"id": "vr_volup", "x": 0, "y": 0, "width": 100, "height": 104, "action": {"type": "volume_up"}},
+            {"id": "vr_voldown", "x": 100, "y": 0, "width": 100, "height": 104, "action": {"type": "volume_down"}},
+            {"id": "vr_ringer", "x": 0, "y": 104, "width": 200, "height": 96, "action": {"type": "toggle_ringer"}},
+        ],
+    })
+
+    # ================= EXPANSION SLOT 4: 4x2 (400x200) =================
+    presets.append({
+        "schemaVersion": 2, "id": wid("4x2-system-telemetry"), "name": "Device Telemetry Deck", "author": p.author,
+        "canvas": {"width": 400, "height": 200, "cornerRadius": 28, "backgroundColor": "#00000000"},
+        "layers": [
+            shape_rect(0, 0, 400, 200, 28, dm("low")),
+            shape_rect(14, 14, 168, 172, 20, dm("base")),
+            txt(26, 26, 90, 16, "{{device_model}}", 10.5, "semibold", dm("muted"), align="left", valign="center", letter_spacing=0.04, uppercase=True),
+            txt(122, 26, 48, 16, "{{refresh_rate}}", 11, "bold", dm("ink"), align="right", valign="center"),
+            txt(26, 54, 144, 48, "{{battery}}%", 34, "black", dm("ink"), align="left", valign="center"),
+            txt(26, 105, 144, 19, "{{battery_state}} · {{battery_temp}}", 11.5, "medium", dm("muted"), align="left", valign="center"),
+            txt(26, 126, 144, 18, "{{battery_voltage}} · {{battery_health}}", 11, "medium", dm("muted"), align="left", valign="center"),
+            shape_bar(26, 158, 144, 14, 7, dm("primary"), dm("highest"), "{{battery_pct}}"),
+            txt(198, 22, 52, 16, "Ram", 10.5, "semibold", dm("muted"), align="left", valign="center", letter_spacing=0.06, uppercase=True),
+            txt(258, 22, 126, 18, "{{ram_used_gb}} / {{ram_total_gb}}", 11.5, "bold", dm("ink"), align="right", valign="center"),
+            shape_bar(198, 46, 186, 14, 7, dm("primary"), dm("highest"), "{{ram_pct}}"),
+            txt(198, 78, 66, 16, "Storage", 10.5, "semibold", dm("muted"), align="left", valign="center", letter_spacing=0.06, uppercase=True),
+            txt(272, 78, 112, 18, "{{storage_free}} free", 11.5, "bold", dm("ink"), align="right", valign="center"),
+            shape_bar(198, 102, 186, 14, 7, dm("primary"), dm("highest"), "{{storage_pct}}"),
+            txt(198, 134, 48, 16, "Cpu", 10.5, "semibold", dm("muted"), align="left", valign="center", letter_spacing=0.06, uppercase=True),
+            txt(254, 134, 130, 18, "{{cpu_used}} · Up {{uptime}}", 11.5, "bold", dm("ink"), align="right", valign="center"),
+            shape_bar(198, 158, 186, 14, 7, dm("primary"), dm("highest"), "{{cpu_pct}}"),
+        ],
+        "touchZones": [
+            {"id": "st_battery", "x": 0, "y": 0, "width": 188, "height": 200, "action": {"type": "open_uri", "uri": "aether://battery"}},
+            {"id": "st_refresh", "x": 188, "y": 0, "width": 212, "height": 200, "action": {"type": "refresh"}},
+        ],
+    })
+
+    presets.append({
+        "schemaVersion": 2, "id": wid("4x2-audio-buds"), "name": "Bluetooth & Audio Deck", "author": p.author,
+        "canvas": {"width": 400, "height": 200, "cornerRadius": 28, "backgroundColor": "#00000000"},
+        "layers": [
+            shape_rect(0, 0, 400, 200, 28, dm("low")),
+            shape_rect(14, 14, 176, 172, 20, tf("bt")),
+            icon_stroke("earbuds", 28, 28, 28, fg("bt", "on_pri", "muted"), sw=2.0),
+            txt(64, 33, 114, 18, "Bluetooth", 10.5, "semibold", fg("bt", "on_pri", "muted"), align="left", valign="center", letter_spacing=0.06, uppercase=True),
+            txt(28, 70, 148, 22, "{{bt_device_name}}", 13.5, "bold", fg("bt"), align="left", valign="center"),
+            txt(28, 96, 148, 48, "{{bt_device_battery}}", 34, "black", fg("bt"), align="left", valign="center"),
+            txt(28, 150, 148, 20, "{{bluetooth_state}}", 11.5, "medium", fg("bt", "on_pri", "muted"), align="left", valign="center"),
+            {"type": "path", "x": 204, "y": 14, "width": 82, "height": 82, "viewportWidth": 200, "viewportHeight": 200, "pathData": SCALLOP_12_PATH, "fillColor": dm("primary")},
+            icon_stroke("plus", 231, 41, 28, dm("on_pri"), sw=2.6),
+            shape_circle(306, 15, 80, dm("high")),
+            icon_stroke("minus", 332, 41, 28, dm("ink"), sw=2.5),
+            shape_rect(204, 110, 182, 76, 22, dm("high")),
+            *ringer_icon_layers(220, 127, 24, dm("ink"), stroke_w=2.0),
+            txt(252, 127, 62, 22, "{{ringer_mode}}", 13, "bold", dm("ink"), align="left", valign="center"),
+            txt(320, 127, 52, 22, "{{volume_media}}", 12, "bold", dm("muted"), align="right", valign="center"),
+            shape_bar(220, 161, 150, 10, 5, dm("primary"), dm("lowest"), "{{volume_media_pct}}"),
+        ],
+        "touchZones": [
+            {"id": "ab_bt", "x": 0, "y": 0, "width": 196, "height": 200, "action": {"type": "toggle_bluetooth"}},
+            {"id": "ab_volup", "x": 196, "y": 0, "width": 102, "height": 104, "action": {"type": "volume_up"}},
+            {"id": "ab_voldown", "x": 298, "y": 0, "width": 102, "height": 104, "action": {"type": "volume_down"}},
+            {"id": "ab_ringer", "x": 196, "y": 104, "width": 204, "height": 96, "action": {"type": "toggle_ringer"}},
+        ],
+    })
+
+    presets.append({
+        "schemaVersion": 2, "id": wid("4x2-atmosphere-sun"), "name": "Sun & Atmosphere", "author": p.author,
+        "canvas": {"width": 400, "height": 200, "cornerRadius": 28, "backgroundColor": "#00000000"},
+        "layers": [
+            shape_rect(0, 0, 400, 200, 28, dm("low")),
+            shape_rect(14, 14, 174, 172, 20, dm("base")),
+            shape_circle(28, 34, 40, dm("primary")),
+            icon_stroke("sunrise", 37, 43, 22, dm("on_pri"), sw=2.1),
+            txt(78, 30, 96, 16, "Sunrise", 10.5, "semibold", dm("muted"), align="left", valign="center", letter_spacing=0.06, uppercase=True),
+            txt(78, 48, 96, 26, "{{weather_sunrise}}", 17, "bold", dm("ink"), align="left", valign="center"),
+            {"type": "path", "x": 28, "y": 93, "width": 146, "height": 14, "viewportWidth": 160, "viewportHeight": 14, "pathData": WAVY_DIVIDER_PATH, "strokeColor": dm("outline"), "strokeWidth": 2.0, "strokeCap": "round"},
+            txt(28, 126, 98, 16, "Sunset", 10.5, "semibold", dm("muted"), align="left", valign="center", letter_spacing=0.06, uppercase=True),
+            txt(28, 144, 98, 26, "{{weather_sunset}}", 17, "bold", dm("ink"), align="left", valign="center"),
+            {"type": "path", "x": 134, "y": 126, "width": 40, "height": 40, "viewportWidth": 200, "viewportHeight": 200, "pathData": SCALLOP_12_PATH, "fillColor": dm("high")},
+            icon_stroke("sunset", 143, 135, 22, dm("ink"), sw=2.1),
+            shape_rect(200, 14, 186, 80, 20, dm("high")),
+            txt(216, 26, 82, 16, "Air Quality", 10.5, "semibold", dm("muted"), align="left", valign="center", letter_spacing=0.06, uppercase=True),
+            txt(304, 26, 68, 16, "{{weather_city}}", 11, "medium", dm("muted"), align="right", valign="center"),
+            txt(216, 46, 80, 38, "{{weather_aqi}}", 28, "black", dm("ink"), align="left", valign="center"),
+            shape_rect(200, 104, 88, 82, 20, dm("high")),
+            icon_stroke("droplet", 212, 118, 18, dm("ink"), sw=2.0),
+            txt(212, 140, 64, 24, "{{weather_humidity}}", 15.5, "bold", dm("ink"), align="left", valign="center"),
+            txt(212, 163, 64, 16, "Humidity", 10, "medium", dm("muted"), align="left", valign="center"),
+            shape_rect(298, 104, 88, 82, 20, dm("high")),
+            icon_stroke("wind", 310, 118, 18, dm("ink"), sw=2.0),
+            txt(310, 140, 68, 24, "{{weather_wind}}", 13, "bold", dm("ink"), align="left", valign="center"),
+            txt(310, 163, 64, 16, "Wind", 10, "medium", dm("muted"), align="left", valign="center"),
+        ],
+        "touchZones": [
+            {"id": "as_open", "x": 0, "y": 0, "width": 200, "height": 200, "action": {"type": "open_uri", "uri": "aether://weather"}},
+            {"id": "as_refresh", "x": 200, "y": 0, "width": 200, "height": 200, "action": {"type": "refresh_weather"}},
+        ],
+    })
+
+    # ================= EXPANSION SLOT 5: 4x4 (400x400) =================
+    presets.append({
+        "schemaVersion": 2, "id": wid("4x4-media-audio-hub"), "name": "Expressive Media Hub", "author": p.author,
+        "canvas": {"width": 400, "height": 400, "cornerRadius": 28, "backgroundColor": "#00000000"},
+        "layers": [
+            shape_rect(0, 0, 400, 400, 28, dm("low")),
+            {"type": "path", "x": 18, "y": 18, "width": 168, "height": 168, "viewportWidth": 200, "viewportHeight": 200, "pathData": SCALLOP_12_PATH, "fillColor": dm("high")},
+            icon_stroke("music", 78, 78, 48, dm("muted"), sw=2.3),
+            icon_fill("music_head1", 78, 78, 48, dm("muted")),
+            icon_fill("music_head2", 78, 78, 48, dm("muted")),
+            {"type": "path", "x": 18, "y": 18, "width": 168, "height": 168, "viewportWidth": 200, "viewportHeight": 200, "pathData": SCALLOP_12_PATH, "maskMode": "clip_next"},
+            {"type": "image", "x": 18, "y": 18, "width": 168, "height": 168, "src": "{{media_art}}", "scaleType": "crop"},
+            txt(202, 22, 180, 16, "{{media_state}}", 10.5, "semibold", dm("muted"), align="left", valign="center", letter_spacing=0.06, uppercase=True),
+            txt(202, 42, 180, 50, "{{media_title}}", 17.5, "bold", dm("ink"), align="left", valign="top", max_lines=2),
+            txt(202, 96, 180, 20, "{{media_artist}}", 12, "medium", dm("muted"), align="left", valign="center"),
+            shape_circle(202, 130, 50, dm("high")),
+            icon_fill("prev", 216, 144, 22, dm("ink")),
+            {"type": "path", "x": 262, "y": 125, "width": 60, "height": 60, "viewportWidth": 200, "viewportHeight": 200, "pathData": SCALLOP_12_PATH, "fillColor": dm("primary")},
+            icon_fill("pause", 280, 143, 24, dm("on_pri"), visible_when='$if(mi(state)=PLAYING, 1, 0)$'),
+            icon_fill("play", 281, 143, 24, dm("on_pri"), visible_when='$if(mi(state)=PLAYING, 0, 1)$'),
+            shape_circle(332, 130, 50, dm("high")),
+            icon_fill("next", 346, 144, 22, dm("ink")),
+            shape_rect(18, 204, 174, 178, 22, tf("bt")),
+            icon_stroke("earbuds", 32, 220, 28, fg("bt", "on_pri", "muted"), sw=2.0),
+            txt(68, 225, 112, 18, "Bluetooth", 10.5, "semibold", fg("bt", "on_pri", "muted"), align="left", valign="center", letter_spacing=0.06, uppercase=True),
+            txt(32, 266, 148, 22, "{{bt_device_name}}", 14, "bold", fg("bt"), align="left", valign="center"),
+            txt(32, 294, 148, 48, "{{bt_device_battery}}", 34, "black", fg("bt"), align="left", valign="center"),
+            txt(32, 348, 148, 18, "{{bluetooth_state}}", 11.5, "medium", fg("bt", "on_pri", "muted"), align="left", valign="center"),
+            {"type": "path", "x": 206, "y": 204, "width": 82, "height": 82, "viewportWidth": 200, "viewportHeight": 200, "pathData": SCALLOP_12_PATH, "fillColor": dm("primary")},
+            icon_stroke("plus", 233, 231, 28, dm("on_pri"), sw=2.6),
+            shape_circle(302, 205, 80, dm("high")),
+            icon_stroke("minus", 328, 231, 28, dm("ink"), sw=2.5),
+            shape_rect(206, 300, 176, 82, 22, dm("high")),
+            *ringer_icon_layers(222, 319, 24, dm("ink"), stroke_w=2.0),
+            txt(254, 319, 60, 22, "{{ringer_mode}}", 13, "bold", dm("ink"), align="left", valign="center"),
+            txt(320, 319, 48, 22, "{{volume_media}}", 12, "bold", dm("muted"), align="right", valign="center"),
+            shape_bar(222, 355, 144, 10, 5, dm("primary"), dm("lowest"), "{{volume_media_pct}}"),
+        ],
+        "touchZones": [
+            {"id": "mh_open", "x": 0, "y": 0, "width": 198, "height": 196, "action": {"type": "open_media_app"}},
+            {"id": "mh_open_info", "x": 198, "y": 0, "width": 202, "height": 120, "action": {"type": "open_media_app"}},
+            {"id": "mh_prev", "x": 198, "y": 120, "width": 60, "height": 76, "action": {"type": "media_prev"}},
+            {"id": "mh_play", "x": 258, "y": 120, "width": 68, "height": 76, "action": {"type": "media_play_pause"}},
+            {"id": "mh_next", "x": 326, "y": 120, "width": 74, "height": 76, "action": {"type": "media_next"}},
+            {"id": "mh_bt", "x": 0, "y": 196, "width": 198, "height": 204, "action": {"type": "toggle_bluetooth"}},
+            {"id": "mh_volup", "x": 198, "y": 196, "width": 100, "height": 98, "action": {"type": "volume_up"}},
+            {"id": "mh_voldown", "x": 298, "y": 196, "width": 102, "height": 98, "action": {"type": "volume_down"}},
+            {"id": "mh_ringer", "x": 198, "y": 294, "width": 202, "height": 106, "action": {"type": "toggle_ringer"}},
+        ],
+    })
+
+    sh_layers: list[dict[str, Any]] = [
+        shape_rect(0, 0, 400, 400, 28, dm("low")),
+        txt(18, 16, 300, 26, "{{device_model}}", 18, "black", dm("ink"), align="left", valign="center"),
+        txt(18, 42, 310, 18, "{{android_version}} · {{battery_state}} · {{battery_health}}", 11.5, "medium", dm("muted"), align="left", valign="center"),
+        shape_circle(342, 18, 40, dm("high")),
+        icon_stroke("refresh", 352, 28, 20, dm("ink"), sw=2.1),
+        shape_rect(18, 72, 364, 180, 22, dm("base")),
+        shape_rect(200, 90, 1, 144, 0.5, dm("highest")),
+        shape_rect(34, 162, 332, 1, 0.5, dm("highest")),
+    ]
+    vitals_quads = [
+        (34, 88, "Battery", "{{battery}}%", "{{battery_temp}} · {{battery_voltage}}", "{{battery_pct}}"),
+        (216, 88, "Ram", "{{ram_used}}", "{{ram_used_gb}} / {{ram_total_gb}}", "{{ram_pct}}"),
+        (34, 178, "Storage", "{{storage_used}}", "{{storage_free}} free", "{{storage_pct}}"),
+        (216, 178, "Cpu", "{{cpu_used}}", "Up {{uptime}} · {{refresh_rate}}", "{{cpu_pct}}"),
+    ]
+    for qx, qy, qlbl, qval, qsub, qtok in vitals_quads:
+        sh_layers.extend([
+            txt(qx, qy, 88, 16, qlbl, 10.5, "semibold", dm("muted"), align="left", valign="center", letter_spacing=0.06, uppercase=True),
+            txt(qx + 88, qy - 2, 62, 22, qval, 15, "black", dm("ink"), align="right", valign="center"),
+            txt(qx, qy + 20, 150, 17, qsub, 10.5, "medium", dm("muted"), align="left", valign="center"),
+            shape_bar(qx, qy + 44, 150, 12, 6, dm("primary"), dm("highest"), qtok),
+        ])
+    sh_tiles = [
+        (18, "powersave", "power_save", "Saver", "{{power_save}}"),
+        (111, "autorotate", "rotate", "Rotate", "{{autorotate_state}}"),
+        (204, "nfc", "nfc", "NFC", "{{nfc_state}}"),
+        (297, "location", "location", "Location", "{{location_state}}"),
+    ]
+    for tx, nck, ic, ttl, st in sh_tiles:
+        sh_layers.extend(toggle_tile(p, tx, 266, 85, 116, 22, nck, ic, ttl, st, icon_size=24))
+    presets.append({
+        "schemaVersion": 2, "id": wid("4x4-system-hub"), "name": "System & Utility Hub", "author": p.author,
+        "canvas": {"width": 400, "height": 400, "cornerRadius": 28, "backgroundColor": "#00000000"},
+        "layers": sh_layers,
+        "touchZones": [
+            {"id": "sh_battery", "x": 0, "y": 0, "width": 200, "height": 162, "action": {"type": "open_uri", "uri": "aether://battery"}},
+            {"id": "sh_refresh", "x": 200, "y": 0, "width": 200, "height": 258, "action": {"type": "refresh"}},
+            {"id": "sh_refresh2", "x": 0, "y": 162, "width": 200, "height": 96, "action": {"type": "refresh"}},
+            {"id": "sh_powersave", "x": 0, "y": 258, "width": 100, "height": 142, "action": {"type": "toggle_power_save"}},
+            {"id": "sh_rotate", "x": 100, "y": 258, "width": 100, "height": 142, "action": {"type": "toggle_auto_rotate"}},
+            {"id": "sh_nfc", "x": 200, "y": 258, "width": 100, "height": 142, "action": {"type": "toggle_nfc"}},
+            {"id": "sh_location", "x": 300, "y": 258, "width": 100, "height": 142, "action": {"type": "toggle_location"}},
+        ],
+    })
+
+    st_layers: list[dict[str, Any]] = [
+        shape_rect(0, 0, 400, 400, 28, dm("low")),
+        shape_rect(18, 18, 92, 84, 22, dm("primary")),
+        txt(18, 28, 92, 18, "{{day_short}}", 11.5, "bold", dm("on_pri"), align="center", valign="center", letter_spacing=0.06, uppercase=True),
+        txt(18, 46, 92, 46, "{{day_num}}", 32, "black", dm("on_pri"), align="center", valign="center"),
+        txt(124, 22, 146, 18, "{{month_full}} {{year}}", 11, "semibold", dm("muted"), align="left", valign="center", letter_spacing=0.05, uppercase=True),
+        txt(124, 42, 146, 36, "{{time:HH:mm}}", 26, "black", dm("ink"), align="left", valign="center"),
+        shape_bar(124, 86, 142, 6, 3, dm("primary"), dm("highest"), "{{day_pct}}"),
+        shape_rect(280, 18, 102, 84, 22, dm("high")),
+        icon_stroke("alarm", 320, 31, 22, dm("ink"), sw=2.1),
+        txt(286, 58, 90, 22, "{{next_alarm_time}}", 13, "bold", dm("ink"), align="center", valign="center"),
+    ]
+    st_events = [
+        (120, "", None),
+        (178, "2", '$if(ci(title, 1)!="", 1, 0)$'),
+        (236, "3", '$if(ci(title, 2)!="", 1, 0)$'),
+    ]
+    for ry, idx_s, vis in st_events:
+        st_layers.extend([
+            shape_rect(18, ry, 364, 50, 16, dm("high"), visible_when=vis),
+            shape_rect(30, ry + 12, 4, 26, 2, dm("primary" if not idx_s else "outline"), visible_when=vis),
+            txt(44, ry + 7, 238, 20, f"{{{{cal{idx_s}_title}}}}", 13.5, "bold", dm("ink"), align="left", valign="center", visible_when=vis),
+            txt(44, ry + 27, 238, 16, f"{{{{cal{idx_s}_countdown}}}} · {{{{cal{idx_s}_date}}}}", 10.5, "medium", dm("muted"), align="left", valign="center", visible_when=vis),
+            txt(290, ry + 14, 78, 22, f"{{{{cal{idx_s}_time}}}}", 12, "bold", dm("ink"), align="right", valign="center", visible_when=vis),
+        ])
+    st_tools = [
+        (18, "high", "ink", "search", "Search"),
+        (111, "primary", "on_pri", "sparkle", "Gemini"),
+        (204, "high", "ink", "note", "Notes"),
+        (297, "high", "ink", "camera", "Camera"),
+    ]
+    for tx, bg_r, fg_r, ic, lbl in st_tools:
+        st_layers.append(shape_rect(tx, 306, 85, 76, 20, dm(bg_r)))
+        if ic == "sparkle":
+            st_layers.append(icon_fill(ic, tx + 30.5, 319, 24, dm(fg_r)))
+        else:
+            st_layers.append(icon_stroke(ic, tx + 30.5, 319, 24, dm(fg_r), sw=2.1))
+        st_layers.append(txt(tx + 6, 350, 73, 18, lbl, 11.5, "bold", dm(fg_r), align="center", valign="center"))
+    presets.append({
+        "schemaVersion": 2, "id": wid("4x4-schedule-tools-hub"), "name": "Daily Schedule & Tools", "author": p.author,
+        "canvas": {"width": 400, "height": 400, "cornerRadius": 28, "backgroundColor": "#00000000"},
+        "layers": st_layers,
+        "touchZones": [
+            {"id": "dt_calendar_top", "x": 0, "y": 0, "width": 116, "height": 108, "action": {"type": "open_uri", "uri": "aether://calendar"}},
+            {"id": "dt_clock_top", "x": 116, "y": 0, "width": 284, "height": 108, "action": {"type": "open_uri", "uri": "aether://clock"}},
+            {"id": "dt_events", "x": 0, "y": 108, "width": 400, "height": 190, "action": {"type": "open_uri", "uri": "aether://calendar"}},
+            {"id": "dt_search", "x": 0, "y": 298, "width": 100, "height": 102, "action": {"type": "open_uri", "uri": "aether://search"}},
+            {"id": "dt_gemini", "x": 100, "y": 298, "width": 100, "height": 102, "action": {"type": "open_uri", "uri": "aether://gemini"}},
+            {"id": "dt_notes", "x": 200, "y": 298, "width": 100, "height": 102, "action": {"type": "open_uri", "uri": "aether://notes"}},
+            {"id": "dt_camera", "x": 300, "y": 298, "width": 100, "height": 102, "action": {"type": "open_uri", "uri": "aether://camera"}},
+        ],
+    })
+
+    # =====================================================================
+    # EXPANSION 2 (+7 Live Clock & Calendar Widgets → 42 total)
+    # =====================================================================
+    # 1. Floating Circle Analog Clock (2x2)
+    presets.append({
+        "schemaVersion": 2, "id": wid("2x2-circle-clock"), "name": "Minimal Circle Clock", "author": p.author,
+        "canvas": {"width": 200, "height": 200, "cornerRadius": 100, "backgroundColor": "#00000000"},
+        "layers": [
+            shape_circle(0, 0, 200, dm("low")),
+            {"type": "shape", "shape": "pill", "x": 93, "y": 28, "width": 14, "height": 82, "fillColor": dm("muted"), "rotation": "{{minute_angle}}", "pivotX": 0.5, "pivotY": 0.878},
+            {"type": "shape", "shape": "pill", "x": 92, "y": 46, "width": 16, "height": 64, "fillColor": dm("ink"), "rotation": "{{hour_angle}}", "pivotX": 0.5, "pivotY": 0.84375},
+            shape_circle(85, 85, 30, dm("ink")),
+            shape_circle(94, 94, 12, dm("low")),
+        ],
+        "touchZones": [
+            {"id": "cc2_open", "x": 0, "y": 0, "width": 200, "height": 200, "action": {"type": "open_uri", "uri": "aether://clock"}},
+        ],
+    })
+
+    # 2. Live 6x7 Monthly Calendar (2x2)
+    presets.append({
+        "schemaVersion": 2, "id": wid("2x2-month-calendar"), "name": "Monthly Calendar", "author": p.author,
+        "canvas": {"width": 200, "height": 200, "cornerRadius": 28, "backgroundColor": "#00000000"},
+        "layers": [
+            shape_rect(0, 0, 200, 200, 28, dm("low")),
+            txt(16, 10, 82, 24, "{{month_short}}", 15.5, "bold", dm("ink"), align="right", valign="center"),
+            txt(104, 10, 80, 24, "{{year}}", 15.5, "medium", dm("muted"), align="left", valign="center"),
+            *build_month_grid_layers(p, gx=12, gy=38, gw=176, gh=150, font_size=11.0, pill_size=20, pill_r=6),
+        ],
+        "touchZones": [
+            {"id": "mc_open", "x": 0, "y": 0, "width": 200, "height": 200, "action": {"type": "open_uri", "uri": "aether://calendar"}},
+        ],
+    })
+
+    # 3. Transparent Floating Editorial Day Strip & Clock (2x2)
+    presets.append({
+        "schemaVersion": 2, "id": wid("2x2-day-strip-clock"), "name": "Editorial Day Strip", "author": p.author,
+        "canvas": {"width": 200, "height": 200, "cornerRadius": 28, "backgroundColor": "#00000000"},
+        "layers": [
+            txt(10, 6, 180, 20, "{{greeting}}", 13.5, "semibold", dm("muted"), align="left", valign="center"),
+            txt(10, 27, 180, 25, "{{time:HH:mm}}", 17.5, "bold", dm("muted"), align="left", valign="center"),
+            txt(8, 49, 184, 72, "{{date:EEE}}.", 50, "black", dm("ink"), align="left", valign="center"),
+            txt(10, 121, 180, 22, "{{date:MMMM, yyyy}}", 14.5, "semibold", dm("muted"), align="left", valign="center"),
+            shape_circle(8, 151, 42, dm("high")),
+            txt(8, 160, 42, 24, f"$if({{{{day_num}}}}>1,{{{{day_num}}}}-1,{PREV_DIM_EXPR})$", 15.5, "bold", dm("ink"), align="center", valign="center"),
+            shape_circle(55, 151, 42, dm("primary")),
+            txt(55, 160, 42, 24, "{{date:d}}", 15.5, "bold", dm("on_pri"), align="center", valign="center"),
+            shape_circle(102, 151, 42, dm("high")),
+            txt(102, 160, 42, 24, f"$if({{{{day_num}}}}+1<={DIM_EXPR},{{{{day_num}}}}+1,1)$", 15.5, "bold", dm("ink"), align="center", valign="center"),
+            shape_circle(149, 151, 42, dm("high")),
+            txt(149, 160, 42, 24, f"$if({{{{day_num}}}}+2<={DIM_EXPR},{{{{day_num}}}}+2,{{{{day_num}}}}+2-{DIM_EXPR})$", 15.5, "bold", dm("ink"), align="center", valign="center"),
+        ],
+        "touchZones": [
+            {"id": "ds_clock", "x": 0, "y": 0, "width": 200, "height": 120, "action": {"type": "open_uri", "uri": "aether://clock"}},
+            {"id": "ds_calendar", "x": 0, "y": 120, "width": 200, "height": 80, "action": {"type": "open_uri", "uri": "aether://calendar"}},
+        ],
+    })
+
+    # 4. Split Analog Clock & Live Monthly Calendar (4x2)
+    presets.append({
+        "schemaVersion": 2, "id": wid("4x2-clock-calendar"), "name": "Clock & Calendar", "author": p.author,
+        "canvas": {"width": 400, "height": 200, "cornerRadius": 28, "backgroundColor": "#00000000"},
+        "layers": [
+            shape_rect(0, 0, 400, 200, 28, dm("low")),
+            txt(66, 12, 60, 36, "12", 26, "black", dm("muted"), align="center", valign="center"),
+            txt(66, 152, 60, 36, "6", 26, "black", dm("muted"), align="center", valign="center"),
+            txt(16, 82, 34, 36, "9", 26, "black", dm("muted"), align="center", valign="center"),
+            txt(142, 82, 34, 36, "3", 26, "black", dm("muted"), align="center", valign="center"),
+            {"type": "shape", "shape": "pill", "x": 92.5, "y": 50, "width": 7, "height": 58, "fillColor": dm("muted"), "rotation": "{{minute_angle}}", "pivotX": 0.5, "pivotY": 0.8621},
+            {"type": "shape", "shape": "pill", "x": 90.5, "y": 60, "width": 11, "height": 48, "fillColor": dm("ink"), "rotation": "{{hour_angle}}", "pivotX": 0.5, "pivotY": 0.8333},
+            shape_circle(89, 93, 14, dm("ink")),
+            shape_circle(93, 97, 6, dm("low")),
+            {
+                "type": "path", "x": 192, "y": 20, "width": 12, "height": 160,
+                "viewportWidth": 20, "viewportHeight": 160,
+                "pathData": WAVY_V_DIVIDER_PATH, "strokeColor": dm("outline"), "strokeWidth": 2.4, "strokeCap": "round",
+            },
+            txt(214, 12, 74, 22, "{{month_short}}", 14.5, "bold", dm("ink"), align="left", valign="center"),
+            txt(330, 12, 58, 22, "{{year}}", 14.5, "semibold", dm("muted"), align="right", valign="center"),
+            *build_month_grid_layers(p, gx=210, gy=38, gw=178, gh=150, font_size=10.8, pill_size=20, pill_r=6),
+        ],
+        "touchZones": [
+            {"id": "cc4_clock", "x": 0, "y": 0, "width": 200, "height": 200, "action": {"type": "open_uri", "uri": "aether://clock"}},
+            {"id": "cc4_calendar", "x": 200, "y": 0, "width": 200, "height": 200, "action": {"type": "open_uri", "uri": "aether://calendar"}},
+        ],
+    })
+
+    # 5. Bauhaus Modular Vector Digital Clock (4x2, transparent floating)
+    clock_slots_4 = [
+        (18, "hour_d1", range(3)),
+        (106, "hour_d2", range(10)),
+        (214, "min_d1", range(6)),
+        (302, "min_d2", range(10)),
+    ]
+    presets.append({
+        "schemaVersion": 2, "id": wid("4x2-bauhaus-clock"), "name": "Bauhaus Digital Clock", "author": p.author,
+        "canvas": {"width": 400, "height": 200, "cornerRadius": 28, "backgroundColor": "#00000000"},
+        "layers": [
+            txt(40, 10, 320, 28, "{{date:EEE, d MMM}}", 19, "semibold", dm("muted"), align="center", valign="center"),
+            *build_digit_slot_layers(
+                clock_slots_4, y=54, w=80, h=120, vp_w=100, vp_h=150,
+                digit_paths=BAUHAUS_DIGITS, fill_color=dm("ink"), dot_color=p.bauhaus_dot(), fill_type="evenOdd",
+            ),
+        ],
+        "touchZones": [
+            {"id": "bh_open", "x": 0, "y": 0, "width": 400, "height": 200, "action": {"type": "open_uri", "uri": "aether://clock"}},
+        ],
+    })
+
+    # 6. Mosaic Block Vector Digital Clock (4x2, transparent floating)
+    presets.append({
+        "schemaVersion": 2, "id": wid("4x2-mosaic-clock"), "name": "Mosaic Block Clock", "author": p.author,
+        "canvas": {"width": 400, "height": 200, "cornerRadius": 28, "backgroundColor": "#00000000"},
+        "layers": [
+            txt(40, 10, 320, 28, "{{date:EEE, d MMM}}", 19, "semibold", dm("muted"), align="center", valign="center"),
+            *build_digit_slot_layers(
+                clock_slots_4, y=54, w=80, h=120, vp_w=100, vp_h=150,
+                digit_paths=MOSAIC_DIGITS, fill_color=dm("ink"),
+            ),
+        ],
+        "touchZones": [
+            {"id": "mb_open", "x": 0, "y": 0, "width": 400, "height": 200, "action": {"type": "open_uri", "uri": "aether://clock"}},
+        ],
+    })
+
+    # 7. Reverse-Contrast Editorial Display Clock (4x2, transparent floating)
+    ed_slots = [
+        (16, "hour_d1", range(3)),
+        (102, "hour_d2", range(10)),
+        (218, "min_d1", range(6)),
+        (304, "min_d2", range(10)),
+    ]
+    presets.append({
+        "schemaVersion": 2, "id": wid("4x2-editorial-clock"), "name": "Editorial Display Clock", "author": p.author,
+        "canvas": {"width": 400, "height": 200, "cornerRadius": 28, "backgroundColor": "#00000000"},
+        "layers": [
+            *build_digit_slot_layers(
+                ed_slots, y=28, w=80, h=144, vp_w=100, vp_h=160,
+                digit_paths=EDITORIAL_DIGITS, fill_color=dm("ink"), fill_type="evenOdd",
+            ),
+            shape_rect(198.5, 62, 3, 28, 1.5, dm("muted")),
+            shape_rect(198.5, 110, 3, 28, 1.5, dm("muted")),
+        ],
+        "touchZones": [
+            {"id": "ed_open", "x": 0, "y": 0, "width": 400, "height": 200, "action": {"type": "open_uri", "uri": "aether://clock"}},
+        ],
+    })
+
     return presets
+
+
+build_all_20 = build_all_42
+build_all_35 = build_all_42
 
 
 # ---------------------------------------------------------------------------
@@ -1360,8 +2396,8 @@ def audit_presets(presets: list[dict[str, Any]]) -> None:
     """Validate strict parity, anti-fringe, unit formatting, and M3 invariants."""
     errors: list[str] = []
     slots: Counter[tuple[int, int]] = Counter()
-    if len(presets) != 20:
-        errors.append(f"Expected 20 presets, got {len(presets)}")
+    if len(presets) != 42:
+        errors.append(f"Expected 42 presets, got {len(presets)}")
 
     for data in presets:
         pid = str(data["id"])
@@ -1395,13 +2431,18 @@ def audit_presets(presets: list[dict[str, Any]]) -> None:
             if lt == "shape" and layer.get("shape") == "rect":
                 if layer.get("strokeWidth", 0) > 0 and layer.get("width", 0) >= cw - 4 and layer.get("height", 0) >= ch - 4:
                     errors.append(f"{pid}: outer stroked border rect at layers[{i}]")
+            if lt == "path":
+                pd = str(layer.get("pathData", ""))
+                bad_cmds = sorted({ch for ch in re.findall(r"[A-Za-z]", pd) if ch not in {"M", "L", "C", "A", "Z"}})
+                if bad_cmds:
+                    errors.append(f"{pid}: path layers[{i}] uses unsupported SVG commands {bad_cmds} (strictly M/L/C/A/Z)")
             if lt == "text":
-                txt = str(layer.get("text", ""))
-                if re.search(r"\{\{weather[^}]*_icon\}\}", txt):
-                    errors.append(f"{pid}: raw weather icon emoji text '{txt}' at layers[{i}]")
+                txt_val = str(layer.get("text", ""))
+                if re.search(r"\{\{weather[^}]*_icon\}\}", txt_val):
+                    errors.append(f"{pid}: raw weather icon emoji text '{txt_val}' at layers[{i}]")
 
-    if any(count != 4 for count in slots.values()) or len(slots) != 5:
-        errors.append(f"Expected 4 widgets per registered slot, got {dict(sorted(slots.items()))}")
+    if dict(slots) != EXPECTED_SLOT_COUNTS:
+        errors.append(f"Expected slot distribution {dict(sorted(EXPECTED_SLOT_COUNTS.items()))}, got {dict(sorted(slots.items()))}")
 
     if errors:
         raise AssertionError("Widget static audit failed:\n  - " + "\n  - ".join(errors))
@@ -1455,7 +2496,7 @@ def generate_for_theme(
     else:
         prefix = sanitize_id_prefix(theme_dir.name[:16])
 
-    presets = build_all_20(PaletteTheme(roles=roles, author=author, id_prefix=prefix))
+    presets = build_all_42(PaletteTheme(roles=roles, author=author, id_prefix=prefix))
     audit_presets(presets)
 
     raw_widgets_dir = cfg.get("widgetsDir")
@@ -1494,9 +2535,300 @@ _FONT_CANDIDATES: dict[str, tuple[str, ...]] = {
 }
 
 
-def render_contact_sheets(presets: list[dict[str, Any]], out_dir: Path, slug: str) -> tuple[Path, Path]:
-    """Render Dark & Light 2x contact sheets directly from the generated presets (requires Pillow)."""
-    from PIL import Image, ImageDraw, ImageFont
+def _render_formula_eval(expr: str, ctx: dict[str, Any]) -> str:
+    """Recursive-descent evaluator mirroring FormulaEvaluator.kt for preview rendering & tests."""
+    s = expr.strip()
+    if not s:
+        return ""
+    pos = 0
+    n = len(s)
+
+    def skip_ws() -> None:
+        nonlocal pos
+        while pos < n and s[pos].isspace():
+            pos += 1
+
+    def to_bool(v: str) -> bool:
+        c = v.strip().upper()
+        if c in ("", "0", "0.0", "FALSE", "NEVER", "REMOVE", "OFF", "NO"):
+            return False
+        try:
+            return float(c) != 0.0
+        except ValueError:
+            return True
+
+    def fmt_num(val: float) -> str:
+        if math.isnan(val) or math.isinf(val):
+            return "0"
+        r = int(round(val))
+        if abs(val - r) < 1e-4:
+            return str(r)
+        return f"{val:.3f}".rstrip("0").rstrip(".")
+
+    def compare(left: str, right: str, op: str) -> bool:
+        try:
+            ln, rn = float(left.strip()), float(right.strip())
+            if op == "=":
+                return abs(ln - rn) < 1e-6
+            if op == "!=":
+                return abs(ln - rn) >= 1e-6
+            if op == "<":
+                return ln < rn
+            if op == "<=":
+                return ln <= rn
+            if op == ">":
+                return ln > rn
+            if op == ">=":
+                return ln >= rn
+        except ValueError:
+            l, r = left.strip().lower(), right.strip().lower()
+            if op == "=":
+                return l == r
+            if op == "!=":
+                return l != r
+            if op == "<":
+                return l < r
+            if op == "<=":
+                return l <= r
+            if op == ">":
+                return l > r
+            if op == ">=":
+                return l >= r
+        return False
+
+    def read_balanced_args() -> list[str]:
+        nonlocal pos
+        pos += 1  # skip '('
+        args: list[str] = []
+        buf: list[str] = []
+        depth_p = 0
+        in_q = False
+        qch = '"'
+        while pos < n:
+            c = s[pos]
+            pos += 1
+            if in_q:
+                buf.append(c)
+                if c == qch:
+                    in_q = False
+            elif c in ('"', "'"):
+                in_q = True
+                qch = c
+                buf.append(c)
+            elif c == "(":
+                depth_p += 1
+                buf.append(c)
+            elif c == ")":
+                if depth_p == 0:
+                    last = "".join(buf).strip()
+                    if last or args:
+                        args.append(last)
+                    return args
+                depth_p -= 1
+                buf.append(c)
+            elif c == "," and depth_p == 0:
+                args.append("".join(buf).strip())
+                buf = []
+            else:
+                buf.append(c)
+        tail = "".join(buf).strip()
+        if tail:
+            args.append(tail)
+        return args
+
+    def call_fn(name: str, raw_args: list[str]) -> str:
+        if name == "if":
+            i = 0
+            while i + 1 < len(raw_args):
+                if to_bool(_render_formula_eval(raw_args[i], ctx)):
+                    return _render_formula_eval(raw_args[i + 1], ctx)
+                i += 2
+            return _render_formula_eval(raw_args[i], ctx) if i < len(raw_args) else ""
+        ev_args = [_render_formula_eval(a, ctx) for a in raw_args]
+        if name in ("wf", "ci") and len(ev_args) >= 2:
+            return str(ctx["fn"].get(name, {}).get((ev_args[0], ev_args[1]), ""))
+        return str(ctx["fn"].get(name, {}).get(ev_args[0] if ev_args else "", ""))
+
+    def parse_primary() -> str:
+        nonlocal pos
+        skip_ws()
+        if pos >= n:
+            return ""
+        c = s[pos]
+        if c == "(":
+            pos += 1
+            v = parse_or()
+            skip_ws()
+            if pos < n and s[pos] == ")":
+                pos += 1
+            return v
+        if c in ('"', "'"):
+            q = c
+            pos += 1
+            out: list[str] = []
+            while pos < n:
+                ch = s[pos]
+                pos += 1
+                if ch == "\\" and pos < n:
+                    out.append(s[pos])
+                    pos += 1
+                elif ch == q:
+                    break
+                else:
+                    out.append(ch)
+            return "".join(out)
+        if c == "#":
+            start = pos
+            pos += 1
+            while pos < n and s[pos] in "0123456789abcdefABCDEF":
+                pos += 1
+            return s[start:pos]
+        if c.isdigit() or (c == "." and pos + 1 < n and s[pos + 1].isdigit()):
+            start = pos
+            while pos < n and (s[pos].isdigit() or s[pos] == "."):
+                pos += 1
+            return s[start:pos]
+        if c.isalpha() or c == "_":
+            start = pos
+            while pos < n and (s[pos].isalnum() or s[pos] in "_-:"):
+                pos += 1
+            ident = s[start:pos]
+            skip_ws()
+            if pos < n and s[pos] == "(":
+                return call_fn(ident.lower(), read_balanced_args())
+            return ident
+        pos += 1
+        return c
+
+    def parse_unary() -> str:
+        nonlocal pos
+        skip_ws()
+        if pos < n and s[pos] == "-":
+            pos += 1
+            v = parse_unary()
+            try:
+                return fmt_num(-float(v))
+            except ValueError:
+                return f"-{v}"
+        if pos < n and s[pos] == "+":
+            pos += 1
+            return parse_unary()
+        if pos < n and s[pos] == "!":
+            pos += 1
+            return "0" if to_bool(parse_unary()) else "1"
+        return parse_primary()
+
+    def parse_mul() -> str:
+        nonlocal pos
+        left = parse_unary()
+        while True:
+            skip_ws()
+            if pos < n and s[pos] in "*/%":
+                op = s[pos]
+                pos += 1
+                right = parse_unary()
+                try:
+                    ln, rn = float(left), float(right)
+                except ValueError:
+                    return left
+                if op == "*":
+                    left = fmt_num(ln * rn)
+                elif op == "/":
+                    left = "0" if rn == 0 else fmt_num(ln / rn)
+                else:
+                    left = "0" if rn == 0 else fmt_num(math.fmod(ln, rn))
+            else:
+                break
+        return left
+
+    def parse_add() -> str:
+        nonlocal pos
+        left = parse_mul()
+        while True:
+            skip_ws()
+            if pos < n and s[pos] in "+-":
+                op = s[pos]
+                pos += 1
+                right = parse_mul()
+                try:
+                    ln, rn = float(left), float(right)
+                    is_nums = not left.startswith("#") and not right.startswith("#")
+                except ValueError:
+                    is_nums = False
+                if op == "+":
+                    left = fmt_num(ln + rn) if is_nums else (left + right)
+                else:
+                    left = fmt_num(ln - rn) if is_nums else left
+            else:
+                break
+        return left
+
+    def parse_cmp() -> str:
+        nonlocal pos
+        left = parse_add()
+        while True:
+            skip_ws()
+            op = None
+            for cand in ("!=", "<>", "==", "<=", ">=", "=", "<", ">"):
+                if s.startswith(cand, pos):
+                    op = "=" if cand == "==" else ("!=" if cand == "<>" else cand)
+                    pos += len(cand)
+                    break
+            if op is None:
+                break
+            right = parse_add()
+            left = "1" if compare(left, right, op) else "0"
+        return left
+
+    def parse_and() -> str:
+        nonlocal pos
+        left = parse_cmp()
+        while True:
+            skip_ws()
+            if pos < n and s[pos] == "&":
+                pos += 1
+                if pos < n and s[pos] == "&":
+                    pos += 1
+                right = parse_cmp()
+                left = "1" if (to_bool(left) and to_bool(right)) else "0"
+            else:
+                break
+        return left
+
+    def parse_or() -> str:
+        nonlocal pos
+        left = parse_and()
+        while True:
+            skip_ws()
+            if pos < n and s[pos] == "|":
+                pos += 1
+                if pos < n and s[pos] == "|":
+                    pos += 1
+                right = parse_and()
+                left = "1" if (to_bool(left) or to_bool(right)) else "0"
+            else:
+                break
+        return left
+
+    return parse_or()
+
+
+def _resolve_template_preview(raw: str | None, ctx: dict[str, Any]) -> str:
+    if not raw:
+        return ""
+    after_tok = re.sub(r"\{\{([^}]+)\}\}", lambda m: str(ctx["tok"].get(m.group(1), "")), raw)
+    if "$" not in after_tok:
+        return after_tok
+    return re.sub(r"\$([^$]+)\$", lambda m: _render_formula_eval(m.group(1), ctx), after_tok)
+
+
+def render_preset_image(
+    preset: dict[str, Any],
+    dark: bool,
+    tok_override: dict[str, str] | None = None,
+) -> Any:
+    """Render one Schema v2 preset at 2x scale using Pillow (supports evenOdd PathLayers)."""
+    from PIL import Image, ImageChops, ImageDraw, ImageFont
 
     font_cache: dict[tuple[str, int], Any] = {}
 
@@ -1525,66 +2857,6 @@ def render_contact_sheets(presets: list[dict[str, Any]], out_dir: Path, slug: st
         if len(h) == 8:
             return (int(h[2:4], 16), int(h[4:6], 16), int(h[6:8], 16), int(h[0:2], 16))
         return (0, 0, 0, 0)
-
-    def split_args(s: str) -> list[str]:
-        parts, buf, depth, in_q = [], [], 0, False
-        for ch in s:
-            if ch == '"':
-                in_q = not in_q
-                buf.append(ch)
-            elif not in_q and ch == "(":
-                depth += 1
-                buf.append(ch)
-            elif not in_q and ch == ")":
-                depth -= 1
-                buf.append(ch)
-            elif not in_q and ch == "," and depth == 0:
-                parts.append("".join(buf).strip())
-                buf = []
-            else:
-                buf.append(ch)
-        parts.append("".join(buf).strip())
-        return parts
-
-    def eval_expr(expr: str, ctx: dict[str, Any]) -> str:
-        expr = expr.strip()
-        if not expr:
-            return ""
-        if expr.startswith('"') and expr.endswith('"') and len(expr) >= 2:
-            return re.sub(r"\{\{([^}]+)\}\}", lambda m: str(ctx["tok"].get(m.group(1), "")), expr[1:-1])
-        if expr.startswith("if(") and expr.endswith(")"):
-            args = split_args(expr[3:-1])
-            return eval_expr(args[1] if eval_cond(args[0], ctx) else args[2], ctx)
-        m = re.fullmatch(r"([a-z]+)\((.*)\)", expr)
-        if m:
-            fn, raw_arg = m.group(1), m.group(2).strip()
-            args = [a.strip().strip('"') for a in split_args(raw_arg)]
-            if fn in {"wf", "ci"} and len(args) >= 2:
-                return str(ctx["fn"][fn].get((args[0], args[1]), ""))
-            return str(ctx["fn"].get(fn, {}).get(args[0], ""))
-        return re.sub(r"\{\{([^}]+)\}\}", lambda m: str(ctx["tok"].get(m.group(1), "")), expr)
-
-    def eval_cond(cond: str, ctx: dict[str, Any]) -> bool:
-        if "||" in cond:
-            return any(eval_cond(part, ctx) for part in cond.split("||"))
-        if "&&" in cond:
-            return all(eval_cond(part, ctx) for part in cond.split("&&"))
-        for op in ("!=", "=", ">", "<"):
-            if op in cond:
-                l_raw, r_raw = cond.split(op, 1)
-                lv, rv = eval_expr(l_raw, ctx), eval_expr(r_raw, ctx)
-                if op == "=":
-                    return lv == rv
-                if op == "!=":
-                    return lv != rv
-                return float(lv) > float(rv) if op == ">" else float(lv) < float(rv)
-        return eval_expr(cond, ctx) not in ("", "0", "false", "False")
-
-    def resolve_str(raw: str | None, ctx: dict[str, Any]) -> str:
-        if not raw:
-            return ""
-        out = re.sub(r"\$([^$]+)\$", lambda m: eval_expr(m.group(1), ctx), raw)
-        return re.sub(r"\{\{([^}]+)\}\}", lambda m: str(ctx["tok"].get(m.group(1), "")), out)
 
     def arc_to_pts(x0: float, y0: float, rx: float, ry: float, phi_deg: float, fa: int, fs: int, x1: float, y1: float) -> list[tuple[float, float]]:
         if rx == 0 or ry == 0:
@@ -1672,170 +2944,255 @@ def render_contact_sheets(presets: list[dict[str, Any]], out_dir: Path, slug: st
             subpaths.append((cur, False))
         return subpaths
 
-    def render_preset(preset: dict[str, Any], dark: bool) -> Any:
-        ss = 4
-        cw, ch = int(round(preset["canvas"]["width"] * ss)), int(round(preset["canvas"]["height"] * ss))
-        canvas = Image.new("RGBA", (cw, ch), (0, 0, 0, 0))
-        draw = ImageDraw.Draw(canvas)
-        ctx = {
-            "fn": {
-                "si": {"darkmode": "1" if dark else "0"},
-                "nc": {"wifi": "1", "bt": "0", "data": "0", "flashlight": "0", "dnd": "0", "dark": "1" if dark else "0"},
-                "bi": {"charging": "1"},
-                "wi": {"cond": "Clear"},
-                "mi": {"state": "PLAYING"},
-                "wf": {("cond", "0"): "Clear", ("cond", "1"): "Partly Cloudy", ("cond", "2"): "Rain"},
-                "ci": {("title", "0"): "Design review", ("title", "1"): "Lunch with Maya", ("title", "2"): "Sprint retro"},
+    ss = 4
+    cw, ch = int(round(preset["canvas"]["width"] * ss)), int(round(preset["canvas"]["height"] * ss))
+    canvas = Image.new("RGBA", (cw, ch), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(canvas)
+    tok_map: dict[str, Any] = {
+        "time:HH:mm": "10:10", "time:HH": "10", "time:mm": "10", "date:EEE, MMM d": "Sun, Dec 27",
+        "date:u": "7", "date:d": "27", "date:EEE, d MMM": "Sun, 27 Dec", "date:EEE": "Sun",
+        "date:MMMM, yyyy": "December, 2026", "month_short": "DEC", "month_num": "12",
+        "greeting": "Good Morning", "hour_d1": "0", "hour_d2": "2", "min_d1": "3", "min_d2": "0",
+        "day_num": "27", "day_short": "SUN", "day_of_week": "SUNDAY", "month_full": "DECEMBER", "year": "2026",
+        "hour_angle": "305.0", "minute_angle": "60.0", "next_alarm_time": "07:00",
+        "battery": "84", "battery_pct": "0.84", "battery_state": "Charging", "battery_temp": "34°C",
+        "battery_voltage": "4.21V", "battery_health": "Good",
+        "device_model": "POCO F6", "android_version": "Android 15", "refresh_rate": "120Hz", "uptime": "3d 4h",
+        "ram_used": "54%", "ram_pct": "0.54", "ram_used_gb": "6.5 GB", "ram_total_gb": "12.0 GB",
+        "storage_used": "62%", "storage_pct": "0.62", "storage_free": "194 GB", "storage_total": "512 GB",
+        "cpu_used": "28%", "cpu_pct": "0.28",
+        "bt_device_name": "Pixel Buds Pro", "bt_device_battery": "88%",
+        "power_save": "Off", "autorotate_state": "On", "nfc_state": "Off", "location_state": "On",
+        "weather_temp": "31°", "weather_feels": "33°", "weather_cond": "Clear",
+        "weather_hi": "33°", "weather_lo": "25°", "weather_city": "Manila",
+        "weather_humidity": "68%", "weather_wind": "14 km/h", "weather_aqi": "42",
+        "weather_sunrise": "06:18", "weather_sunset": "17:42",
+        "weather_hr1_time": "12:00", "weather_hr1_temp": "32°", "weather_hr1_icon": "☀",
+        "weather_hr2_time": "15:00", "weather_hr2_temp": "30°", "weather_hr2_icon": "⛅",
+        "weather_hr3_time": "18:00", "weather_hr3_temp": "28°", "weather_hr3_icon": "🌧",
+        "weather_d1_day": "Mon", "weather_d1_lo": "25°", "weather_d1_hi": "33°",
+        "weather_d2_day": "Tue", "weather_d2_lo": "24°", "weather_d2_hi": "31°",
+        "weather_d3_day": "Wed", "weather_d3_lo": "24°", "weather_d3_hi": "29°",
+        "cal_title": "Design review", "cal_time": "14:00", "cal_countdown": "in 25m", "cal_date": "Sun, Dec 27",
+        "cal2_title": "Lunch with Maya", "cal2_time": "15:30", "cal2_countdown": "in 2h", "cal2_date": "Sun, Dec 27",
+        "cal3_title": "Sprint retro", "cal3_time": "17:00", "cal3_countdown": "in 3h", "cal3_date": "Sun, Dec 27",
+        "day_pct": "0.62", "media_state": "NOW PLAYING", "media_title": "Midnight City",
+        "media_artist": "M83 · 2011", "wifi_toggle_state": "On", "bluetooth_state": "On",
+        "data_state": "Off", "flashlight_state": "Off", "dnd_state": "Off",
+        "theme_mode": "Dark" if dark else "Light", "device_name": "POCO F6",
+        "network_type": "5G", "ringer_mode": "Normal", "volume_media": "65%",
+        "volume_media_pct": "0.65", "notif_count": "3", "notif_title": "New message from Alex",
+    }
+    if tok_override:
+        tok_map.update(tok_override)
+    ctx = {
+        "fn": {
+            "si": {"darkmode": "1" if dark else "0", "ringer": "Normal"},
+            "nc": {
+                "wifi": "1", "bt": "1", "data": "0", "flashlight": "0", "dnd": "0",
+                "dark": "1" if dark else "0", "powersave": "0", "autorotate": "1",
+                "location": "1", "nfc": "0", "airplane": "0",
             },
-            "tok": {
-                "time:HH:mm": "10:10", "time:HH": "10", "time:mm": "10", "date:EEE, MMM d": "Sun, Dec 27",
-                "day_num": "27", "day_of_week": "SUNDAY", "month_full": "DECEMBER", "year": "2026",
-                "hour_angle": "305.0", "minute_angle": "60.0", "next_alarm_time": "07:00",
-                "battery": "84", "battery_pct": "0.84", "battery_state": "Charging", "battery_temp": "34°C",
-                "weather_temp": "31°", "weather_feels": "33°", "weather_cond": "Clear",
-                "weather_hi": "33°", "weather_lo": "25°", "weather_city": "Manila",
-                "weather_humidity": "68%", "weather_wind": "14 km/h", "weather_aqi": "42",
-                "weather_hr1_time": "12:00", "weather_hr1_temp": "32°", "weather_hr1_icon": "☀",
-                "weather_hr2_time": "15:00", "weather_hr2_temp": "30°", "weather_hr2_icon": "⛅",
-                "weather_hr3_time": "18:00", "weather_hr3_temp": "28°", "weather_hr3_icon": "🌧",
-                "weather_d1_day": "Mon", "weather_d1_lo": "25°", "weather_d1_hi": "33°",
-                "weather_d2_day": "Tue", "weather_d2_lo": "24°", "weather_d2_hi": "31°",
-                "weather_d3_day": "Wed", "weather_d3_lo": "24°", "weather_d3_hi": "29°",
-                "cal_title": "Design review", "cal_time": "14:00", "cal_countdown": "in 25m", "cal_date": "Sun, Dec 27",
-                "cal2_title": "Lunch with Maya", "cal2_time": "15:30", "cal2_countdown": "in 2h", "cal2_date": "Sun, Dec 27",
-                "cal3_title": "Sprint retro", "cal3_time": "17:00", "cal3_countdown": "in 3h", "cal3_date": "Sun, Dec 27",
-                "day_pct": "0.62", "media_state": "NOW PLAYING", "media_title": "Midnight City",
-                "media_artist": "M83 · 2011", "wifi_toggle_state": "On", "bluetooth_state": "Off",
-                "data_state": "Off", "flashlight_state": "Off", "dnd_state": "Off",
-                "theme_mode": "Dark" if dark else "Light", "device_name": "POCO F6",
-                "network_type": "5G", "ringer_mode": "Normal", "volume_media": "65%",
-                "volume_media_pct": "0.65", "notif_count": "3", "notif_title": "New message from Alex",
-            },
-        }
-        pending_mask = None
-        for layer in preset["layers"]:
-            vis = layer.get("visibleWhen")
-            if vis and resolve_str(vis, ctx).strip() in ("", "0", "false", "False"):
-                continue
-            if layer.get("maskMode") == "clip_next":
-                mask = Image.new("L", (cw, ch), 0)
-                md = ImageDraw.Draw(mask)
-                lx, ly = float(layer["x"]) * ss, float(layer["y"]) * ss
-                lw, lh = float(layer["width"]) * ss, float(layer["height"]) * ss
-                if layer["type"] == "shape":
-                    md.ellipse([lx, ly, lx + lw, ly + lh], fill=255)
-                elif layer["type"] == "path":
-                    sx, sy = lw / float(layer.get("viewportWidth", 100)), lh / float(layer.get("viewportHeight", 100))
-                    for pts, closed in parse_subpaths(layer["pathData"]):
-                        if closed and len(pts) >= 3:
-                            md.polygon([(lx + px * sx, ly + py * sy) for px, py in pts], fill=255)
-                pending_mask = mask
-                continue
-            x, y = float(layer["x"]) * ss, float(layer["y"]) * ss
-            w, h = float(layer["width"]) * ss, float(layer["height"]) * ss
-            lt = layer["type"]
-            if lt == "shape":
-                st = layer.get("shape", "rect")
-                fill = parse_argb(resolve_str(layer.get("fillColor"), ctx))
-                if st in ("rect", "pill"):
-                    rad = min(w, h) * 0.5 if st == "pill" else float(layer.get("cornerRadius", 0)) * ss
-                    if layer.get("rotation") is not None:
-                        ang = float(resolve_str(str(layer["rotation"]), ctx) or 0.0)
-                        px, py = x + w * float(layer.get("pivotX", 0.5)), y + h * float(layer.get("pivotY", 0.5))
-                        tmp = Image.new("RGBA", canvas.size, (0, 0, 0, 0))
-                        ImageDraw.Draw(tmp).rounded_rectangle([x, y, x + w, y + h], radius=rad, fill=fill)
-                        canvas.alpha_composite(tmp.rotate(-ang, resample=Image.Resampling.BICUBIC, center=(px, py)))
+            "bi": {"charging": "1"},
+            "wi": {"cond": "Clear"},
+            "mi": {"state": "PLAYING"},
+            "wf": {("cond", "0"): "Clear", ("cond", "1"): "Partly Cloudy", ("cond", "2"): "Rain"},
+            "ci": {("title", "0"): "Design review", ("title", "1"): "Lunch with Maya", ("title", "2"): "Sprint retro"},
+        },
+        "tok": tok_map,
+    }
+    pending_mask = None
+    for layer in preset["layers"]:
+        vis = layer.get("visibleWhen")
+        if vis and _resolve_template_preview(vis, ctx).strip() in ("", "0", "false", "False"):
+            continue
+        if layer.get("maskMode") == "clip_next":
+            mask = Image.new("L", (cw, ch), 0)
+            md = ImageDraw.Draw(mask)
+            lx, ly = float(layer["x"]) * ss, float(layer["y"]) * ss
+            lw, lh = float(layer["width"]) * ss, float(layer["height"]) * ss
+            if layer["type"] == "shape":
+                md.ellipse([lx, ly, lx + lw, ly + lh], fill=255)
+            elif layer["type"] == "path":
+                sx, sy = lw / float(layer.get("viewportWidth", 100)), lh / float(layer.get("viewportHeight", 100))
+                for pts, closed in parse_subpaths(layer["pathData"]):
+                    if closed and len(pts) >= 3:
+                        md.polygon([(lx + px * sx, ly + py * sy) for px, py in pts], fill=255)
+            pending_mask = mask
+            continue
+        x, y = float(layer["x"]) * ss, float(layer["y"]) * ss
+        w, h = float(layer["width"]) * ss, float(layer["height"]) * ss
+        lt = layer["type"]
+        if lt == "shape":
+            st = layer.get("shape", "rect")
+            fill = parse_argb(_resolve_template_preview(layer.get("fillColor"), ctx))
+            if st in ("rect", "pill"):
+                rad = min(w, h) * 0.5 if st == "pill" else float(layer.get("cornerRadius", 0)) * ss
+                if layer.get("rotation") is not None:
+                    ang = float(_resolve_template_preview(str(layer["rotation"]), ctx) or 0.0)
+                    px, py = x + w * float(layer.get("pivotX", 0.5)), y + h * float(layer.get("pivotY", 0.5))
+                    tmp = Image.new("RGBA", canvas.size, (0, 0, 0, 0))
+                    ImageDraw.Draw(tmp).rounded_rectangle([x, y, x + w, y + h], radius=rad, fill=fill)
+                    canvas.alpha_composite(tmp.rotate(-ang, resample=Image.Resampling.BICUBIC, center=(px, py)))
+                    draw = ImageDraw.Draw(canvas)
+                else:
+                    draw.rounded_rectangle([x, y, x + w, y + h], radius=rad, fill=fill)
+            elif st == "circle":
+                draw.ellipse([x, y, x + w, y + h], fill=fill)
+            elif st == "bar":
+                tr = parse_argb(_resolve_template_preview(layer.get("trackColor"), ctx))
+                rad = float(layer.get("cornerRadius", 0)) * ss
+                pct = max(0.0, min(1.0, float(_resolve_template_preview(layer.get("progressToken"), ctx) or 0.0)))
+                draw.rounded_rectangle([x, y, x + w, y + h], radius=rad, fill=tr)
+                draw.rounded_rectangle([x, y, x + min(w, max(rad * 2, w * pct)), y + h], radius=rad, fill=fill)
+            elif st == "arc":
+                tr = parse_argb(_resolve_template_preview(layer.get("trackColor"), ctx))
+                sc = parse_argb(_resolve_template_preview(layer.get("strokeColor"), ctx))
+                sw_i = int(round(float(layer.get("strokeWidth", 8)) * ss))
+                pct = max(0.0, min(1.0, float(_resolve_template_preview(layer.get("progressToken"), ctx) or 0.0)))
+                start, sweep = float(layer.get("startAngle", -90)), float(layer.get("sweepAngle", 360))
+                draw.ellipse([x, y, x + w, y + h], outline=tr, width=sw_i)
+                draw.arc([x, y, x + w, y + h], start=start, end=start + sweep * pct, fill=sc, width=sw_i)
+        elif lt == "path":
+            sx, sy = w / float(layer.get("viewportWidth", 100)), h / float(layer.get("viewportHeight", 100))
+            subs = parse_subpaths(layer["pathData"])
+            if layer.get("fillColor"):
+                fc = parse_argb(_resolve_template_preview(layer.get("fillColor"), ctx))
+                if fc[3] > 0:
+                    if layer.get("fillType") == "evenOdd":
+                        eo_mask = Image.new("L", (cw, ch), 0)
+                        for pts, closed in subs:
+                            if closed and len(pts) >= 3:
+                                sub_m = Image.new("L", (cw, ch), 0)
+                                ImageDraw.Draw(sub_m).polygon([(x + px * sx, y + py * sy) for px, py in pts], fill=255)
+                                eo_mask = ImageChops.difference(eo_mask, sub_m)
+                        solid = Image.new("RGBA", (cw, ch), fc)
+                        canvas.paste(solid, (0, 0), eo_mask)
                         draw = ImageDraw.Draw(canvas)
                     else:
-                        draw.rounded_rectangle([x, y, x + w, y + h], radius=rad, fill=fill)
-                elif st == "circle":
-                    draw.ellipse([x, y, x + w, y + h], fill=fill)
-                elif st == "bar":
-                    tr = parse_argb(resolve_str(layer.get("trackColor"), ctx))
-                    rad = float(layer.get("cornerRadius", 0)) * ss
-                    pct = max(0.0, min(1.0, float(resolve_str(layer.get("progressToken"), ctx) or 0.0)))
-                    draw.rounded_rectangle([x, y, x + w, y + h], radius=rad, fill=tr)
-                    draw.rounded_rectangle([x, y, x + min(w, max(rad * 2, w * pct)), y + h], radius=rad, fill=fill)
-                elif st == "arc":
-                    tr = parse_argb(resolve_str(layer.get("trackColor"), ctx))
-                    sc = parse_argb(resolve_str(layer.get("strokeColor"), ctx))
-                    sw_i = int(round(float(layer.get("strokeWidth", 8)) * ss))
-                    pct = max(0.0, min(1.0, float(resolve_str(layer.get("progressToken"), ctx) or 0.0)))
-                    start, sweep = float(layer.get("startAngle", -90)), float(layer.get("sweepAngle", 360))
-                    draw.ellipse([x, y, x + w, y + h], outline=tr, width=sw_i)
-                    draw.arc([x, y, x + w, y + h], start=start, end=start + sweep * pct, fill=sc, width=sw_i)
-            elif lt == "path":
-                sx, sy = w / float(layer.get("viewportWidth", 100)), h / float(layer.get("viewportHeight", 100))
-                subs = parse_subpaths(layer["pathData"])
-                if layer.get("fillColor"):
-                    fc = parse_argb(resolve_str(layer["fillColor"], ctx))
-                    if fc[3] > 0:
                         for pts, closed in subs:
                             if closed and len(pts) >= 3:
                                 draw.polygon([(x + px * sx, y + py * sy) for px, py in pts], fill=fc)
-                if layer.get("strokeColor") and float(layer.get("strokeWidth", 0)) > 0:
-                    sc = parse_argb(resolve_str(layer["strokeColor"], ctx))
-                    sw_px = max(1, int(round(float(layer["strokeWidth"]) * ss)))
-                    if sc[3] > 0:
-                        for pts, closed in subs:
-                            tpts = [(x + px * sx, y + py * sy) for px, py in pts]
-                            if len(tpts) >= 2:
-                                draw.line(tpts + [tpts[0]] if closed else tpts, fill=sc, width=sw_px, joint="curve")
-            elif lt == "image":
-                sz = int(round(max(w, h)))
-                art = Image.new("RGBA", (sz, sz), (28, 28, 28, 255))
-                ad = ImageDraw.Draw(art)
-                for yy in range(sz):
-                    v = int(24 + 42 * (1.0 - yy / max(1, sz - 1)))
-                    ad.line([(0, yy), (sz, yy)], fill=(v, v, v, 255))
-                ad.ellipse([sz * 0.30, sz * 0.20, sz * 0.70, sz * 0.60], fill=(244, 244, 244, 255))
-                ad.rectangle([0, int(sz * 0.62), sz, sz], fill=(16, 16, 16, 255))
-                art = art.resize((int(round(w)), int(round(h))), Image.Resampling.LANCZOS)
-                limg = Image.new("RGBA", (cw, ch), (0, 0, 0, 0))
-                limg.paste(art, (int(round(x)), int(round(y))))
-                if pending_mask is not None:
-                    masked = Image.new("RGBA", (cw, ch), (0, 0, 0, 0))
-                    masked.paste(limg, (0, 0), pending_mask)
-                    canvas.alpha_composite(masked)
+            if layer.get("strokeColor") and float(layer.get("strokeWidth", 0)) > 0:
+                sc = parse_argb(_resolve_template_preview(layer.get("strokeColor"), ctx))
+                sw_px = max(1, int(round(float(layer["strokeWidth"]) * ss)))
+                if sc[3] > 0:
+                    for pts, closed in subs:
+                        tpts = [(x + px * sx, y + py * sy) for px, py in pts]
+                        if len(tpts) >= 2:
+                            draw.line(tpts + [tpts[0]] if closed else tpts, fill=sc, width=sw_px, joint="curve")
+        elif lt == "image":
+            sz = int(round(max(w, h)))
+            art = Image.new("RGBA", (sz, sz), (28, 28, 28, 255))
+            ad = ImageDraw.Draw(art)
+            for yy in range(sz):
+                v = int(24 + 42 * (1.0 - yy / max(1, sz - 1)))
+                ad.line([(0, yy), (sz, yy)], fill=(v, v, v, 255))
+            ad.ellipse([sz * 0.30, sz * 0.20, sz * 0.70, sz * 0.60], fill=(244, 244, 244, 255))
+            ad.rectangle([0, int(sz * 0.62), sz, sz], fill=(16, 16, 16, 255))
+            art = art.resize((int(round(w)), int(round(h))), Image.Resampling.LANCZOS)
+            limg = Image.new("RGBA", (cw, ch), (0, 0, 0, 0))
+            limg.paste(art, (int(round(x)), int(round(y))))
+            if pending_mask is not None:
+                masked = Image.new("RGBA", (cw, ch), (0, 0, 0, 0))
+                masked.paste(limg, (0, 0), pending_mask)
+                canvas.alpha_composite(masked)
+            else:
+                canvas.alpha_composite(limg)
+            draw = ImageDraw.Draw(canvas)
+        elif lt == "text":
+            txt_val = _resolve_template_preview(layer.get("text"), ctx)
+            if layer.get("uppercase"):
+                txt_val = txt_val.upper()
+            fsize = float(layer.get("fontSize", 16)) * ss
+            fnt = get_font(layer.get("fontWeight", "normal"), fsize)
+            fc = parse_argb(_resolve_template_preview(layer.get("color"), ctx))
+            sw_val = float(layer.get("strokeWidth", 0)) * ss
+            sc = parse_argb(_resolve_template_preview(layer.get("strokeColor"), ctx)) if layer.get("strokeColor") else (0, 0, 0, 0)
+            align, valign = layer.get("align", "left"), layer.get("verticalAlign", "top")
+            max_lines = int(layer.get("maxLines", 1))
+            lines = [txt_val] if max_lines <= 1 else txt_val.split("\n")[:max_lines]
+            line_h = fsize * 1.18
+            ty = y + (h - line_h * len(lines)) * 0.5 if valign == "center" else (y + h - line_h * len(lines) if valign == "bottom" else y)
+            for line in lines:
+                bb = draw.textbbox((0, 0), line, font=fnt, stroke_width=int(round(sw_val)) if sw_val > 0 else 0)
+                tw, th = bb[2] - bb[0], bb[3] - bb[1]
+                tx = (x + (w - tw) * 0.5 - bb[0]) if align == "center" else ((x + w - tw - bb[0]) if align == "right" else x - bb[0])
+                ly = ty + (line_h - th) * 0.5 - bb[1]
+                if sw_val > 0 and sc[3] > 0:
+                    draw.text((tx, ly), line, font=fnt, fill=fc, stroke_width=max(1, int(round(sw_val))), stroke_fill=sc)
                 else:
-                    canvas.alpha_composite(limg)
-                draw = ImageDraw.Draw(canvas)
-            elif lt == "text":
-                txt_val = resolve_str(layer.get("text"), ctx)
-                if layer.get("uppercase"):
-                    txt_val = txt_val.upper()
-                fsize = float(layer.get("fontSize", 16)) * ss
-                fnt = get_font(layer.get("fontWeight", "normal"), fsize)
-                fc = parse_argb(resolve_str(layer.get("color"), ctx))
-                sw_val = float(layer.get("strokeWidth", 0)) * ss
-                sc = parse_argb(resolve_str(layer.get("strokeColor"), ctx)) if layer.get("strokeColor") else (0, 0, 0, 0)
-                align, valign = layer.get("align", "left"), layer.get("verticalAlign", "top")
-                max_lines = int(layer.get("maxLines", 1))
-                lines = [txt_val] if max_lines <= 1 else txt_val.split("\n")[:max_lines]
-                line_h = fsize * 1.18
-                ty = y + (h - line_h * len(lines)) * 0.5 if valign == "center" else (y + h - line_h * len(lines) if valign == "bottom" else y)
-                for line in lines:
-                    bb = draw.textbbox((0, 0), line, font=fnt, stroke_width=int(round(sw_val)) if sw_val > 0 else 0)
-                    tw, th = bb[2] - bb[0], bb[3] - bb[1]
-                    tx = (x + (w - tw) * 0.5 - bb[0]) if align == "center" else ((x + w - tw - bb[0]) if align == "right" else x - bb[0])
-                    ly = ty + (line_h - th) * 0.5 - bb[1]
-                    if sw_val > 0 and sc[3] > 0:
-                        draw.text((tx, ly), line, font=fnt, fill=fc, stroke_width=max(1, int(round(sw_val))), stroke_fill=sc)
-                    else:
-                        draw.text((tx, ly), line, font=fnt, fill=fc)
-                    ty += line_h
-            pending_mask = None
-        return canvas.resize((int(preset["canvas"]["width"] * 2), int(preset["canvas"]["height"] * 2)), Image.Resampling.LANCZOS)
+                    draw.text((tx, ly), line, font=fnt, fill=fc)
+                ty += line_h
+        pending_mask = None
+    return canvas.resize((int(preset["canvas"]["width"] * 2), int(preset["canvas"]["height"] * 2)), Image.Resampling.LANCZOS)
+
+
+def render_contact_sheets(presets: list[dict[str, Any]], out_dir: Path, slug: str) -> tuple[Path, Path]:
+    """Render Dark & Light 2x contact sheets directly from the generated presets (requires Pillow)."""
+    from PIL import Image, ImageDraw, ImageFont
+
+    font_cache: dict[tuple[str, int], Any] = {}
+
+    def get_font(weight: str, px: float) -> Any:
+        bucket = "bold" if weight in {"black", "bold", "semibold"} else ("light" if weight in {"light", "thin"} else "normal")
+        sz = max(6, int(round(px)))
+        key = (bucket, sz)
+        if key not in font_cache:
+            loaded = None
+            for cand in _FONT_CANDIDATES[bucket]:
+                if Path(cand).is_file():
+                    try:
+                        loaded = ImageFont.truetype(cand, sz)
+                        break
+                    except OSError:
+                        pass
+            font_cache[key] = loaded or ImageFont.load_default()
+        return font_cache[key]
 
     out_dir.mkdir(parents=True, exist_ok=True)
     by_suffix = {p["id"].split("-", 1)[1]: p for p in presets}
-    sections = [
-        ("2×1 · 200×100", [("2x1-time-pill", "Time Capsule"), ("2x1-weather-pill", "Weather Capsule"), ("2x1-battery-pill", "Battery Ring"), ("2x1-quick-duo", "Wi-Fi & Torch")]),
-        ("4×1 · 460×100 (POCO Parity)", [("4x1-search-bar", "Pixel Search & AI"), ("4x1-toggles-trio", "Connectivity Trio"), ("4x1-at-a-glance", "At a Glance"), ("4x1-media-strip", "Slim Media")]),
-        ("2×2 · 200×200", [("2x2-scallop-clock", "Scallop Analog"), ("2x2-clover-weather", "Clover Weather"), ("2x2-battery-card", "Battery Meter"), ("2x2-toggles-quad", "Quick Controls 2×2")]),
-        ("4×2 · 400×200", [("4x2-editorial-glance", "Editorial Day Deck"), ("4x2-media-player", "Scallop Media Deck"), ("4x2-weather-hourly", "Clover 3-Hour"), ("4x2-control-deck", "Control & Volume")]),
-        ("4×4 · 400×400", [("4x4-pixel-bento", "Pixel Morning Bento"), ("4x4-weather-forecast", "Weather Forecast Hub"), ("4x4-control-center", "Control Center"), ("4x4-agenda-clock", "Editorial Agenda")]),
+    full_sections = [
+        ("2×1 · 200×100", [
+            ("2x1-time-pill", "Time Capsule"), ("2x1-weather-pill", "Weather Capsule"),
+            ("2x1-battery-pill", "Battery Ring"), ("2x1-quick-duo", "Wi-Fi & Torch"),
+            ("2x1-sound-mode", "Ringer Pill"), ("2x1-mini-media", "Mini Media Pill"),
+            ("2x1-ram-storage", "RAM Meter"),
+        ]),
+        ("4×1 · 460×100 (POCO Parity)", [
+            ("4x1-search-bar", "Pixel Search & AI"), ("4x1-toggles-trio", "Connectivity Trio"),
+            ("4x1-at-a-glance", "At a Glance"), ("4x1-media-strip", "Slim Media"),
+            ("4x1-productivity-dock", "Quick Tools Bar"), ("4x1-sound-volume", "Audio & Volume Strip"),
+            ("4x1-next-event", "Agenda & Alarm Strip"),
+        ]),
+        ("2×2 · 200×200", [
+            ("2x2-scallop-clock", "Scallop Analog"), ("2x2-clover-weather", "Clover Weather"),
+            ("2x2-battery-card", "Battery Meter"), ("2x2-toggles-quad", "Quick Controls 2×2"),
+            ("2x2-scallop-media", "Scallop Media Art"), ("2x2-device-vitals", "Device Vitals 2×2"),
+            ("2x2-volume-ringer", "Audio & Volume 2×2"), ("2x2-circle-clock", "Minimal Circle Clock"),
+            ("2x2-month-calendar", "Monthly Calendar"), ("2x2-day-strip-clock", "Editorial Day Strip"),
+        ]),
+        ("4×2 · 400×200", [
+            ("4x2-editorial-glance", "Editorial Day Deck"), ("4x2-media-player", "Scallop Media Deck"),
+            ("4x2-weather-hourly", "Clover 3-Hour"), ("4x2-control-deck", "Control & Volume"),
+            ("4x2-system-telemetry", "Device Telemetry Deck"), ("4x2-audio-buds", "Bluetooth & Audio Deck"),
+            ("4x2-atmosphere-sun", "Sun & Atmosphere"), ("4x2-clock-calendar", "Clock & Calendar"),
+            ("4x2-bauhaus-clock", "Bauhaus Digital Clock"), ("4x2-mosaic-clock", "Mosaic Block Clock"),
+            ("4x2-editorial-clock", "Editorial Display Clock"),
+        ]),
+        ("4×4 · 400×400", [
+            ("4x4-pixel-bento", "Pixel Morning Bento"), ("4x4-weather-forecast", "Weather Forecast Hub"),
+            ("4x4-control-center", "Control Center"), ("4x4-agenda-clock", "Editorial Agenda"),
+            ("4x4-media-audio-hub", "Expressive Media Hub"), ("4x4-system-hub", "System & Utility Hub"),
+            ("4x4-schedule-tools-hub", "Daily Schedule & Tools"),
+        ]),
     ]
+    sections = [
+        (title, [it for it in items if it[0] in by_suffix])
+        for title, items in full_sections
+    ]
+    sections = [(t, items) for t, items in sections if items]
+    sheet_title = f"{slug.upper()} · {len(presets)} WIDGETS"
     sheet_w, pad_x, col_gap = 2160, 80, 64
     col_w = (sheet_w - 2 * pad_x - col_gap) // 2
     saved: list[Path] = []
@@ -1851,14 +3208,14 @@ def render_contact_sheets(presets: list[dict[str, Any]], out_dir: Path, slug: st
         draw = ImageDraw.Draw(sheet)
         ink = (255, 255, 255, 255) if dark else (0, 0, 0, 255)
         muted = (168, 168, 168, 255) if dark else (89, 89, 89, 255)
-        draw.text((pad_x, 42), f"{slug.upper()} · 20 WIDGETS", font=get_font("bold", 40), fill=ink)
+        draw.text((pad_x, 42), sheet_title, font=get_font("bold", 40), fill=ink)
         y_cur = 186
         for title, items in sections:
             draw.text((pad_x, y_cur), title, font=get_font("bold", 22), fill=ink)
             y_cur += 56
             for i in range(0, len(items), 2):
                 pair = items[i:i + 2]
-                imgs = [render_preset(by_suffix[s], dark) for s, _ in pair]
+                imgs = [render_preset_image(by_suffix[s], dark) for s, _ in pair]
                 rh = max(im.height for im in imgs)
                 for c_idx, ((s, lbl), im) in enumerate(zip(pair, imgs)):
                     wx = pad_x + c_idx * (col_w + col_gap) + (col_w - im.width) * 0.5
@@ -1876,7 +3233,7 @@ def render_contact_sheets(presets: list[dict[str, Any]], out_dir: Path, slug: st
 # CLI Entrypoint
 # ---------------------------------------------------------------------------
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Generate 20 Aether Schema v2 widgets as a custom-theme basis.")
+    parser = argparse.ArgumentParser(description="Generate 42 Aether Schema v2 widgets as a custom-theme basis.")
     parser.add_argument("theme_dir", nargs="?", help="Theme folder containing theme.json (e.g. themes/material-mono)")
     parser.add_argument("--out", help="Output widgets directory (overrides <theme_dir>/widgets)")
     parser.add_argument("--palette", help=f"Built-in palette preset ({', '.join(sorted(BUILT_IN_PALETTES))})")
@@ -1903,7 +3260,7 @@ def main() -> int:
         out_override=out_override,
         clean=args.clean,
     )
-    print(f"OK: Generated & audited 20 Schema v2 widgets -> {out_dir}")
+    print(f"OK: Generated & audited 42 Schema v2 widgets -> {out_dir}")
 
     if args.preview:
         presets = [json.loads(p.read_text(encoding="utf-8")) for p in sorted(out_dir.glob("*/preset.json"))]

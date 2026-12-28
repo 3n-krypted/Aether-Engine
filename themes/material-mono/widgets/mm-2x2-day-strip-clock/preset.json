@@ -1,0 +1,186 @@
+{
+  "schemaVersion": 2,
+  "id": "mm-2x2-day-strip-clock",
+  "name": "Editorial Day Strip",
+  "author": "MTZ-Engine",
+  "canvas": {
+    "width": 200,
+    "height": 200,
+    "cornerRadius": 28,
+    "backgroundColor": "#00000000"
+  },
+  "layers": [
+    {
+      "type": "text",
+      "x": 10,
+      "y": 6,
+      "width": 180,
+      "height": 20,
+      "text": "{{greeting}}",
+      "fontSize": 13.5,
+      "fontWeight": "semibold",
+      "color": "$if(si(darkmode)=1, #FFABABAB, #FF555555)$",
+      "align": "left",
+      "verticalAlign": "center",
+      "maxLines": 1
+    },
+    {
+      "type": "text",
+      "x": 10,
+      "y": 27,
+      "width": 180,
+      "height": 25,
+      "text": "{{time:HH:mm}}",
+      "fontSize": 17.5,
+      "fontWeight": "bold",
+      "color": "$if(si(darkmode)=1, #FFABABAB, #FF555555)$",
+      "align": "left",
+      "verticalAlign": "center",
+      "maxLines": 1
+    },
+    {
+      "type": "text",
+      "x": 8,
+      "y": 49,
+      "width": 184,
+      "height": 72,
+      "text": "{{date:EEE}}.",
+      "fontSize": 50,
+      "fontWeight": "black",
+      "color": "$if(si(darkmode)=1, #FFFFFFFF, #FF000000)$",
+      "align": "left",
+      "verticalAlign": "center",
+      "maxLines": 1
+    },
+    {
+      "type": "text",
+      "x": 10,
+      "y": 121,
+      "width": 180,
+      "height": 22,
+      "text": "{{date:MMMM, yyyy}}",
+      "fontSize": 14.5,
+      "fontWeight": "semibold",
+      "color": "$if(si(darkmode)=1, #FFABABAB, #FF555555)$",
+      "align": "left",
+      "verticalAlign": "center",
+      "maxLines": 1
+    },
+    {
+      "type": "shape",
+      "shape": "circle",
+      "x": 8,
+      "y": 151,
+      "width": 42,
+      "height": 42,
+      "fillColor": "$if(si(darkmode)=1, #FF2A2A2A, #FFE8E8E8)$"
+    },
+    {
+      "type": "text",
+      "x": 8,
+      "y": 160,
+      "width": 42,
+      "height": 24,
+      "text": "$if({{day_num}}>1,{{day_num}}-1,if({{month_num}}=3&&(({{year}}%4=0&&{{year}}%100!=0)||{{year}}%400=0),29,{{month_num}}=3,28,{{month_num}}=5||{{month_num}}=7||{{month_num}}=10||{{month_num}}=12,30,31))$",
+      "fontSize": 15.5,
+      "fontWeight": "bold",
+      "color": "$if(si(darkmode)=1, #FFFFFFFF, #FF000000)$",
+      "align": "center",
+      "verticalAlign": "center",
+      "maxLines": 1
+    },
+    {
+      "type": "shape",
+      "shape": "circle",
+      "x": 55,
+      "y": 151,
+      "width": 42,
+      "height": 42,
+      "fillColor": "$if(si(darkmode)=1, #FFFFFFFF, #FF000000)$"
+    },
+    {
+      "type": "text",
+      "x": 55,
+      "y": 160,
+      "width": 42,
+      "height": 24,
+      "text": "{{date:d}}",
+      "fontSize": 15.5,
+      "fontWeight": "bold",
+      "color": "$if(si(darkmode)=1, #FF000000, #FFFFFFFF)$",
+      "align": "center",
+      "verticalAlign": "center",
+      "maxLines": 1
+    },
+    {
+      "type": "shape",
+      "shape": "circle",
+      "x": 102,
+      "y": 151,
+      "width": 42,
+      "height": 42,
+      "fillColor": "$if(si(darkmode)=1, #FF2A2A2A, #FFE8E8E8)$"
+    },
+    {
+      "type": "text",
+      "x": 102,
+      "y": 160,
+      "width": 42,
+      "height": 24,
+      "text": "$if({{day_num}}+1<=if({{month_num}}=2&&(({{year}}%4=0&&{{year}}%100!=0)||{{year}}%400=0),29,{{month_num}}=2,28,{{month_num}}=4||{{month_num}}=6||{{month_num}}=9||{{month_num}}=11,30,31),{{day_num}}+1,1)$",
+      "fontSize": 15.5,
+      "fontWeight": "bold",
+      "color": "$if(si(darkmode)=1, #FFFFFFFF, #FF000000)$",
+      "align": "center",
+      "verticalAlign": "center",
+      "maxLines": 1
+    },
+    {
+      "type": "shape",
+      "shape": "circle",
+      "x": 149,
+      "y": 151,
+      "width": 42,
+      "height": 42,
+      "fillColor": "$if(si(darkmode)=1, #FF2A2A2A, #FFE8E8E8)$"
+    },
+    {
+      "type": "text",
+      "x": 149,
+      "y": 160,
+      "width": 42,
+      "height": 24,
+      "text": "$if({{day_num}}+2<=if({{month_num}}=2&&(({{year}}%4=0&&{{year}}%100!=0)||{{year}}%400=0),29,{{month_num}}=2,28,{{month_num}}=4||{{month_num}}=6||{{month_num}}=9||{{month_num}}=11,30,31),{{day_num}}+2,{{day_num}}+2-if({{month_num}}=2&&(({{year}}%4=0&&{{year}}%100!=0)||{{year}}%400=0),29,{{month_num}}=2,28,{{month_num}}=4||{{month_num}}=6||{{month_num}}=9||{{month_num}}=11,30,31))$",
+      "fontSize": 15.5,
+      "fontWeight": "bold",
+      "color": "$if(si(darkmode)=1, #FFFFFFFF, #FF000000)$",
+      "align": "center",
+      "verticalAlign": "center",
+      "maxLines": 1
+    }
+  ],
+  "touchZones": [
+    {
+      "id": "ds_clock",
+      "x": 0,
+      "y": 0,
+      "width": 200,
+      "height": 120,
+      "action": {
+        "type": "open_uri",
+        "uri": "aether://clock"
+      }
+    },
+    {
+      "id": "ds_calendar",
+      "x": 0,
+      "y": 120,
+      "width": 200,
+      "height": 80,
+      "action": {
+        "type": "open_uri",
+        "uri": "aether://calendar"
+      }
+    }
+  ]
+}
