@@ -80,7 +80,9 @@ def extract_cell(
             y0 += my
             y1 -= my
 
-    cell = grid_img.crop((x0, y0, x1, y1)).convert("RGBA")
+    cell = grid_img.crop((x0, y0, x1, y1))
+    if cell.mode != "RGBA":
+        cell = cell.convert("RGBA")
     bbox = cell.getchannel("A").getbbox()
     is_empty = bbox is None
 
@@ -162,7 +164,8 @@ def slice_grids(
     if plate_path is not None:
         if not plate_path.is_file():
             raise FileNotFoundError(f"Base plate not found: {plate_path}")
-        plate_img = Image.open(plate_path).convert("RGBA")
+        with Image.open(plate_path) as raw_plate:
+            plate_img = raw_plate.convert("RGBA")
         if plate_img.size != (target_size, target_size):
             plate_img = plate_img.resize((target_size, target_size), Image.Resampling.LANCZOS)
 

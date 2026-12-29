@@ -126,7 +126,7 @@ class IconAnimTrack:
     from_val: float = 0.0
     to_val: float = 0.0
     delay_ms: int = 0
-    duration_ms: int = 900
+    duration_ms: int = 700
     easing: str = "QuintEaseOut"
     frames: tuple[IconAnimKeyframe, ...] = field(default_factory=tuple)
 
@@ -179,7 +179,7 @@ class IconAnimTrack:
             from_val=float(data.get("from", data.get("from_val", frames[0].value if frames else 0.0))),
             to_val=float(data.get("to", data.get("to_val", frames[-1].value if frames else 0.0))),
             delay_ms=int(data.get("delayMs", data.get("delay_ms", 0))),
-            duration_ms=int(data.get("durationMs", data.get("duration_ms", 900))),
+            duration_ms=int(data.get("durationMs", data.get("duration_ms", 700))),
             easing=str(data.get("easing", "QuintEaseOut")).strip(),
             frames=frames,
         )
@@ -192,7 +192,7 @@ class IconAnimPreset:
     id: str
     name: str
     motion: str = "fade_rise"
-    duration_ms: int = 960
+    duration_ms: int = 700
     delay_ms: int = 20
     easing: str = "QuartEaseOut"
     intensity: float = 1.0
@@ -236,7 +236,7 @@ class IconAnimPreset:
             id=pid,
             name=str(data.get("name", pid.replace("-", " ").title())),
             motion=str(data.get("motion", "fade_rise")).strip().lower(),
-            duration_ms=int(data.get("durationMs", data.get("duration_ms", 960))),
+            duration_ms=int(data.get("durationMs", data.get("duration_ms", 700))),
             delay_ms=int(data.get("delayMs", data.get("delay_ms", 20))),
             easing=str(data.get("easing", "QuartEaseOut")).strip(),
             intensity=float(data.get("intensity", 1.0)),
@@ -251,30 +251,30 @@ class IconAnimPreset:
         return preset
 
 
-# 12 relaxed-pacing presets (940-1110ms), synced 1:1 with Aether Android IconAnimModels.kt
+# 12 presets (all 700ms default), synced 1:1 with Aether Android IconAnimModels.kt
 BUILTIN_ANIM_PRESETS: dict[str, IconAnimPreset] = {
     # --- 3 Upward Variations ---
     "horizon-rise": IconAnimPreset(
         id="horizon-rise",
         name="Horizon Rise",
         motion="fade_rise",
-        duration_ms=960,
-        delay_ms=20,
+        duration_ms=700,
+        delay_ms=15,
         easing="QuartEaseOut",
         direction="up",
         base_recoil=False,
         scale_factor=1.0,
         offset_px=380.0,
         tracks=(
-            IconAnimTrack("y", 380.0, 0.0, 20, 940, "QuartEaseOut"),
-            IconAnimTrack("alpha", 60.0, 255.0, 20, 320, "CubicEaseOut"),
+            IconAnimTrack("y", 380.0, 0.0, 15, 685, "QuartEaseOut"),
+            IconAnimTrack("alpha", 60.0, 255.0, 15, 233, "CubicEaseOut"),
         ),
     ),
     "buoyant-float": IconAnimPreset(
         id="buoyant-float",
         name="Buoyant Float",
         motion="fade_rise",
-        duration_ms=1060,
+        duration_ms=700,
         delay_ms=0,
         easing="QuartEaseOut",
         direction="up",
@@ -287,12 +287,12 @@ BUILTIN_ANIM_PRESETS: dict[str, IconAnimPreset] = {
                 from_val=320.0,
                 to_val=0.0,
                 delay_ms=0,
-                duration_ms=1060,
+                duration_ms=700,
                 easing="QuartEaseOut",
                 frames=(
                     IconAnimKeyframe(0, 320.0, "QuartEaseOut"),
-                    IconAnimKeyframe(560, -36.0, "CubicEaseInOut"),
-                    IconAnimKeyframe(1060, 0.0, ""),
+                    IconAnimKeyframe(370, -36.0, "CubicEaseInOut"),
+                    IconAnimKeyframe(700, 0.0, ""),
                 ),
             ),
             IconAnimTrack(
@@ -300,23 +300,23 @@ BUILTIN_ANIM_PRESETS: dict[str, IconAnimPreset] = {
                 from_val=0.82,
                 to_val=1.0,
                 delay_ms=0,
-                duration_ms=1060,
+                duration_ms=700,
                 easing="QuartEaseOut",
                 frames=(
                     IconAnimKeyframe(0, 0.82, "QuartEaseOut"),
-                    IconAnimKeyframe(560, 1.07, "CubicEaseInOut"),
-                    IconAnimKeyframe(1060, 1.0, ""),
+                    IconAnimKeyframe(370, 1.07, "CubicEaseInOut"),
+                    IconAnimKeyframe(700, 1.0, ""),
                 ),
             ),
-            IconAnimTrack("alpha", 40.0, 255.0, 0, 360, "CubicEaseOut"),
+            IconAnimTrack("alpha", 40.0, 255.0, 0, 238, "CubicEaseOut"),
         ),
     ),
     "flip-up": IconAnimPreset(
         id="flip-up",
         name="Flip Up",
         motion="flip_3d",
-        duration_ms=980,
-        delay_ms=20,
+        duration_ms=700,
+        delay_ms=14,
         easing="QuintEaseOut",
         direction="up",
         base_recoil=False,
@@ -324,10 +324,10 @@ BUILTIN_ANIM_PRESETS: dict[str, IconAnimPreset] = {
         rotation_deg=85.0,
         offset_px=340.0,
         tracks=(
-            IconAnimTrack("y", 340.0, 0.0, 20, 880, "QuartEaseOut"),
-            IconAnimTrack("rotationX", 85.0, 0.0, 20, 960, "QuintEaseOut"),
-            IconAnimTrack("scale", 1.28, 1.0, 20, 920, "BackEaseOut"),
-            IconAnimTrack("alpha", 50.0, 255.0, 20, 280, "CubicEaseOut"),
+            IconAnimTrack("y", 340.0, 0.0, 14, 629, "QuartEaseOut"),
+            IconAnimTrack("rotationX", 85.0, 0.0, 14, 686, "QuintEaseOut"),
+            IconAnimTrack("scale", 1.28, 1.0, 14, 657, "BackEaseOut"),
+            IconAnimTrack("alpha", 50.0, 255.0, 14, 200, "CubicEaseOut"),
         ),
     ),
     # --- 3 New Distinct Motions ---
@@ -335,40 +335,40 @@ BUILTIN_ANIM_PRESETS: dict[str, IconAnimPreset] = {
         id="deep-bloom",
         name="Deep Bloom",
         motion="gentle_pulse",
-        duration_ms=960,
-        delay_ms=20,
+        duration_ms=700,
+        delay_ms=15,
         easing="BackEaseOut",
         direction="up",
         base_recoil=False,
         scale_factor=0.35,
         offset_px=0.0,
         tracks=(
-            IconAnimTrack("scale", 0.35, 1.0, 20, 940, "BackEaseOut"),
-            IconAnimTrack("alpha", 40.0, 255.0, 20, 300, "CubicEaseOut"),
+            IconAnimTrack("scale", 0.35, 1.0, 15, 685, "BackEaseOut"),
+            IconAnimTrack("alpha", 40.0, 255.0, 15, 219, "CubicEaseOut"),
         ),
     ),
     "slide-swipe": IconAnimPreset(
         id="slide-swipe",
         name="Slide Swipe",
         motion="slide_in",
-        duration_ms=940,
-        delay_ms=20,
+        duration_ms=700,
+        delay_ms=15,
         easing="QuintEaseOut",
         direction="left",
         base_recoil=False,
         scale_factor=1.0,
         offset_px=380.0,
         tracks=(
-            IconAnimTrack("x", 380.0, 0.0, 20, 920, "QuintEaseOut"),
-            IconAnimTrack("alpha", 90.0, 255.0, 20, 280, "CubicEaseOut"),
+            IconAnimTrack("x", 380.0, 0.0, 15, 685, "QuintEaseOut"),
+            IconAnimTrack("alpha", 90.0, 255.0, 15, 209, "CubicEaseOut"),
         ),
     ),
     "clockwork-step": IconAnimPreset(
         id="clockwork-step",
         name="Clockwork Step",
         motion="spin_settle",
-        duration_ms=1040,
-        delay_ms=20,
+        duration_ms=700,
+        delay_ms=13,
         easing="QuartEaseOut",
         direction="up",
         base_recoil=False,
@@ -380,58 +380,58 @@ BUILTIN_ANIM_PRESETS: dict[str, IconAnimPreset] = {
                 "rotationZ",
                 from_val=-180.0,
                 to_val=0.0,
-                delay_ms=20,
-                duration_ms=1020,
+                delay_ms=13,
+                duration_ms=700,
                 easing="QuartEaseOut",
                 frames=(
                     IconAnimKeyframe(0, -180.0, "Linear"),
-                    IconAnimKeyframe(20, -180.0, "QuartEaseOut"),
-                    IconAnimKeyframe(440, -45.0, "Linear"),
-                    IconAnimKeyframe(540, -45.0, "BackEaseOut"),
-                    IconAnimKeyframe(1040, 0.0, ""),
+                    IconAnimKeyframe(13, -180.0, "QuartEaseOut"),
+                    IconAnimKeyframe(296, -45.0, "Linear"),
+                    IconAnimKeyframe(363, -45.0, "BackEaseOut"),
+                    IconAnimKeyframe(700, 0.0, ""),
                 ),
             ),
-            IconAnimTrack("scale", 1.32, 1.0, 20, 860, "QuintEaseOut"),
+            IconAnimTrack("scale", 1.32, 1.0, 13, 579, "QuintEaseOut"),
         ),
     ),
-    # --- 6 Classics (renamed cleanly, relaxed 960-1110ms pacing) ---
+    # --- 6 Classics (renamed cleanly, all 700ms default pacing) ---
     "camera-zoom": IconAnimPreset(
         id="camera-zoom",
         name="Camera Zoom",
         motion="zoom_settle",
-        duration_ms=1100,
-        delay_ms=80,
+        duration_ms=700,
+        delay_ms=51,
         easing="QuintEaseOut",
         base_recoil=False,
         scale_factor=3.0,
         offset_px=0.0,
         tracks=(
-            IconAnimTrack("scale", 3.0, 1.0, 80, 1020, "QuintEaseOut"),
+            IconAnimTrack("scale", 3.0, 1.0, 51, 649, "QuintEaseOut"),
         ),
     ),
     "spin-360": IconAnimPreset(
         id="spin-360",
         name="Spin 360",
         motion="spin_settle",
-        duration_ms=1110,
-        delay_ms=30,
+        duration_ms=700,
+        delay_ms=19,
         easing="QuintEaseOut",
         base_recoil=False,
         scale_factor=1.4,
         rotation_deg=360.0,
         offset_px=110.0,
         tracks=(
-            IconAnimTrack("rotationZ", 360.0, 0.0, 30, 1080, "QuintEaseOut"),
-            IconAnimTrack("scale", 1.4, 1.0, 30, 860, "BackEaseOut"),
-            IconAnimTrack("y", -110.0, 0.0, 30, 780, "BackEaseOut"),
+            IconAnimTrack("rotationZ", 360.0, 0.0, 19, 681, "QuintEaseOut"),
+            IconAnimTrack("scale", 1.4, 1.0, 19, 542, "BackEaseOut"),
+            IconAnimTrack("y", -110.0, 0.0, 19, 492, "BackEaseOut"),
         ),
     ),
     "swing-drop": IconAnimPreset(
         id="swing-drop",
         name="Swing Drop",
         motion="tilt_drop",
-        duration_ms=960,
-        delay_ms=20,
+        duration_ms=700,
+        delay_ms=15,
         easing="BackEaseOut",
         direction="down",
         base_recoil=False,
@@ -439,33 +439,33 @@ BUILTIN_ANIM_PRESETS: dict[str, IconAnimPreset] = {
         rotation_deg=90.0,
         offset_px=380.0,
         tracks=(
-            IconAnimTrack("y", -380.0, 0.0, 20, 900, "BackEaseOut"),
-            IconAnimTrack("rotationZ", 90.0, 0.0, 20, 940, "BackEaseOut"),
-            IconAnimTrack("alpha", 0.0, 255.0, 20, 420, "QuartEaseOut"),
+            IconAnimTrack("y", -380.0, 0.0, 15, 656, "BackEaseOut"),
+            IconAnimTrack("rotationZ", 90.0, 0.0, 15, 685, "BackEaseOut"),
+            IconAnimTrack("alpha", 0.0, 255.0, 15, 306, "QuartEaseOut"),
         ),
     ),
     "corner-sweep": IconAnimPreset(
         id="corner-sweep",
         name="Corner Sweep",
         motion="slide_in",
-        duration_ms=980,
-        delay_ms=20,
+        duration_ms=700,
+        delay_ms=14,
         easing="QuartEaseOut",
         direction="bottom-right",
         base_recoil=False,
         scale_factor=1.0,
         offset_px=256.0,
         tracks=(
-            IconAnimTrack("x", -256.0, 0.0, 20, 960, "QuartEaseOut"),
-            IconAnimTrack("y", 256.0, 0.0, 20, 960, "QuartEaseOut"),
+            IconAnimTrack("x", -256.0, 0.0, 14, 686, "QuartEaseOut"),
+            IconAnimTrack("y", 256.0, 0.0, 14, 686, "QuartEaseOut"),
         ),
     ),
     "toss-spin": IconAnimPreset(
         id="toss-spin",
         name="Toss Spin",
         motion="tilt_drop",
-        duration_ms=1100,
-        delay_ms=30,
+        duration_ms=700,
+        delay_ms=19,
         easing="QuintEaseOut",
         direction="down",
         base_recoil=False,
@@ -473,18 +473,18 @@ BUILTIN_ANIM_PRESETS: dict[str, IconAnimPreset] = {
         rotation_deg=45.0,
         offset_px=420.0,
         tracks=(
-            IconAnimTrack("y", -420.0, 0.0, 30, 720, "QuintEaseOut"),
-            IconAnimTrack("scale", 1.95, 1.0, 30, 720, "QuintEaseOut"),
-            IconAnimTrack("x", 210.0, 0.0, 360, 680, "BackEaseOut"),
-            IconAnimTrack("rotationZ", 45.0, 0.0, 440, 660, "QuintEaseOut"),
+            IconAnimTrack("y", -420.0, 0.0, 19, 458, "QuintEaseOut"),
+            IconAnimTrack("scale", 1.95, 1.0, 19, 458, "QuintEaseOut"),
+            IconAnimTrack("x", 210.0, 0.0, 229, 433, "BackEaseOut"),
+            IconAnimTrack("rotationZ", 45.0, 0.0, 280, 420, "QuintEaseOut"),
         ),
     ),
     "unfold-3d": IconAnimPreset(
         id="unfold-3d",
         name="3D Unfold",
         motion="flip_3d",
-        duration_ms=970,
-        delay_ms=30,
+        duration_ms=700,
+        delay_ms=22,
         easing="QuintEaseOut",
         direction="down",
         base_recoil=False,
@@ -492,9 +492,9 @@ BUILTIN_ANIM_PRESETS: dict[str, IconAnimPreset] = {
         rotation_deg=-90.0,
         offset_px=256.0,
         tracks=(
-            IconAnimTrack("scale", 1.6, 1.0, 30, 920, "BackEaseOut"),
-            IconAnimTrack("rotationX", -90.0, 0.0, 30, 940, "QuintEaseOut"),
-            IconAnimTrack("y", -256.0, 0.0, 30, 880, "QuintEaseOut"),
+            IconAnimTrack("scale", 1.6, 1.0, 22, 664, "BackEaseOut"),
+            IconAnimTrack("rotationX", -90.0, 0.0, 22, 678, "QuintEaseOut"),
+            IconAnimTrack("y", -256.0, 0.0, 22, 635, "QuintEaseOut"),
         ),
     ),
 }
@@ -933,11 +933,22 @@ def _load_custom_presets(anim_cfg: dict[str, Any]) -> dict[str, IconAnimPreset]:
     return out
 
 
+def _png_ihdr_size(png_bytes: bytes) -> tuple[int, int] | None:
+    if len(png_bytes) >= 24 and png_bytes[:8] == b"\x89PNG\r\n\x1a\n" and png_bytes[12:16] == b"IHDR":
+        return (
+            int.from_bytes(png_bytes[16:20], "big"),
+            int.from_bytes(png_bytes[20:24], "big"),
+        )
+    return None
+
+
 def _resize_png_bytes(png_bytes: bytes, size: int) -> bytes:
+    if _png_ihdr_size(png_bytes) == (size, size):
+        return png_bytes
     with Image.open(io.BytesIO(png_bytes)) as im:
-        rgba = im.convert("RGBA")
-        if rgba.size == (size, size):
+        if im.size == (size, size):
             return png_bytes
+        rgba = im if im.mode == "RGBA" else im.convert("RGBA")
         resized = rgba.resize((size, size), Image.Resampling.LANCZOS)
         buf = io.BytesIO()
         resized.save(buf, format="PNG", optimize=True)
@@ -953,6 +964,8 @@ def generate_fancy_icons_svg_in_memory(
     glyph_hex: str,
     glyph_scale: float = 1.0,
     quiet_icons_by_stem: dict[str, bytes] | None = None,
+    base_png_bytes: bytes | None = None,
+    glyph_texts_by_stem: dict[str, str] | None = None,
 ) -> tuple[list[tuple[str, bytes]], int]:
     """Generate layered fancy_icons/<pkg>/* entries for SVG icon packs."""
     size = int(anim_cfg.get("size", DEFAULT_ANIM_SIZE))
@@ -961,8 +974,12 @@ def generate_fancy_icons_svg_in_memory(
     overrides = anim_cfg.get("overrides") or {}
     exclude = {str(x).strip() for x in (anim_cfg.get("exclude") or [])}
 
-    base_png = render_base_png_bytes(base_svg_text, plate_hex, size=size, label="fancy_base")
+    if base_png_bytes is not None and _png_ihdr_size(base_png_bytes) == (size, size):
+        base_png = base_png_bytes
+    else:
+        base_png = render_base_png_bytes(base_svg_text, plate_hex, size=size, label="fancy_base")
 
+    decoded_base_im: Image.Image | None = None
     manifest_cache: dict[IconAnimPreset, bytes] = {}
     entries: list[tuple[str, bytes]] = []
     pkg_count = 0
@@ -976,8 +993,13 @@ def generate_fancy_icons_svg_in_memory(
         if preset not in manifest_cache:
             manifest_cache[preset] = render_maml_manifest(preset, layered=True, canvas_size=size)
 
+        glyph_txt = (
+            glyph_texts_by_stem[pkg]
+            if (glyph_texts_by_stem is not None and pkg in glyph_texts_by_stem)
+            else gp.read_text(encoding="utf-8")
+        )
         glyph_png = render_glyph_only_png_bytes(
-            gp.read_text(encoding="utf-8"),
+            glyph_txt,
             glyph_hex=glyph_hex,
             glyph_scale=glyph_scale,
             size=size,
@@ -987,9 +1009,12 @@ def generate_fancy_icons_svg_in_memory(
         if quiet_raw is not None:
             quiet_png = _resize_png_bytes(quiet_raw, size)
         else:
-            with Image.open(io.BytesIO(base_png)) as b_im, Image.open(io.BytesIO(glyph_png)) as g_im:
-                comp = b_im.convert("RGBA").copy()
-                comp.alpha_composite(g_im.convert("RGBA"))
+            if decoded_base_im is None:
+                with Image.open(io.BytesIO(base_png)) as b_im:
+                    decoded_base_im = b_im.convert("RGBA")
+            with Image.open(io.BytesIO(glyph_png)) as g_im:
+                comp = decoded_base_im.copy()
+                comp.alpha_composite(g_im if g_im.mode == "RGBA" else g_im.convert("RGBA"))
                 buf = io.BytesIO()
                 comp.save(buf, format="PNG", optimize=True)
                 quiet_png = buf.getvalue()
@@ -1042,20 +1067,25 @@ def validate_fancy_icons_in_zip(iz: Any) -> int:
     """Validate every fancy_icons/<pkg>/manifest.xml inside an open icons ZipFile."""
     inames = set(iz.namelist())
     manifests = sorted(n for n in inames if n.startswith("fancy_icons/") and n.endswith("/manifest.xml"))
+    parsed_cache: dict[bytes, tuple[tuple[str, ...], bool]] = {}
     for mpath in manifests:
         folder = mpath.rsplit("/", 1)[0]
         raw = iz.read(mpath)
-        root = ET.fromstring(raw)
-        if root.tag != "Icon":
-            raise AssertionError(f"Expected <Icon> root in {mpath}, got <{root.tag}>")
-        for elem in root.iter("Image"):
-            src = elem.attrib.get("src")
-            if src:
-                expected = f"{folder}/{src}"
-                if expected not in inames:
-                    raise AssertionError(f"Missing image '{src}' referenced by {mpath}")
-        if f"{folder}/quietImage.png" not in inames and f"{folder}/bbg.png" not in inames:
+        cached = parsed_cache.get(raw)
+        if cached is None:
+            root = ET.fromstring(raw)
+            if root.tag != "Icon":
+                raise AssertionError(f"Expected <Icon> root in {mpath}, got <{root.tag}>")
+            img_srcs = tuple(src for elem in root.iter("Image") if (src := elem.attrib.get("src")))
             has_datetime = any(e.tag == "DateTime" for e in root.iter())
+            cached = (img_srcs, has_datetime)
+            parsed_cache[raw] = cached
+        img_srcs, has_datetime = cached
+        for src in img_srcs:
+            expected = f"{folder}/{src}"
+            if expected not in inames:
+                raise AssertionError(f"Missing image '{src}' referenced by {mpath}")
+        if f"{folder}/quietImage.png" not in inames and f"{folder}/bbg.png" not in inames:
             if not has_datetime:
                 raise AssertionError(f"Missing quietImage.png in {folder}")
     return len(manifests)

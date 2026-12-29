@@ -45,6 +45,7 @@ class TestIconAnimations(unittest.TestCase):
             self.assertNotIn("filldark", pid.lower())
             self.assertFalse(preset.name.upper().startswith("FD "))
             self.assertFalse(preset.base_recoil, f"{pid} must lock icon base by default")
+            self.assertEqual(preset.duration_ms, 700, f"{pid} must default to 700ms")
             preset.validate()
             for layered in (True, False):
                 raw = gia.render_maml_manifest(preset, layered=layered, canvas_size=512)
@@ -82,9 +83,9 @@ class TestIconAnimations(unittest.TestCase):
         self.assertIsNone(bf_root.find("./Var[@name='amBaseY']"))
 
         icon_ani_frames = bf_root.findall("./Var[@name='iconAni']/VariableAnimation/AniFrame")
-        self.assertEqual(icon_ani_frames[-1].attrib["time"], "1140")  # 1060 + 80
+        self.assertEqual(icon_ani_frames[-1].attrib["time"], "780")  # 700 + 80
         fc_points = bf_root.findall("./FramerateController/ControlPoint")
-        self.assertEqual(fc_points[2].attrib["time"], "1220")  # 1060 + 160
+        self.assertEqual(fc_points[2].attrib["time"], "860")  # 700 + 160
 
         cw_raw = gia.render_maml_manifest(gia.BUILTIN_ANIM_PRESETS["clockwork-step"], layered=True, canvas_size=512)
         cw_root = ET.fromstring(cw_raw)
@@ -105,9 +106,9 @@ class TestIconAnimations(unittest.TestCase):
         self.assertNotIn("BackEaseOut(", txt)
         self.assertNotIn("amBaseScale", txt)
 
-        # Flat hold frame (0ms -> 20ms) omits redundant easeType
+        # Flat hold frame (0ms -> 15ms) omits redundant easeType
         self.assertIn('<AniFrame value="0.35" time="0" />', txt)
-        self.assertIn('<AniFrame value="0.35" time="20" easeType="BackEaseOut" />', txt)
+        self.assertIn('<AniFrame value="0.35" time="15" easeType="BackEaseOut" />', txt)
 
         # Legacy parameterized BackEaseOut(1.35) normalizes cleanly on emit
         legacy = gia.IconAnimPreset.from_dict(
@@ -214,8 +215,8 @@ class TestIconAnimations(unittest.TestCase):
                     self.assertIn('easeType="QuartEaseOut"', cam_xml)
                     self.assertNotIn("amBase", cam_xml)
                     self.assertIn('value="380"', cam_xml)
-                    self.assertIn('time="1040"', cam_xml)  # 960 + 80 settle buffer
-                    self.assertIn('time="1120"', cam_xml)  # 960 + 160 fc tail
+                    self.assertIn('time="780"', cam_xml)  # 700 + 80 settle buffer
+                    self.assertIn('time="860"', cam_xml)  # 700 + 160 fc tail
 
                     cam_base = iz.read("fancy_icons/com.android.camera/1.png")
                     gi.validate_flush_base(cam_base, size=512, label="cam_base")

@@ -268,10 +268,10 @@ def build_mtz(
     # In SVG mode, icon_pattern (and optional icon_mask) are generated from the exact same base SVG.
     pattern_path = resolve_repo_path(cfg.get("iconPattern"), theme_dir)
     mask_path = resolve_repo_path(cfg.get("iconMask"), theme_dir)
-    # Optional custom folder dir (defaults to samples/folders_transparent/, falling back to alpha=0 900x900 PNGs)
+    # Optional custom folder dir (defaults to samples/folders_transparent/, falling back lazily to alpha=0 900x900 PNGs)
     folder_dir = resolve_repo_path(cfg.get("folderDir"), theme_dir)
     default_folder_dir = SAMPLES_DIR / "folders_transparent"
-    transparent_folder_bytes = make_transparent_folder_bytes()
+    transparent_folder_bytes: bytes | None = None
 
     # HyperOS MAML animated icons (fancy_icons/<pkg>/ — uniform Horizon Rise ON by default)
     anim_enabled, anim_cfg = parse_anim_config(cfg, force_enable=animate, force_disable=no_animate)
@@ -291,6 +291,7 @@ def build_mtz(
                 glyph_hex=svg_icon_set.glyph_hex,
                 glyph_scale=svg_icon_set.glyph_scale,
                 quiet_icons_by_stem=quiet_map,
+                base_png_bytes=svg_icon_set.icon_pattern,
             )
         else:
             fancy_entries, fancy_count = generate_fancy_icons_single_in_memory(anim_cfg, icon_paths)
@@ -318,6 +319,8 @@ def build_mtz(
             elif default_folder.is_file():
                 iz.write(default_folder, arcname=slot)
             else:
+                if transparent_folder_bytes is None:
+                    transparent_folder_bytes = make_transparent_folder_bytes()
                 iz.writestr(slot, transparent_folder_bytes)
 
         if svg_icon_set is not None:
@@ -347,18 +350,24 @@ def build_mtz(
             lock_wp_path = gen_lock
 
     if wp_path and wp_path.is_file():
-        wp_img = Image.open(wp_path).convert("RGB")
-        if wp_img.size != (1220, 2712):
-            wp_img = ImageOps.fit(wp_img, (1220, 2712), method=Image.Resampling.LANCZOS)
+        with Image.open(wp_path) as raw_wp:
+            wp_img = raw_wp if raw_wp.mode == "RGB" else raw_wp.convert("RGB")
+            if wp_img.size != (1220, 2712):
+                wp_img = ImageOps.fit(wp_img, (1220, 2712), method=Image.Resampling.LANCZOS)
+            elif wp_img is raw_wp:
+                wp_img = wp_img.copy()
     else:
         wp_colors = cfg.get("wallpaperGradient", ["#1C1F24", "#0E1013"])
         wp_img = make_gradient_wallpaper(1220, 2712, wp_colors[0], wp_colors[1])
     wp_bytes = encode_wallpaper_jpeg_bytes(wp_img, quality=98)
 
     if lock_wp_path and lock_wp_path.is_file():
-        lock_wp_img = Image.open(lock_wp_path).convert("RGB")
-        if lock_wp_img.size != (1220, 2712):
-            lock_wp_img = ImageOps.fit(lock_wp_img, (1220, 2712), method=Image.Resampling.LANCZOS)
+        with Image.open(lock_wp_path) as raw_lwp:
+            lock_wp_img = raw_lwp if raw_lwp.mode == "RGB" else raw_lwp.convert("RGB")
+            if lock_wp_img.size != (1220, 2712):
+                lock_wp_img = ImageOps.fit(lock_wp_img, (1220, 2712), method=Image.Resampling.LANCZOS)
+            elif lock_wp_img is raw_lwp:
+                lock_wp_img = lock_wp_img.copy()
         lock_wp_bytes = encode_wallpaper_jpeg_bytes(lock_wp_img, quality=98)
     else:
         lock_wp_bytes = wp_bytes
@@ -366,10 +375,11 @@ def build_mtz(
     # Preview launcher (1080x2400 JPEG)
     prev_path = resolve_repo_path(cfg.get("preview"), theme_dir)
     if prev_path and prev_path.is_file():
-        prev_bytes = Image.open(prev_path).convert("RGB")
-        p_buf = io.BytesIO()
-        prev_bytes.save(p_buf, format="JPEG", quality=92, subsampling=0)
-        prev_bytes_out = p_buf.getvalue()
+        with Image.open(prev_path) as raw_prev:
+            prev_rgb = raw_prev if raw_prev.mode == "RGB" else raw_prev.convert("RGB")
+            p_buf = io.BytesIO()
+            prev_rgb.save(p_buf, format="JPEG", quality=92, subsampling=0)
+            prev_bytes_out = p_buf.getvalue()
     else:
         prev_bytes_out = make_launcher_preview(wp_img, icon_sources)
 
@@ -466,16 +476,16 @@ def verify_mtz(mtz_path: Path) -> None:
             if anim_count > 0:
                 print(f"Animated Icons OK: {anim_count} package(s)")
 
-        wp = Image.open(io.BytesIO(z.read("wallpaper/default_wallpaper.jpg")))
-        if wp.size != (1220, 2712):
-            raise AssertionError(f"Expected 1220x2712 wallpaper, got {wp.size}")
-        if "wallpaper/default_lock_wallpaper.jpg" in names:
-            lwp = Image.open(io.BytesIO(z.read("wallpaper/default_lock_wallpaper.jpg")))
-            if lwp.size != (1220, 2712):
-                raise AssertionError(f"Expected 1220x2712 lock wallpaper, got {lwp.size}")
-            print(f"Wallpaper OK: home {wp.size} {wp.mode} | lock {lwp.size} {lwp.mode}")
-        else:
-            print(f"Wallpaper OK: {wp.size} {wp.mode}")
+        with Image.open(io.BytesIO(z.read("wallpaper/default_wallpaper.jpg"))) as wp:
+            if wp.size != (1220, 2712):
+                raise AssertionError(f"Expected 1220x2712 wallpaper, got {wp.size}")
+            if "wallpaper/default_lock_wallpaper.jpg" in names:
+                with Image.open(io.BytesIO(z.read("wallpaper/default_lock_wallpaper.jpg"))) as lwp:
+                    if lwp.size != (1220, 2712):
+                        raise AssertionError(f"Expected 1220x2712 lock wallpaper, got {lwp.size}")
+                    print(f"Wallpaper OK: home {wp.size} {wp.mode} | lock {lwp.size} {lwp.mode}")
+            else:
+                print(f"Wallpaper OK: {wp.size} {wp.mode}")
 
         widget_count, widget_warnings = verify_bundled_widgets_in_mtz(z)
         if widget_count > 0:

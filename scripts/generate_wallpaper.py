@@ -62,7 +62,7 @@ def _argb_to_css_hex(argb: str) -> str:
 def _is_grayscale_rgb(img: Image.Image) -> bool:
     if img.mode == "L":
         return True
-    rgb = img.convert("RGB")
+    rgb = img if img.mode == "RGB" else img.convert("RGB")
     r, g, b = rgb.split()
     return (
         ImageChops.difference(r, g).getbbox() is None
@@ -73,7 +73,7 @@ def _is_grayscale_rgb(img: Image.Image) -> bool:
 def save_wallpaper_jpeg(img: Image.Image, out_path: Path, quality: int = 98) -> None:
     """Save 1220x2712 wallpaper JPEG; uses pure 'L' when achromatic to guarantee R=G=B."""
     out_path.parent.mkdir(parents=True, exist_ok=True)
-    rgb = img.convert("RGB")
+    rgb = img if img.mode == "RGB" else img.convert("RGB")
     if rgb.size != (CANVAS_W, CANVAS_H):
         rgb = ImageOps.fit(rgb, (CANVAS_W, CANVAS_H), method=Image.Resampling.LANCZOS)
     if _is_grayscale_rgb(rgb):
@@ -85,7 +85,7 @@ def save_wallpaper_jpeg(img: Image.Image, out_path: Path, quality: int = 98) -> 
 def encode_wallpaper_jpeg_bytes(img: Image.Image, quality: int = 98) -> bytes:
     import io
 
-    rgb = img.convert("RGB")
+    rgb = img if img.mode == "RGB" else img.convert("RGB")
     if rgb.size != (CANVAS_W, CANVAS_H):
         rgb = ImageOps.fit(rgb, (CANVAS_W, CANVAS_H), method=Image.Resampling.LANCZOS)
     buf = io.BytesIO()
@@ -444,8 +444,16 @@ def render_pillow(
     bg_fill = (14, 14, 14)
     if primitives and isinstance(primitives[0], Rect) and primitives[0].fill:
         bg_fill = _argb_to_rgb(primitives[0].fill)
-    canvas = Image.new("RGBA", (width * s, height * s), (*bg_fill, 255))
+    needs_rgba = any(isinstance(p, Rect) and abs(p.rotation) > 1e-4 for p in primitives)
+    if needs_rgba:
+        canvas = Image.new("RGBA", (width * s, height * s), (*bg_fill, 255))
+    else:
+        canvas = Image.new("RGB", (width * s, height * s), bg_fill)
     draw = ImageDraw.Draw(canvas)
+
+    def _color(hex_c: str):
+        rgb = _argb_to_rgb(hex_c)
+        return (*rgb, 255) if needs_rgba else rgb
 
     for prim in primitives:
         if isinstance(prim, Rect):
@@ -454,20 +462,20 @@ def render_pillow(
                 draw = ImageDraw.Draw(canvas)
                 continue
             box = [prim.x * s, prim.y * s, (prim.x + prim.w) * s, (prim.y + prim.h) * s]
-            fill_rgba = (*_argb_to_rgb(prim.fill), 255) if prim.fill else None
+            fill_c = _color(prim.fill) if prim.fill else None
             stroke_w = max(1, int(round(prim.stroke_width * s))) if (prim.stroke and prim.stroke_width > 0) else 0
-            stroke_rgba = (*_argb_to_rgb(prim.stroke), 255) if (prim.stroke and stroke_w > 0) else None
+            stroke_c = _color(prim.stroke) if (prim.stroke and stroke_w > 0) else None
             if prim.rx > 0:
-                draw.rounded_rectangle(box, radius=prim.rx * s, fill=fill_rgba, outline=stroke_rgba, width=stroke_w)
+                draw.rounded_rectangle(box, radius=prim.rx * s, fill=fill_c, outline=stroke_c, width=stroke_w)
             else:
-                draw.rectangle(box, fill=fill_rgba, outline=stroke_rgba, width=stroke_w)
+                draw.rectangle(box, fill=fill_c, outline=stroke_c, width=stroke_w)
         elif isinstance(prim, Circle):
             cx, cy, r = prim.cx * s, prim.cy * s, prim.r * s
             box = [cx - r, cy - r, cx + r, cy + r]
-            fill_rgba = (*_argb_to_rgb(prim.fill), 255) if prim.fill else None
+            fill_c = _color(prim.fill) if prim.fill else None
             stroke_w = max(1, int(round(prim.stroke_width * s))) if (prim.stroke and prim.stroke_width > 0) else 0
-            stroke_rgba = (*_argb_to_rgb(prim.stroke), 255) if (prim.stroke and stroke_w > 0) else None
-            draw.ellipse(box, fill=fill_rgba, outline=stroke_rgba, width=stroke_w)
+            stroke_c = _color(prim.stroke) if (prim.stroke and stroke_w > 0) else None
+            draw.ellipse(box, fill=fill_c, outline=stroke_c, width=stroke_w)
         elif isinstance(prim, Sector):
             cx, cy, r = prim.cx * s, prim.cy * s, prim.r * s
             box = [cx - r, cy - r, cx + r, cy + r]
@@ -475,7 +483,7 @@ def render_pillow(
                 box,
                 start=prim.start_deg,
                 end=prim.end_deg,
-                fill=(*_argb_to_rgb(prim.fill), 255),
+                fill=_color(prim.fill),
             )
         elif isinstance(prim, Arc):
             stroke_w = max(1, int(round(prim.stroke_width * s)))
@@ -483,8 +491,8 @@ def render_pillow(
             # Outer bbox of stroke so arc centerline sits at exact radius r (matching SVG!)
             cx, cy, r_out = prim.cx * s, prim.cy * s, prim.r * s + half_w
             box = [cx - r_out, cy - r_out, cx + r_out, cy + r_out]
-            color_rgba = (*_argb_to_rgb(prim.stroke), 255)
-            draw.arc(box, start=prim.start_deg, end=prim.end_deg, fill=color_rgba, width=stroke_w)
+            color_c = _color(prim.stroke)
+            draw.arc(box, start=prim.start_deg, end=prim.end_deg, fill=color_c, width=stroke_w)
             if prim.rounded_caps:
                 rc = prim.r * s
                 for deg in (prim.start_deg, prim.end_deg):
@@ -493,14 +501,13 @@ def render_pillow(
                     ey = cy + rc * math.sin(rad)
                     draw.ellipse(
                         [ex - half_w, ey - half_w, ex + half_w, ey + half_w],
-                        fill=color_rgba,
+                        fill=color_c,
                     )
 
+    rgb_out = canvas if canvas.mode == "RGB" else canvas.convert("RGB")
     if s > 1:
-        out = canvas.convert("RGB").resize((width, height), resample=Image.Resampling.LANCZOS)
-    else:
-        out = canvas.convert("RGB")
-    return out
+        return rgb_out.resize((width, height), resample=Image.Resampling.LANCZOS)
+    return rgb_out
 
 
 # ---------------------------------------------------------------------------

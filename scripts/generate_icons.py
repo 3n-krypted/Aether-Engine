@@ -355,7 +355,7 @@ def validate_flush_base(png_bytes: bytes, size: int = CANVAS_SIZE, label: str = 
     with Image.open(io.BytesIO(png_bytes)) as im:
         if im.size != (size, size):
             raise AssertionError(f"Base '{label}' expected {size}x{size}, got {im.size}")
-        rgba = im.convert("RGBA")
+        rgba = im if im.mode == "RGBA" else im.convert("RGBA")
         bbox = rgba.getchannel("A").getbbox()
         if bbox != (0, 0, size, size):
             raise AssertionError(

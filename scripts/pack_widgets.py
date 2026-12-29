@@ -900,10 +900,10 @@ def pack_widget_folder(folder: Path) -> tuple[bytes, ValidationResult]:
     files: dict[str, Path] = {}
     total_bytes = 0
     for p in sorted(folder.rglob("*")):
-        if not p.is_file():
-            continue
         rel_posix = p.relative_to(folder).as_posix()
         if is_junk_name(rel_posix):
+            continue
+        if not p.is_file():
             continue
         norm = normalize_safe_zip_path(rel_posix)
         if not norm:
@@ -1103,10 +1103,10 @@ def collect_and_pack_widgets(widgets_dir: Path) -> list[PackagedWidget]:
                     )
                 )
             elif ext in ARCHIVE_EXTS:
-                raw = item.read_bytes()
-                if len(raw) > MAX_PACK_TOTAL_BYTES:
+                if item.stat().st_size > MAX_PACK_TOTAL_BYTES:
                     all_errors.append(f"{item.name}: archive exceeds 120 MB limit")
                     continue
+                raw = item.read_bytes()
                 # Support plain JSON text stored with .aether extension
                 if ext == ".aether" and raw.lstrip()[:1] == b"{":
                     res = validate_preset_bytes(raw, label=item.name, available_files=None)
