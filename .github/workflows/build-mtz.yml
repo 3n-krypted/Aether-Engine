@@ -39,6 +39,9 @@ jobs:
       - name: Run icon engine unit tests
         run: python scripts/test_icons_engine.py
 
+      - name: Run icon animation unit tests
+        run: python scripts/test_icon_animations.py
+
       - name: Detect target themes and build MTZ
         env:
           EVENT_NAME: ${{ github.event_name }}

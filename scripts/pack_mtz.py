@@ -21,7 +21,18 @@ from xml.sax.saxutils import escape as xml_escape
 
 from PIL import Image, ImageDraw, ImageOps
 
-from generate_icons import GeneratedIconSet, generate_icons_in_memory
+from generate_icons import (
+    DEFAULT_GLYPH_DIR,
+    GeneratedIconSet,
+    generate_icons_in_memory,
+    resolve_base_svg_path,
+)
+from generate_icon_animations import (
+    generate_fancy_icons_single_in_memory,
+    generate_fancy_icons_svg_in_memory,
+    parse_anim_config,
+    validate_fancy_icons_in_zip,
+)
 from generate_wallpaper import encode_wallpaper_jpeg_bytes, generate_wallpapers_for_theme
 from generate_widgets import generate_for_theme
 from pack_widgets import (
@@ -211,6 +222,8 @@ def build_mtz(
     theme_dir: Path,
     out_path: Path | None = None,
     export_widget_pack: bool = False,
+    animate: bool = False,
+    no_animate: bool = False,
 ) -> Path:
     cfg_path = theme_dir / "theme.json"
     if not cfg_path.is_file():
@@ -260,6 +273,28 @@ def build_mtz(
     default_folder_dir = SAMPLES_DIR / "folders_transparent"
     transparent_folder_bytes = make_transparent_folder_bytes()
 
+    # HyperOS MAML animated icons (fancy_icons/<pkg>/ — uniform Horizon Rise ON by default)
+    anim_enabled, anim_cfg = parse_anim_config(cfg, force_enable=animate, force_disable=no_animate)
+    fancy_entries: list[tuple[str, bytes]] = []
+    fancy_count = 0
+    if anim_enabled:
+        if svg_icon_set is not None:
+            glyph_dir = resolve_repo_path(cfg.get("iconGlyphDir"), theme_dir) or DEFAULT_GLYPH_DIR
+            glyph_paths = sorted(p for p in glyph_dir.glob("*.svg") if p.is_file())
+            base_path = resolve_base_svg_path(cfg.get("iconBase") or "squircle", theme_dir)
+            quiet_map = {Path(fname).stem: png for fname, png in svg_icon_set.icons}
+            fancy_entries, fancy_count = generate_fancy_icons_svg_in_memory(
+                anim_cfg,
+                base_svg_text=base_path.read_text(encoding="utf-8"),
+                glyph_paths=glyph_paths,
+                plate_hex=svg_icon_set.plate_hex,
+                glyph_hex=svg_icon_set.glyph_hex,
+                glyph_scale=svg_icon_set.glyph_scale,
+                quiet_icons_by_stem=quiet_map,
+            )
+        else:
+            fancy_entries, fancy_count = generate_fancy_icons_single_in_memory(anim_cfg, icon_paths)
+
     # Build inner `icons` ZIP (DEFLATED)
     icons_buf = io.BytesIO()
     with zipfile.ZipFile(icons_buf, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=6) as iz:
@@ -291,6 +326,9 @@ def build_mtz(
         else:
             for pf in icon_paths:
                 iz.write(pf, arcname=f"res/drawable-xxhdpi/{pf.name}")
+
+        for arcname, payload in fancy_entries:
+            iz.writestr(arcname, payload)
 
     # Wallpaper (1220x2712 JPEG q=98, subsampling=0; preserves pure 'L' grayscale for achromatic themes)
     wp_style = cfg.get("wallpaperStyle")
@@ -372,6 +410,7 @@ def build_mtz(
 
     size_mb = mtz_out.stat().st_size / (1024 * 1024)
     widget_suffix = f" | {len(packaged_widgets)} aether widget(s)" if packaged_widgets else ""
+    anim_suffix = f" | {fancy_count} animated icon(s)" if fancy_count else ""
     if svg_icon_set is not None:
         icon_summary = (
             f"{len(svg_icon_set.icons)} SVG icons "
@@ -380,7 +419,7 @@ def build_mtz(
         )
     else:
         icon_summary = f"{len(icon_paths)} icons"
-    print(f"OK: Built {mtz_out} ({size_mb:.2f} MB) | {icon_summary}{widget_suffix}")
+    print(f"OK: Built {mtz_out} ({size_mb:.2f} MB) | {icon_summary}{anim_suffix}{widget_suffix}")
 
     should_export_pack = export_widget_pack or bool(cfg.get("exportWidgetPack", False))
     if should_export_pack and packaged_widgets:
@@ -423,6 +462,9 @@ def verify_mtz(mtz_path: Path) -> None:
             app_icons = [n for n in inames if n.startswith("res/drawable-xxhdpi/") and n.endswith(".png")]
             print(f"Verify OK: {mtz_path.name} | {len(names)} top entries | {len(app_icons)} drawable PNGs")
             print("XML OK: description.xml & transform_config.xml valid")
+            anim_count = validate_fancy_icons_in_zip(iz)
+            if anim_count > 0:
+                print(f"Animated Icons OK: {anim_count} package(s)")
 
         wp = Image.open(io.BytesIO(z.read("wallpaper/default_wallpaper.jpg")))
         if wp.size != (1220, 2712):
@@ -451,6 +493,17 @@ def main() -> int:
         action="store_true",
         help="Also export standalone output/<THEME>_widgets.zip when widgets are present",
     )
+    anim_group = parser.add_mutually_exclusive_group()
+    anim_group.add_argument(
+        "--animate",
+        action="store_true",
+        help="Force-enable HyperOS fancy_icons app-close animations (default preset: horizon-rise)",
+    )
+    anim_group.add_argument(
+        "--no-animate",
+        action="store_true",
+        help="Disable HyperOS fancy_icons app-close animations (override default-ON Horizon Rise)",
+    )
     parser.add_argument("--verify", help="Verify an existing .mtz file only")
     args = parser.parse_args()
 
@@ -466,6 +519,8 @@ def main() -> int:
         Path(args.theme_dir),
         out_path=out_path,
         export_widget_pack=args.export_widget_pack,
+        animate=args.animate,
+        no_animate=args.no_animate,
     )
     verify_mtz(built)
     return 0

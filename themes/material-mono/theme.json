@@ -15,6 +15,13 @@
   "iconGlyphScale": 1.0,
   "iconIncludeMask": false,
   "fallbackFilter": "light",
+  "iconAnimation": {
+    "enabled": true,
+    "size": 512,
+    "defaultPreset": "horizon-rise",
+    "overrides": {},
+    "exclude": []
+  },
   "wallpaper": "wallpaper.jpg",
   "lockWallpaper": "wallpaper_lock.jpg",
   "wallpaperStyle": "m3-geo",
