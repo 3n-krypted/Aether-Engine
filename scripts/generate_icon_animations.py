@@ -40,6 +40,7 @@ VALID_EASINGS = (
     "QuartEaseOut",
     "QuintEaseOut",
     "CubicEaseOut",
+    "CubicEaseInOut",
     "Linear",
 )
 BACK_EASE_PARAM_RE = re.compile(r"^BackEaseOut\((\d+(?:\.\d+)?)\)$")
@@ -84,6 +85,16 @@ def is_valid_easing(easing: str) -> bool:
         return False
     val = float(m.group(1))
     return 0.5 <= val <= 3.5
+
+
+def normalize_easing(easing: str) -> str:
+    """Normalize valid legacy parameterized BackEaseOut(p) to official MAML BackEaseOut."""
+    cleaned = easing.strip()
+    if not cleaned:
+        return ""
+    if BACK_EASE_PARAM_RE.fullmatch(cleaned):
+        return "BackEaseOut"
+    return cleaned
 
 
 @dataclass(frozen=True)
@@ -251,13 +262,12 @@ BUILTIN_ANIM_PRESETS: dict[str, IconAnimPreset] = {
         delay_ms=20,
         easing="QuartEaseOut",
         direction="up",
-        base_recoil=True,
+        base_recoil=False,
         scale_factor=1.0,
         offset_px=380.0,
         tracks=(
-            IconAnimTrack("y", 380.0, 0.0, 20, 900, "QuartEaseOut"),
+            IconAnimTrack("y", 380.0, 0.0, 20, 940, "QuartEaseOut"),
             IconAnimTrack("alpha", 60.0, 255.0, 20, 320, "CubicEaseOut"),
-            IconAnimTrack("baseY", -16.0, 0.0, 60, 900, "BackEaseOut(1.15)"),
         ),
     ),
     "buoyant-float": IconAnimPreset(
@@ -268,7 +278,7 @@ BUILTIN_ANIM_PRESETS: dict[str, IconAnimPreset] = {
         delay_ms=0,
         easing="QuartEaseOut",
         direction="up",
-        base_recoil=True,
+        base_recoil=False,
         scale_factor=0.82,
         offset_px=320.0,
         tracks=(
@@ -281,7 +291,7 @@ BUILTIN_ANIM_PRESETS: dict[str, IconAnimPreset] = {
                 easing="QuartEaseOut",
                 frames=(
                     IconAnimKeyframe(0, 320.0, "QuartEaseOut"),
-                    IconAnimKeyframe(560, -36.0, "CubicEaseOut"),
+                    IconAnimKeyframe(560, -36.0, "CubicEaseInOut"),
                     IconAnimKeyframe(1060, 0.0, ""),
                 ),
             ),
@@ -294,25 +304,11 @@ BUILTIN_ANIM_PRESETS: dict[str, IconAnimPreset] = {
                 easing="QuartEaseOut",
                 frames=(
                     IconAnimKeyframe(0, 0.82, "QuartEaseOut"),
-                    IconAnimKeyframe(560, 1.07, "CubicEaseOut"),
+                    IconAnimKeyframe(560, 1.07, "CubicEaseInOut"),
                     IconAnimKeyframe(1060, 1.0, ""),
                 ),
             ),
             IconAnimTrack("alpha", 40.0, 255.0, 0, 360, "CubicEaseOut"),
-            IconAnimTrack(
-                "baseY",
-                from_val=0.0,
-                to_val=0.0,
-                delay_ms=40,
-                duration_ms=980,
-                easing="QuartEaseOut",
-                frames=(
-                    IconAnimKeyframe(0, 0.0, "Linear"),
-                    IconAnimKeyframe(40, 0.0, "QuartEaseOut"),
-                    IconAnimKeyframe(460, -14.0, "BackEaseOut(1.1)"),
-                    IconAnimKeyframe(1020, 0.0, ""),
-                ),
-            ),
         ),
     ),
     "flip-up": IconAnimPreset(
@@ -323,16 +319,15 @@ BUILTIN_ANIM_PRESETS: dict[str, IconAnimPreset] = {
         delay_ms=20,
         easing="QuintEaseOut",
         direction="up",
-        base_recoil=True,
+        base_recoil=False,
         scale_factor=1.28,
         rotation_deg=85.0,
         offset_px=340.0,
         tracks=(
             IconAnimTrack("y", 340.0, 0.0, 20, 880, "QuartEaseOut"),
             IconAnimTrack("rotationX", 85.0, 0.0, 20, 960, "QuintEaseOut"),
-            IconAnimTrack("scale", 1.28, 1.0, 20, 920, "BackEaseOut(1.15)"),
+            IconAnimTrack("scale", 1.28, 1.0, 20, 920, "BackEaseOut"),
             IconAnimTrack("alpha", 50.0, 255.0, 20, 280, "CubicEaseOut"),
-            IconAnimTrack("baseY", -18.0, 0.0, 80, 880, "BackEaseOut(1.15)"),
         ),
     ),
     # --- 3 New Distinct Motions ---
@@ -342,15 +337,14 @@ BUILTIN_ANIM_PRESETS: dict[str, IconAnimPreset] = {
         motion="gentle_pulse",
         duration_ms=960,
         delay_ms=20,
-        easing="BackEaseOut(1.35)",
+        easing="BackEaseOut",
         direction="up",
-        base_recoil=True,
+        base_recoil=False,
         scale_factor=0.35,
         offset_px=0.0,
         tracks=(
-            IconAnimTrack("scale", 0.35, 1.0, 20, 940, "BackEaseOut(1.35)"),
+            IconAnimTrack("scale", 0.35, 1.0, 20, 940, "BackEaseOut"),
             IconAnimTrack("alpha", 40.0, 255.0, 20, 300, "CubicEaseOut"),
-            IconAnimTrack("baseScale", 0.94, 1.0, 20, 880, "BackEaseOut(1.15)"),
         ),
     ),
     "slide-swipe": IconAnimPreset(
@@ -361,13 +355,12 @@ BUILTIN_ANIM_PRESETS: dict[str, IconAnimPreset] = {
         delay_ms=20,
         easing="QuintEaseOut",
         direction="left",
-        base_recoil=True,
+        base_recoil=False,
         scale_factor=1.0,
         offset_px=380.0,
         tracks=(
             IconAnimTrack("x", 380.0, 0.0, 20, 920, "QuintEaseOut"),
             IconAnimTrack("alpha", 90.0, 255.0, 20, 280, "CubicEaseOut"),
-            IconAnimTrack("baseX", 16.0, 0.0, 60, 860, "BackEaseOut(1.15)"),
         ),
     ),
     "clockwork-step": IconAnimPreset(
@@ -378,7 +371,7 @@ BUILTIN_ANIM_PRESETS: dict[str, IconAnimPreset] = {
         delay_ms=20,
         easing="QuartEaseOut",
         direction="up",
-        base_recoil=True,
+        base_recoil=False,
         scale_factor=1.32,
         rotation_deg=-180.0,
         offset_px=0.0,
@@ -394,25 +387,11 @@ BUILTIN_ANIM_PRESETS: dict[str, IconAnimPreset] = {
                     IconAnimKeyframe(0, -180.0, "Linear"),
                     IconAnimKeyframe(20, -180.0, "QuartEaseOut"),
                     IconAnimKeyframe(440, -45.0, "Linear"),
-                    IconAnimKeyframe(560, -45.0, "BackEaseOut(1.3)"),
+                    IconAnimKeyframe(540, -45.0, "BackEaseOut"),
                     IconAnimKeyframe(1040, 0.0, ""),
                 ),
             ),
             IconAnimTrack("scale", 1.32, 1.0, 20, 860, "QuintEaseOut"),
-            IconAnimTrack(
-                "baseScale",
-                from_val=1.0,
-                to_val=1.0,
-                delay_ms=440,
-                duration_ms=560,
-                easing="QuartEaseOut",
-                frames=(
-                    IconAnimKeyframe(0, 1.0, "Linear"),
-                    IconAnimKeyframe(440, 1.0, "QuartEaseOut"),
-                    IconAnimKeyframe(580, 0.96, "BackEaseOut(1.2)"),
-                    IconAnimKeyframe(1000, 1.0, ""),
-                ),
-            ),
         ),
     ),
     # --- 6 Classics (renamed cleanly, relaxed 960-1110ms pacing) ---
@@ -437,15 +416,14 @@ BUILTIN_ANIM_PRESETS: dict[str, IconAnimPreset] = {
         duration_ms=1110,
         delay_ms=30,
         easing="QuintEaseOut",
-        base_recoil=True,
+        base_recoil=False,
         scale_factor=1.4,
         rotation_deg=360.0,
         offset_px=110.0,
         tracks=(
             IconAnimTrack("rotationZ", 360.0, 0.0, 30, 1080, "QuintEaseOut"),
-            IconAnimTrack("scale", 1.4, 1.0, 30, 860, "BackEaseOut(1.3)"),
-            IconAnimTrack("y", -110.0, 0.0, 30, 780, "BackEaseOut(1.2)"),
-            IconAnimTrack("baseY", -24.0, 0.0, 30, 820, "BackEaseOut(1.2)"),
+            IconAnimTrack("scale", 1.4, 1.0, 30, 860, "BackEaseOut"),
+            IconAnimTrack("y", -110.0, 0.0, 30, 780, "BackEaseOut"),
         ),
     ),
     "swing-drop": IconAnimPreset(
@@ -454,15 +432,15 @@ BUILTIN_ANIM_PRESETS: dict[str, IconAnimPreset] = {
         motion="tilt_drop",
         duration_ms=960,
         delay_ms=20,
-        easing="BackEaseOut(1.55)",
+        easing="BackEaseOut",
         direction="down",
         base_recoil=False,
         scale_factor=1.0,
         rotation_deg=90.0,
         offset_px=380.0,
         tracks=(
-            IconAnimTrack("y", -380.0, 0.0, 20, 900, "BackEaseOut(1.55)"),
-            IconAnimTrack("rotationZ", 90.0, 0.0, 20, 940, "BackEaseOut(1.55)"),
+            IconAnimTrack("y", -380.0, 0.0, 20, 900, "BackEaseOut"),
+            IconAnimTrack("rotationZ", 90.0, 0.0, 20, 940, "BackEaseOut"),
             IconAnimTrack("alpha", 0.0, 255.0, 20, 420, "QuartEaseOut"),
         ),
     ),
@@ -474,13 +452,12 @@ BUILTIN_ANIM_PRESETS: dict[str, IconAnimPreset] = {
         delay_ms=20,
         easing="QuartEaseOut",
         direction="bottom-right",
-        base_recoil=True,
+        base_recoil=False,
         scale_factor=1.0,
         offset_px=256.0,
         tracks=(
             IconAnimTrack("x", -256.0, 0.0, 20, 960, "QuartEaseOut"),
             IconAnimTrack("y", 256.0, 0.0, 20, 960, "QuartEaseOut"),
-            IconAnimTrack("baseY", -24.0, 0.0, 120, 840, "BackEaseOut(1.2)"),
         ),
     ),
     "toss-spin": IconAnimPreset(
@@ -491,16 +468,15 @@ BUILTIN_ANIM_PRESETS: dict[str, IconAnimPreset] = {
         delay_ms=30,
         easing="QuintEaseOut",
         direction="down",
-        base_recoil=True,
+        base_recoil=False,
         scale_factor=1.95,
         rotation_deg=45.0,
         offset_px=420.0,
         tracks=(
             IconAnimTrack("y", -420.0, 0.0, 30, 720, "QuintEaseOut"),
             IconAnimTrack("scale", 1.95, 1.0, 30, 720, "QuintEaseOut"),
-            IconAnimTrack("x", 210.0, 0.0, 360, 680, "BackEaseOut(1.25)"),
+            IconAnimTrack("x", 210.0, 0.0, 360, 680, "BackEaseOut"),
             IconAnimTrack("rotationZ", 45.0, 0.0, 440, 660, "QuintEaseOut"),
-            IconAnimTrack("baseY", -20.0, 0.0, 30, 760, "BackEaseOut(1.2)"),
         ),
     ),
     "unfold-3d": IconAnimPreset(
@@ -511,15 +487,14 @@ BUILTIN_ANIM_PRESETS: dict[str, IconAnimPreset] = {
         delay_ms=30,
         easing="QuintEaseOut",
         direction="down",
-        base_recoil=True,
+        base_recoil=False,
         scale_factor=1.6,
         rotation_deg=-90.0,
         offset_px=256.0,
         tracks=(
-            IconAnimTrack("scale", 1.6, 1.0, 30, 920, "BackEaseOut(1.25)"),
+            IconAnimTrack("scale", 1.6, 1.0, 30, 920, "BackEaseOut"),
             IconAnimTrack("rotationX", -90.0, 0.0, 30, 940, "QuintEaseOut"),
             IconAnimTrack("y", -256.0, 0.0, 30, 880, "QuintEaseOut"),
-            IconAnimTrack("baseY", -24.0, 0.0, 110, 860, "BackEaseOut(1.2)"),
         ),
     ),
 }
@@ -597,16 +572,18 @@ def _direction_vector(direction: str) -> tuple[float, float]:
 
 
 def _ease_attr(easing: str) -> str:
-    if not easing or easing == "Linear":
+    norm = normalize_easing(easing)
+    if not norm or norm == "Linear":
         return ""
-    return f' easeType="{easing}"'
+    return f' easeType="{norm}"'
 
 
 def _var_anim_frames_xml(name: str, frames: tuple[IconAnimKeyframe, ...]) -> str:
     lines: list[str] = []
     last_idx = len(frames) - 1
     for idx, kf in enumerate(frames):
-        ea = "" if idx == last_idx else _ease_attr(kf.easing)
+        is_flat_hold = idx < last_idx and abs(kf.value - frames[idx + 1].value) <= 1e-4
+        ea = "" if (idx == last_idx or is_flat_hold) else _ease_attr(kf.easing)
         lines.append(f'      <AniFrame value="{_fmt(kf.value)}" time="{kf.time_ms}"{ea} />')
     joined = "\n".join(lines)
     return (
@@ -634,6 +611,37 @@ def _scale_keyframe_val(prop: str, val: float, inten: float, coord_scale: float)
     return out
 
 
+def _append_optional_base_recoil(
+    tracks: list[IconAnimTrack],
+    preset: IconAnimPreset,
+    coord_scale: float,
+) -> list[IconAnimTrack]:
+    if not preset.base_recoil or any(t.prop.startswith("base") for t in tracks):
+        return tracks
+    inten = preset.intensity
+    delay = min((t.delay_ms for t in tracks if not t.prop.startswith("alpha")), default=preset.delay_ms)
+    max_end = max((t.end_ms() for t in tracks), default=preset.duration_ms)
+    dur = max(200, max_end - delay)
+
+    y_track = next((t for t in tracks if t.prop == "y"), None)
+    x_track = next((t for t in tracks if t.prop == "x"), None)
+    scale_track = next((t for t in tracks if t.prop == "scale"), None)
+
+    out = list(tracks)
+    if y_track is not None:
+        mag = min(18.0 * coord_scale, max(6.0 * coord_scale, abs(y_track.from_val) * 0.05))
+        sign = -1.0 if y_track.from_val >= 0.0 else 1.0
+        out.append(IconAnimTrack("baseY", sign * mag, 0.0, delay, dur, "BackEaseOut"))
+    elif x_track is not None:
+        mag = min(18.0 * coord_scale, max(6.0 * coord_scale, abs(x_track.from_val) * 0.05))
+        sign = -1.0 if x_track.from_val < 0.0 else 1.0
+        out.append(IconAnimTrack("baseX", sign * mag, 0.0, delay, dur, "BackEaseOut"))
+    elif scale_track is not None:
+        base_scale = max(0.85, 1.0 - 0.05 * inten)
+        out.append(IconAnimTrack("baseScale", base_scale, 1.0, delay, dur, "BackEaseOut"))
+    return out
+
+
 def _preset_to_tracks(preset: IconAnimPreset, coord_scale: float) -> list[IconAnimTrack]:
     inten = preset.intensity
     if preset.tracks:
@@ -651,7 +659,7 @@ def _preset_to_tracks(preset: IconAnimPreset, coord_scale: float) -> list[IconAn
                         IconAnimKeyframe(
                             time_ms=st,
                             value=_scale_keyframe_val(t.prop, kf.value, inten, coord_scale),
-                            easing=kf.easing,
+                            easing=normalize_easing(kf.easing),
                         )
                     )
                 scaled.append(
@@ -661,7 +669,7 @@ def _preset_to_tracks(preset: IconAnimPreset, coord_scale: float) -> list[IconAn
                         to_val=new_frames[-1].value,
                         delay_ms=max(0, int(round(t.delay_ms * dur_ratio))),
                         duration_ms=max(50, new_frames[-1].time_ms - new_frames[0].time_ms),
-                        easing=t.easing,
+                        easing=normalize_easing(t.easing),
                         frames=tuple(new_frames),
                     )
                 )
@@ -673,10 +681,10 @@ def _preset_to_tracks(preset: IconAnimPreset, coord_scale: float) -> list[IconAn
                         to_val=t.to_val,
                         delay_ms=max(0, int(round(t.delay_ms * dur_ratio))),
                         duration_ms=max(50, int(round(t.duration_ms * dur_ratio))),
-                        easing=t.easing,
+                        easing=normalize_easing(t.easing),
                     )
                 )
-        return scaled
+        return _append_optional_base_recoil(scaled, preset, coord_scale)
 
     # Legacy single-curve fallback for simple custom presets without explicit tracks
     sx_dir, sy_dir = _direction_vector(preset.direction)
@@ -685,7 +693,7 @@ def _preset_to_tracks(preset: IconAnimPreset, coord_scale: float) -> list[IconAn
     eff_off = preset.offset_px * inten * coord_scale
     d = preset.delay_ms
     dur = preset.duration_ms
-    ease = preset.easing
+    ease = normalize_easing(preset.easing)
 
     out: list[IconAnimTrack] = []
     m = preset.motion
@@ -715,10 +723,7 @@ def _preset_to_tracks(preset: IconAnimPreset, coord_scale: float) -> list[IconAn
         out.append(IconAnimTrack("y", sy_dir * eff_off, 0.0, d, dur, ease))
         out.append(IconAnimTrack("alpha", 40.0, 255.0, d, max(160, dur // 3), "CubicEaseOut"))
 
-    if preset.base_recoil and abs(eff_off) > 0.0:
-        recoil = min(18.0 * coord_scale, max(6.0 * coord_scale, abs(eff_off) * 0.08)) * inten
-        out.append(IconAnimTrack("baseY", -recoil, 0.0, d, dur, "BackEaseOut(1.15)"))
-    return out
+    return _append_optional_base_recoil(out, preset, coord_scale)
 
 
 VAR_NAME_BY_PROP = {
@@ -776,7 +781,9 @@ def render_maml_manifest(
 
     if min_delay == 9999:
         min_delay = preset.delay_ms
-    fc_end = max_end + 120
+    # +80ms settle buffer prevents useQuietImage=1 flipping on the final active frame.
+    icon_ani_end = max_end + 80
+    fc_end = max_end + 160
 
     img_attrs: list[str] = []
     if "scale" in active_props:
@@ -810,13 +817,13 @@ def render_maml_manifest(
     vars_xml = "\n".join(var_blocks)
 
     icon_ani_frames = (
-        f'      <AniFrame value="0" time="0" easeType="QuartEaseOut" />\n'
+        f'      <AniFrame value="0" time="0" />\n'
         f'      <AniFrame value="0" time="{min_delay}" easeType="QuartEaseOut" />\n'
-        f'      <AniFrame value="1" time="{max_end}" />'
+        f'      <AniFrame value="1" time="{icon_ani_end}" />'
         if min_delay > 0
         else (
             f'      <AniFrame value="0" time="0" easeType="QuartEaseOut" />\n'
-            f'      <AniFrame value="1" time="{max_end}" />'
+            f'      <AniFrame value="1" time="{icon_ani_end}" />'
         )
     )
 

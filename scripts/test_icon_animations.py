@@ -44,6 +44,7 @@ class TestIconAnimations(unittest.TestCase):
         for pid, preset in gia.BUILTIN_ANIM_PRESETS.items():
             self.assertNotIn("filldark", pid.lower())
             self.assertFalse(preset.name.upper().startswith("FD "))
+            self.assertFalse(preset.base_recoil, f"{pid} must lock icon base by default")
             preset.validate()
             for layered in (True, False):
                 raw = gia.render_maml_manifest(preset, layered=layered, canvas_size=512)
@@ -55,6 +56,8 @@ class TestIconAnimations(unittest.TestCase):
                 self.assertEqual(root.attrib["scaleByDensity"], "false")
 
                 txt = raw.decode("utf-8")
+                self.assertNotIn("BackEaseOut(", txt)
+                self.assertNotIn("amBase", txt)
                 self.assertIn('extra="icon_am_style2"', txt)
                 self.assertIn('visibility="#icon_am_style{2"', txt)
                 self.assertIn('visibility="#icon_am_style==2"', txt)
@@ -67,17 +70,21 @@ class TestIconAnimations(unittest.TestCase):
                     self.assertIn('src="2.png"', txt)
                 else:
                     self.assertNotIn('src="2.png"', txt)
-                    self.assertNotIn("amBase", txt)
 
-    def test_multi_keyframe_tracks_and_return_to_rest_base_recoil(self) -> None:
+    def test_multi_keyframe_tracks_smooth_easing_and_settle_buffer(self) -> None:
         bf_raw = gia.render_maml_manifest(gia.BUILTIN_ANIM_PRESETS["buoyant-float"], layered=True, canvas_size=512)
         bf_root = ET.fromstring(bf_raw)
         y_var = bf_root.find("./Var[@name='amY']/VariableAnimation")
         self.assertIsNotNone(y_var)
-        self.assertEqual([f.attrib["value"] for f in y_var.findall("AniFrame")], ["320", "-36", "0"])
-        base_y_var = bf_root.find("./Var[@name='amBaseY']/VariableAnimation")
-        self.assertIsNotNone(base_y_var)
-        self.assertEqual([f.attrib["value"] for f in base_y_var.findall("AniFrame")], ["0", "0", "-14", "0"])
+        y_frames = y_var.findall("AniFrame")
+        self.assertEqual([f.attrib["value"] for f in y_frames], ["320", "-36", "0"])
+        self.assertEqual(y_frames[1].attrib["easeType"], "CubicEaseInOut")
+        self.assertIsNone(bf_root.find("./Var[@name='amBaseY']"))
+
+        icon_ani_frames = bf_root.findall("./Var[@name='iconAni']/VariableAnimation/AniFrame")
+        self.assertEqual(icon_ani_frames[-1].attrib["time"], "1140")  # 1060 + 80
+        fc_points = bf_root.findall("./FramerateController/ControlPoint")
+        self.assertEqual(fc_points[2].attrib["time"], "1220")  # 1060 + 160
 
         cw_raw = gia.render_maml_manifest(gia.BUILTIN_ANIM_PRESETS["clockwork-step"], layered=True, canvas_size=512)
         cw_root = ET.fromstring(cw_raw)
@@ -87,16 +94,37 @@ class TestIconAnimations(unittest.TestCase):
             [f.attrib["value"] for f in rot_var.findall("AniFrame")],
             ["-180", "-180", "-45", "-45", "0"],
         )
-        base_scale_var = cw_root.find("./Var[@name='amBaseScale']/VariableAnimation")
-        self.assertIsNotNone(base_scale_var)
-        self.assertIn('scale="#amBaseScale"', cw_raw.decode("utf-8"))
+        self.assertEqual(rot_var.findall("AniFrame")[3].attrib["easeType"], "BackEaseOut")
+        self.assertIsNone(cw_root.find("./Var[@name='amBaseScale']"))
 
-    def test_parameterized_back_ease_out_and_base_scale_emitted(self) -> None:
-        raw = gia.render_maml_manifest(gia.BUILTIN_ANIM_PRESETS["deep-bloom"], layered=True, canvas_size=512)
+    def test_official_back_ease_out_and_opt_in_recoil(self) -> None:
+        bloom_default = gia.BUILTIN_ANIM_PRESETS["deep-bloom"]
+        raw = gia.render_maml_manifest(bloom_default, layered=True, canvas_size=512)
         txt = raw.decode("utf-8")
-        self.assertIn('easeType="BackEaseOut(1.35)"', txt)
-        self.assertIn('easeType="BackEaseOut(1.15)"', txt)
-        self.assertIn('scale="#amBaseScale"', txt)
+        self.assertIn('easeType="BackEaseOut"', txt)
+        self.assertNotIn("BackEaseOut(", txt)
+        self.assertNotIn("amBaseScale", txt)
+
+        # Flat hold frame (0ms -> 20ms) omits redundant easeType
+        self.assertIn('<AniFrame value="0.35" time="0" />', txt)
+        self.assertIn('<AniFrame value="0.35" time="20" easeType="BackEaseOut" />', txt)
+
+        # Legacy parameterized BackEaseOut(1.35) normalizes cleanly on emit
+        legacy = gia.IconAnimPreset.from_dict(
+            {
+                "id": "legacy-bloom",
+                "name": "Legacy Bloom",
+                "motion": "gentle_pulse",
+                "durationMs": 960,
+                "easing": "BackEaseOut(1.35)",
+                "scaleFactor": 0.4,
+                "baseRecoil": True,
+            }
+        )
+        legacy_txt = gia.render_maml_manifest(legacy, layered=True, canvas_size=512).decode("utf-8")
+        self.assertIn('easeType="BackEaseOut"', legacy_txt)
+        self.assertNotIn("BackEaseOut(", legacy_txt)
+        self.assertIn('scale="#amBaseScale"', legacy_txt)
 
     def test_resolve_custom_preset_and_inline_override(self) -> None:
         custom = {
@@ -179,10 +207,15 @@ class TestIconAnimations(unittest.TestCase):
 
                     settings_xml = iz.read("fancy_icons/com.android.settings/manifest.xml").decode("utf-8")
                     self.assertIn('rotationZ="#amRotZ"', settings_xml)
+                    self.assertNotIn("BackEaseOut(", settings_xml)
+                    self.assertNotIn("amBase", settings_xml)
 
                     cam_xml = iz.read("fancy_icons/com.android.camera/manifest.xml").decode("utf-8")
-                    self.assertIn('easeType="BackEaseOut(1.15)"', cam_xml)
+                    self.assertIn('easeType="QuartEaseOut"', cam_xml)
+                    self.assertNotIn("amBase", cam_xml)
                     self.assertIn('value="380"', cam_xml)
+                    self.assertIn('time="1040"', cam_xml)  # 960 + 80 settle buffer
+                    self.assertIn('time="1120"', cam_xml)  # 960 + 160 fc tail
 
                     cam_base = iz.read("fancy_icons/com.android.camera/1.png")
                     gi.validate_flush_base(cam_base, size=512, label="cam_base")
@@ -216,7 +249,8 @@ class TestIconAnimations(unittest.TestCase):
             with zipfile.ZipFile(built) as z:
                 with zipfile.ZipFile(io.BytesIO(z.read("icons"))) as iz:
                     cam_xml = iz.read("fancy_icons/com.android.camera/manifest.xml").decode("utf-8")
-                    self.assertIn('easeType="BackEaseOut(1.15)"', cam_xml)
+                    self.assertIn('easeType="QuartEaseOut"', cam_xml)
+                    self.assertNotIn("amBase", cam_xml)
                     self.assertIn('value="380"', cam_xml)
 
     def test_pack_mtz_explicit_opt_out_and_no_animate_flag_have_no_fancy_icons(self) -> None:
