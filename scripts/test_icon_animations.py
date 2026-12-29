@@ -45,7 +45,14 @@ class TestIconAnimations(unittest.TestCase):
             self.assertNotIn("filldark", pid.lower())
             self.assertFalse(preset.name.upper().startswith("FD "))
             self.assertFalse(preset.base_recoil, f"{pid} must lock icon base by default")
-            self.assertEqual(preset.duration_ms, 700, f"{pid} must default to 700ms")
+            self.assertEqual(preset.duration_ms, 650, f"{pid} must default to 650ms")
+            end_ms = gia.estimated_end_ms(preset)
+            self.assertLessEqual(end_ms, gia.SAFE_FIT_END_MS, f"{pid} motion end {end_ms}ms > {gia.SAFE_FIT_END_MS}ms")
+            self.assertLessEqual(
+                end_ms + gia.SETTLE_BUFFER_MS,
+                gia.HYPEROS_CLOSE_WINDOW_MS,
+                f"{pid} settle end > {gia.HYPEROS_CLOSE_WINDOW_MS}ms",
+            )
             preset.validate()
             for layered in (True, False):
                 raw = gia.render_maml_manifest(preset, layered=layered, canvas_size=512)
@@ -83,11 +90,15 @@ class TestIconAnimations(unittest.TestCase):
         self.assertIsNone(bf_root.find("./Var[@name='amBaseY']"))
 
         icon_ani_frames = bf_root.findall("./Var[@name='iconAni']/VariableAnimation/AniFrame")
-        self.assertEqual(icon_ani_frames[-1].attrib["time"], "780")  # 700 + 80
+        self.assertEqual(icon_ani_frames[-1].attrib["time"], "690")  # 650 + 40
         fc_points = bf_root.findall("./FramerateController/ControlPoint")
-        self.assertEqual(fc_points[2].attrib["time"], "860")  # 700 + 160
+        self.assertEqual(fc_points[2].attrib["time"], "730")  # 650 + 80
 
-        cw_raw = gia.render_maml_manifest(gia.BUILTIN_ANIM_PRESETS["clockwork-step"], layered=True, canvas_size=512)
+        cw_raw = gia.render_maml_manifest(
+            gia.resolve_anim_preset({"basePreset": "clockwork-step", "durationMs": 700}),
+            layered=True,
+            canvas_size=512,
+        )
         cw_root = ET.fromstring(cw_raw)
         rot_var = cw_root.find("./Var[@name='amRotZ']/VariableAnimation")
         self.assertIsNotNone(rot_var)
@@ -149,6 +160,44 @@ class TestIconAnimations(unittest.TestCase):
         )
         self.assertEqual(inline.duration_ms, 800)
         self.assertTrue(len(inline.tracks[0].frames) == 3)
+
+    def test_start_delay_shifts_tracks_preserving_stagger_and_flat_holds(self) -> None:
+        rise = gia.resolve_anim_preset({"basePreset": "horizon-rise", "durationMs": 700, "delayMs": 200})
+        rise_txt = gia.render_maml_manifest(rise, layered=True, canvas_size=512).decode("utf-8")
+        self.assertIn('<AniFrame value="380" time="0" />', rise_txt)
+        self.assertIn('<AniFrame value="380" time="200" easeType="QuartEaseOut" />', rise_txt)
+        self.assertIn('<AniFrame value="0" time="885" />', rise_txt)
+        self.assertIn('<AniFrame value="0" time="200" easeType="QuartEaseOut" />', rise_txt)
+        self.assertIn('<AniFrame value="1" time="925" />', rise_txt)
+        self.assertIn('<ControlPoint time="965" frameRate="120" />', rise_txt)
+
+        rise_zero = gia.resolve_anim_preset({"basePreset": "horizon-rise", "durationMs": 700, "delayMs": 0})
+        rise_zero_txt = gia.render_maml_manifest(rise_zero, layered=True, canvas_size=512).decode("utf-8")
+        self.assertIn('<AniFrame value="380" time="0" easeType="QuartEaseOut" />', rise_zero_txt)
+        self.assertIn('<AniFrame value="0" time="685" />', rise_zero_txt)
+        self.assertIn('<AniFrame value="1" time="725" />', rise_zero_txt)
+
+        cw = gia.resolve_anim_preset({"basePreset": "clockwork-step", "durationMs": 700, "delayMs": 100})
+        cw_txt = gia.render_maml_manifest(cw, layered=True, canvas_size=512).decode("utf-8")
+        self.assertIn('<AniFrame value="-180" time="0" />', cw_txt)
+        self.assertIn('<AniFrame value="-180" time="100" easeType="QuartEaseOut" />', cw_txt)
+        self.assertIn('<AniFrame value="-45" time="383" />', cw_txt)
+        self.assertIn('<AniFrame value="-45" time="450" easeType="BackEaseOut" />', cw_txt)
+        self.assertIn('<AniFrame value="0" time="787" />', cw_txt)
+        self.assertIn('<AniFrame value="1" time="827" />', cw_txt)
+
+        bf = gia.resolve_anim_preset({"basePreset": "buoyant-float", "durationMs": 700, "delayMs": 120})
+        bf_txt = gia.render_maml_manifest(bf, layered=True, canvas_size=512).decode("utf-8")
+        self.assertIn('<AniFrame value="320" time="0" />', bf_txt)
+        self.assertIn('<AniFrame value="320" time="120" easeType="QuartEaseOut" />', bf_txt)
+        self.assertIn('<AniFrame value="-36" time="490" easeType="CubicEaseInOut" />', bf_txt)
+        self.assertIn('<AniFrame value="0" time="820" />', bf_txt)
+
+        toss = gia.resolve_anim_preset({"basePreset": "toss-spin", "durationMs": 700, "delayMs": 200})
+        tracks = {t.prop: t for t in gia._preset_to_tracks(toss, 1.0)}
+        self.assertEqual(tracks["y"].delay_ms, 200)
+        self.assertEqual(tracks["x"].delay_ms, 410)
+        self.assertEqual(tracks["rotationZ"].delay_ms, 461)
 
     def test_invalid_preset_params_rejected(self) -> None:
         with self.assertRaises(ValueError):
@@ -215,8 +264,8 @@ class TestIconAnimations(unittest.TestCase):
                     self.assertIn('easeType="QuartEaseOut"', cam_xml)
                     self.assertNotIn("amBase", cam_xml)
                     self.assertIn('value="380"', cam_xml)
-                    self.assertIn('time="780"', cam_xml)  # 700 + 80 settle buffer
-                    self.assertIn('time="860"', cam_xml)  # 700 + 160 fc tail
+                    self.assertIn('time="691"', cam_xml)  # 651 + 40 settle buffer
+                    self.assertIn('time="731"', cam_xml)  # 651 + 80 fc tail
 
                     cam_base = iz.read("fancy_icons/com.android.camera/1.png")
                     gi.validate_flush_base(cam_base, size=512, label="cam_base")

@@ -35,6 +35,10 @@ from generate_icons import (
 
 DEFAULT_ANIM_SIZE = CANVAS_SIZE
 DEFAULT_ANIM_PRESET_ID = "horizon-rise"
+HYPEROS_CLOSE_WINDOW_MS = 720
+SETTLE_BUFFER_MS = 40
+FC_TAIL_MS = 80
+SAFE_FIT_END_MS = HYPEROS_CLOSE_WINDOW_MS - SETTLE_BUFFER_MS
 VALID_EASINGS = (
     "BackEaseOut",
     "QuartEaseOut",
@@ -251,14 +255,15 @@ class IconAnimPreset:
         return preset
 
 
-# 12 presets (all 700ms default), synced 1:1 with Aether Android IconAnimModels.kt
+# 12 presets (all 650ms default to fit HyperOS 4.0's ~722–750ms hero_flight close window),
+# synced 1:1 with Aether Android IconAnimModels.kt
 BUILTIN_ANIM_PRESETS: dict[str, IconAnimPreset] = {
     # --- 3 Upward Variations ---
     "horizon-rise": IconAnimPreset(
         id="horizon-rise",
         name="Horizon Rise",
         motion="fade_rise",
-        duration_ms=700,
+        duration_ms=650,
         delay_ms=15,
         easing="QuartEaseOut",
         direction="up",
@@ -274,7 +279,7 @@ BUILTIN_ANIM_PRESETS: dict[str, IconAnimPreset] = {
         id="buoyant-float",
         name="Buoyant Float",
         motion="fade_rise",
-        duration_ms=700,
+        duration_ms=650,
         delay_ms=0,
         easing="QuartEaseOut",
         direction="up",
@@ -315,7 +320,7 @@ BUILTIN_ANIM_PRESETS: dict[str, IconAnimPreset] = {
         id="flip-up",
         name="Flip Up",
         motion="flip_3d",
-        duration_ms=700,
+        duration_ms=650,
         delay_ms=14,
         easing="QuintEaseOut",
         direction="up",
@@ -335,7 +340,7 @@ BUILTIN_ANIM_PRESETS: dict[str, IconAnimPreset] = {
         id="deep-bloom",
         name="Deep Bloom",
         motion="gentle_pulse",
-        duration_ms=700,
+        duration_ms=650,
         delay_ms=15,
         easing="BackEaseOut",
         direction="up",
@@ -351,7 +356,7 @@ BUILTIN_ANIM_PRESETS: dict[str, IconAnimPreset] = {
         id="slide-swipe",
         name="Slide Swipe",
         motion="slide_in",
-        duration_ms=700,
+        duration_ms=650,
         delay_ms=15,
         easing="QuintEaseOut",
         direction="left",
@@ -367,7 +372,7 @@ BUILTIN_ANIM_PRESETS: dict[str, IconAnimPreset] = {
         id="clockwork-step",
         name="Clockwork Step",
         motion="spin_settle",
-        duration_ms=700,
+        duration_ms=650,
         delay_ms=13,
         easing="QuartEaseOut",
         direction="up",
@@ -394,12 +399,12 @@ BUILTIN_ANIM_PRESETS: dict[str, IconAnimPreset] = {
             IconAnimTrack("scale", 1.32, 1.0, 13, 579, "QuintEaseOut"),
         ),
     ),
-    # --- 6 Classics (renamed cleanly, all 700ms default pacing) ---
+    # --- 6 Classics (renamed cleanly, all 650ms default pacing) ---
     "camera-zoom": IconAnimPreset(
         id="camera-zoom",
         name="Camera Zoom",
         motion="zoom_settle",
-        duration_ms=700,
+        duration_ms=650,
         delay_ms=51,
         easing="QuintEaseOut",
         base_recoil=False,
@@ -413,7 +418,7 @@ BUILTIN_ANIM_PRESETS: dict[str, IconAnimPreset] = {
         id="spin-360",
         name="Spin 360",
         motion="spin_settle",
-        duration_ms=700,
+        duration_ms=650,
         delay_ms=19,
         easing="QuintEaseOut",
         base_recoil=False,
@@ -430,7 +435,7 @@ BUILTIN_ANIM_PRESETS: dict[str, IconAnimPreset] = {
         id="swing-drop",
         name="Swing Drop",
         motion="tilt_drop",
-        duration_ms=700,
+        duration_ms=650,
         delay_ms=15,
         easing="BackEaseOut",
         direction="down",
@@ -448,7 +453,7 @@ BUILTIN_ANIM_PRESETS: dict[str, IconAnimPreset] = {
         id="corner-sweep",
         name="Corner Sweep",
         motion="slide_in",
-        duration_ms=700,
+        duration_ms=650,
         delay_ms=14,
         easing="QuartEaseOut",
         direction="bottom-right",
@@ -464,7 +469,7 @@ BUILTIN_ANIM_PRESETS: dict[str, IconAnimPreset] = {
         id="toss-spin",
         name="Toss Spin",
         motion="tilt_drop",
-        duration_ms=700,
+        duration_ms=650,
         delay_ms=19,
         easing="QuintEaseOut",
         direction="down",
@@ -483,7 +488,7 @@ BUILTIN_ANIM_PRESETS: dict[str, IconAnimPreset] = {
         id="unfold-3d",
         name="3D Unfold",
         motion="flip_3d",
-        duration_ms=700,
+        duration_ms=650,
         delay_ms=22,
         easing="QuintEaseOut",
         direction="down",
@@ -642,44 +647,75 @@ def _append_optional_base_recoil(
     return out
 
 
+def _frames_motion_start_ms(frames: tuple[IconAnimKeyframe, ...]) -> int:
+    if not frames:
+        return 0
+    for idx in range(len(frames) - 1):
+        if abs(frames[idx].value - frames[idx + 1].value) > 1e-4:
+            return frames[idx].time_ms
+    return frames[0].time_ms
+
+
+def _track_motion_start_ms(track: IconAnimTrack) -> int:
+    return _frames_motion_start_ms(track.frames) if track.frames else track.delay_ms
+
+
 def _preset_to_tracks(preset: IconAnimPreset, coord_scale: float) -> list[IconAnimTrack]:
     inten = preset.intensity
+    target_delay = preset.delay_ms
     if preset.tracks:
+        nominal_start = min(_track_motion_start_ms(t) for t in preset.tracks)
         nominal_end = max(t.end_ms() for t in preset.tracks)
         dur_ratio = (preset.duration_ms / nominal_end) if nominal_end > 0 else 1.0
         scaled: list[IconAnimTrack] = []
         for t in preset.tracks:
             if t.frames:
-                new_frames: list[IconAnimKeyframe] = []
+                skip = 0
+                last_idx = len(t.frames) - 1
+                while (
+                    skip < last_idx
+                    and t.frames[skip].time_ms < nominal_start
+                    and abs(t.frames[skip].value - t.frames[skip + 1].value) <= 1e-4
+                ):
+                    skip += 1
+                source_frames = t.frames[skip:] or t.frames
+                shifted: list[IconAnimKeyframe] = []
                 prev_t = -1
-                for kf in t.frames:
-                    st = max(prev_t + 1 if prev_t >= 0 else 0, int(round(kf.time_ms * dur_ratio)))
+                for kf in source_frames:
+                    raw_t = target_delay + int(round((kf.time_ms - nominal_start) * dur_ratio))
+                    st = max(prev_t + 1 if prev_t >= 0 else 0, raw_t)
                     prev_t = st
-                    new_frames.append(
+                    shifted.append(
                         IconAnimKeyframe(
                             time_ms=st,
                             value=_scale_keyframe_val(t.prop, kf.value, inten, coord_scale),
                             easing=normalize_easing(kf.easing),
                         )
                     )
+                if shifted[0].time_ms > 0:
+                    new_frames = (IconAnimKeyframe(0, shifted[0].value, ""), *shifted)
+                else:
+                    new_frames = tuple(shifted)
+                first_motion_t = _frames_motion_start_ms(new_frames)
                 scaled.append(
                     IconAnimTrack(
                         prop=t.prop,
                         from_val=new_frames[0].value,
                         to_val=new_frames[-1].value,
-                        delay_ms=max(0, int(round(t.delay_ms * dur_ratio))),
-                        duration_ms=max(50, new_frames[-1].time_ms - new_frames[0].time_ms),
+                        delay_ms=max(0, first_motion_t),
+                        duration_ms=max(50, new_frames[-1].time_ms - first_motion_t),
                         easing=normalize_easing(t.easing),
-                        frames=tuple(new_frames),
+                        frames=new_frames,
                     )
                 )
             else:
+                new_delay = max(0, target_delay + int(round((t.delay_ms - nominal_start) * dur_ratio)))
                 scaled.append(
                     IconAnimTrack(
                         prop=t.prop,
                         from_val=_scale_keyframe_val(t.prop, t.from_val, inten, coord_scale),
                         to_val=t.to_val,
-                        delay_ms=max(0, int(round(t.delay_ms * dur_ratio))),
+                        delay_ms=new_delay,
                         duration_ms=max(50, int(round(t.duration_ms * dur_ratio))),
                         easing=normalize_easing(t.easing),
                     )
@@ -739,6 +775,14 @@ VAR_NAME_BY_PROP = {
 }
 
 
+def estimated_end_ms(preset: IconAnimPreset) -> int:
+    preset.validate()
+    tracks = _preset_to_tracks(preset, 1.0)
+    if not tracks:
+        return preset.delay_ms + preset.duration_ms
+    return max(t.effective_frames()[-1].time_ms for t in tracks)
+
+
 def render_maml_manifest(
     preset: IconAnimPreset,
     *,
@@ -774,16 +818,16 @@ def render_maml_manifest(
         vn = VAR_NAME_BY_PROP[t.prop]
         end_ms = eff_frames[-1].time_ms
         max_end = max(max_end, end_ms)
-        min_delay = min(min_delay, eff_frames[0].time_ms)
+        min_delay = min(min_delay, _frames_motion_start_ms(eff_frames))
         var_blocks.append(_var_anim_frames_xml(vn, eff_frames))
         vars_to_play.append(vn)
         active_props.add(t.prop)
 
     if min_delay == 9999:
         min_delay = preset.delay_ms
-    # +80ms settle buffer prevents useQuietImage=1 flipping on the final active frame.
-    icon_ani_end = max_end + 80
-    fc_end = max_end + 160
+    # +40ms settle buffer (~5 frames @ 120Hz) fits inside HyperOS 4.0's ~722–750ms close overlay.
+    icon_ani_end = max_end + SETTLE_BUFFER_MS
+    fc_end = max_end + FC_TAIL_MS
 
     img_attrs: list[str] = []
     if "scale" in active_props:
