@@ -21,11 +21,15 @@ Create complete **Xiaomi / HyperOS `.mtz` themes paired with Aether home screen 
 - `scripts/pack_widgets.py` — Pure-Python Aether Schema v2 validator, `.aether` bundler, and standalone `*_widgets.zip` packager (`python scripts/pack_widgets.py themes/<slug>/widgets` or `--verify <path>`).
 - `scripts/test_widgets_engine.py` — Pure-Python `unittest` suite guarding `pack_widgets.py` (`clockFormat`, `defaultTapAction`, `cycle_state.count`, formula depth `<= 6`, double-unit, `fallbackUri` & blocked-scheme Deep Link linting), `VALID_ACTION_TYPES`, all 57 `VALID_AETHER_URI_HOSTS`, and all 42 `material-mono` presets.
 - `scripts/generate_widgets.py` — Customizable 42-widget Schema v2 generator (`--palette material-mono|matte-sage|ocean|plum|amber`, `--accent "#HEX"`, or `theme.json` `widgetPalette`/`widgetAccent`) with `uri_action(uri, fallback_uri)` Deep Link helper and blocked-scheme audit parity. Serves as the reusable widget basis for all custom themes (`2×1`: 7, `4×1`: 7, `2×2`: 10, `4×2`: 11, `4×4`: 7, including live Gregorian calendar grids and dynamic per-digit vector clocks).
+- `scripts/generate_icons.py` — Cross-platform SVG icon generator (`resvg-py` + `Pillow`) synced to `generate_widgets.py`'s M3 10-role palette (4 flush `512×512` base SVGs + monochrome glyphs -> in-memory PNGs, matched `icon_pattern.png`, optional `icon_mask.png`, `L*`-selected fallback filter) and `--export-grids` transparent RGBA 6×6 grid + `icon_base_reference.png` exporter for AI style transfer.
+- `scripts/test_icons_engine.py` — Unit tests for SVG base flushness, M3 palette×preset WCAG contrast, stroke/style recoloring, glyph scaling, and `pack_mtz.py` SVG + legacy modes.
 - `scripts/generate_wallpaper.py` — Pure-Python 2D flat vector wallpaper generator (`m3-geo`) synced directly to `generate_widgets.py`'s M3 10-role palette. Outputs paired `1220x2712` Home/Lock JPEGs + lossless `.svg` sources and 4-panel mockup `--preview` sheets.
 - `scripts/slice_grid.py` — Proportional 6×6 grid slicer matched to `grid_manifest.json` (single `--grid` or folder, optional `--trim`, `--glyph-scale`, `--plate`, `--preview`).
+- `docs/SVG_ICONS.md` — Canonical SVG glyph/base contract for custom palettes, AI style transfer, and raw-icon-to-SVG converters.
 - `docs/AETHER_WIDGETS.md` — Compact Schema v2 reference for building and pairing Aether widgets with `.mtz` themes (works on Antigravity Remote without local skills).
-- `samples/icons_raw_bw/` — 196 starter `512x512` monochrome app icons (named by Android package name).
-- `samples/grids_6x6/` — 6×6 style-transfer grids (`grid_001.png`..`grid_006.png`), `grid_manifest.json`, and `Prompt.md`.
+- `samples/icons_svg/` — Master vector assets: 196 monochrome glyphs (`glyphs/*.svg`) + 4 flush `512×512` bases (`bases/squircle.svg`, `circle.svg`, `rounded-rect.svg`, `scallop.svg`).
+- `samples/icons_raw_bw/` — 196 legacy starter `512x512` monochrome app icons (named by Android package name, kept for backward compatibility).
+- `samples/grids_6x6/` — Crisp transparent `3072×3072` RGBA 6×6 glyph grids (`grid_001.png`..`grid_006.png`, regenerated from SVGs), `icon_base_reference.png`, `grid_manifest.json`, and `Prompt.md`.
 - `samples/folders_transparent/` — 4 transparent `900x900` folder PNGs.
 - `samples/squircle_base_plate.png` — Blank white squircle base plate (`icon_pattern.png`).
 - `templates/` — `description.xml.tpl`, `transform_config_light.xml`, `transform_config_dark.xml`.

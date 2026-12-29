@@ -20,6 +20,14 @@ STRICT RULES:
 
 4\. DO NOT draw any squircle, base plate, card, frame, grid lines, dividers, text labels, or wide outer glow/mist/drop shadows around the icons.
 
+---
+
+### Matching Base Plate (`icon_base_reference.png` -> `icon_pattern.png`)
+
+To keep **unthemed fallback icons** on the exact same base plate as themed icons (e.g., water, glass, clay, or matte styles):
+1. Also attach `icon_base_reference.png` (`512x512` RGBA, generated directly from `samples/icons_svg/bases/squircle.svg`) with your `style_reference.png` and restyle it into the **exact same material/lighting** with zero glyph inside (keep flush edge-to-edge transparency outside the silhouette).
+2. Save the restyled plate as `themes/<slug>/icon_pattern.png` and reference it in both `slice_grid.py --plate themes/<slug>/icon_pattern.png` and `theme.json`'s `"iconPattern"`.
+
 
 
 

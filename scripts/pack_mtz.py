@@ -21,6 +21,7 @@ from xml.sax.saxutils import escape as xml_escape
 
 from PIL import Image, ImageDraw, ImageOps
 
+from generate_icons import GeneratedIconSet, generate_icons_in_memory
 from generate_wallpaper import encode_wallpaper_jpeg_bytes, generate_wallpapers_for_theme
 from generate_widgets import generate_for_theme
 from pack_widgets import (
@@ -101,7 +102,27 @@ def make_gradient_wallpaper(
     return img
 
 
-def make_launcher_preview(wallpaper: Image.Image, icon_paths: list[Path]) -> bytes:
+def is_svg_icon_mode(cfg: dict) -> bool:
+    if "iconSvg" in cfg:
+        return bool(cfg["iconSvg"])
+    if cfg.get("iconsDir"):
+        return False
+    svg_keys = (
+        "iconGlyphDir",
+        "iconBase",
+        "iconPalette",
+        "iconAccent",
+        "iconBaseColor",
+        "iconGlyphColor",
+        "iconPreset",
+    )
+    return any(k in cfg for k in svg_keys)
+
+
+def make_launcher_preview(
+    wallpaper: Image.Image,
+    icon_sources: list[Path] | list[tuple[str, bytes]],
+) -> bytes:
     pw, ph = 1080, 2400
     canvas = wallpaper.resize((pw, ph), Image.Resampling.LANCZOS).convert("RGBA")
 
@@ -127,23 +148,28 @@ def make_launcher_preview(wallpaper: Image.Image, icon_paths: list[Path]) -> byt
         "com.android.bluetooth.png",
         "android.png",
     ]
-    by_name = {p.name: p for p in icon_paths}
-    chosen: list[Path] = []
+    normalized: list[tuple[str, Path | bytes]] = [
+        (item.name, item) if isinstance(item, Path) else (item[0], item[1])
+        for item in icon_sources
+    ]
+    by_name = {name: payload for name, payload in normalized}
+    chosen: list[tuple[str, Path | bytes]] = []
     for name in preferred:
         if name in by_name:
-            chosen.append(by_name[name])
-    for p in icon_paths:
+            chosen.append((name, by_name[name]))
+    for pair in normalized:
         if len(chosen) >= 16:
             break
-        if p not in chosen:
-            chosen.append(p)
+        if pair not in chosen:
+            chosen.append(pair)
 
-    for idx, icon_path in enumerate(chosen[:16]):
+    for idx, (_name, payload) in enumerate(chosen[:16]):
         row = idx // cols
         col = idx % cols
         x = start_x + col * (icon_size + gap_x)
         y = start_y + row * (icon_size + gap_y)
-        with Image.open(icon_path) as im:
+        src: Path | io.BytesIO = payload if isinstance(payload, Path) else io.BytesIO(payload)
+        with Image.open(src) as im:
             tile = im.convert("RGBA").resize((icon_size, icon_size), Image.Resampling.LANCZOS)
             canvas.alpha_composite(tile, (x, y))
 
@@ -199,15 +225,25 @@ def build_mtz(
     mtz_out = out_path or (DEFAULT_OUTPUT_DIR / slug)
     mtz_out.parent.mkdir(parents=True, exist_ok=True)
 
-    icons_dir = resolve_repo_path(cfg.get("iconsDir"), theme_dir)
-    if icons_dir is None or not icons_dir.is_dir():
-        raise FileNotFoundError(f"Icons directory not found: {cfg.get('iconsDir')}")
-    icon_paths = sorted(p for p in icons_dir.glob("*.png") if p.is_file())
-    if not icon_paths:
-        raise ValueError(f"No .png icons found in {icons_dir}")
+    svg_icon_set: GeneratedIconSet | None = None
+    icon_paths: list[Path] = []
+    icon_sources: list[Path] | list[tuple[str, bytes]] = []
+
+    if is_svg_icon_mode(cfg):
+        svg_icon_set = generate_icons_in_memory(cfg, theme_dir)
+        icon_sources = svg_icon_set.icons
+        filter_mode = str(cfg.get("fallbackFilter") or svg_icon_set.fallback_filter).lower()
+    else:
+        icons_dir = resolve_repo_path(cfg.get("iconsDir"), theme_dir)
+        if icons_dir is None or not icons_dir.is_dir():
+            raise FileNotFoundError(f"Icons directory not found: {cfg.get('iconsDir')}")
+        icon_paths = sorted(p for p in icons_dir.glob("*.png") if p.is_file())
+        if not icon_paths:
+            raise ValueError(f"No .png icons found in {icons_dir}")
+        icon_sources = icon_paths
+        filter_mode = str(cfg.get("fallbackFilter", "light")).lower()
 
     # Fallback filter config (light or dark plate)
-    filter_mode = str(cfg.get("fallbackFilter", "light")).lower()
     custom_transform = resolve_repo_path(cfg.get("transformConfig"), theme_dir)
     if custom_transform and custom_transform.is_file():
         transform_bytes = custom_transform.read_bytes()
@@ -215,9 +251,9 @@ def build_mtz(
         tpl_name = "transform_config_dark.xml" if filter_mode == "dark" else "transform_config_light.xml"
         transform_bytes = (TEMPLATES_DIR / tpl_name).read_bytes()
 
-    # Optional icon_pattern (fallback base plate)
+    # Optional icon_pattern (fallback base plate) & icon_mask
+    # In SVG mode, icon_pattern (and optional icon_mask) are generated from the exact same base SVG.
     pattern_path = resolve_repo_path(cfg.get("iconPattern"), theme_dir)
-    # Optional custom icon_mask
     mask_path = resolve_repo_path(cfg.get("iconMask"), theme_dir)
     # Optional custom folder dir (defaults to samples/folders_transparent/, falling back to alpha=0 900x900 PNGs)
     folder_dir = resolve_repo_path(cfg.get("folderDir"), theme_dir)
@@ -230,8 +266,13 @@ def build_mtz(
         iz.writestr("transform_config.xml", transform_bytes)
         if pattern_path and pattern_path.is_file():
             iz.write(pattern_path, arcname="res/drawable-xxhdpi/icon_pattern.png")
+        elif svg_icon_set is not None:
+            iz.writestr("res/drawable-xxhdpi/icon_pattern.png", svg_icon_set.icon_pattern)
+
         if mask_path and mask_path.is_file():
             iz.write(mask_path, arcname="res/drawable-xxhdpi/icon_mask.png")
+        elif svg_icon_set is not None and svg_icon_set.icon_mask is not None:
+            iz.writestr("res/drawable-xxhdpi/icon_mask.png", svg_icon_set.icon_mask)
 
         for slot in FOLDER_SLOTS:
             fname = Path(slot).name
@@ -244,8 +285,12 @@ def build_mtz(
             else:
                 iz.writestr(slot, transparent_folder_bytes)
 
-        for pf in icon_paths:
-            iz.write(pf, arcname=f"res/drawable-xxhdpi/{pf.name}")
+        if svg_icon_set is not None:
+            for fname, png_bytes in svg_icon_set.icons:
+                iz.writestr(f"res/drawable-xxhdpi/{fname}", png_bytes)
+        else:
+            for pf in icon_paths:
+                iz.write(pf, arcname=f"res/drawable-xxhdpi/{pf.name}")
 
     # Wallpaper (1220x2712 JPEG q=98, subsampling=0; preserves pure 'L' grayscale for achromatic themes)
     wp_style = cfg.get("wallpaperStyle")
@@ -288,7 +333,7 @@ def build_mtz(
         prev_bytes.save(p_buf, format="JPEG", quality=92, subsampling=0)
         prev_bytes_out = p_buf.getvalue()
     else:
-        prev_bytes_out = make_launcher_preview(wp_img, icon_paths)
+        prev_bytes_out = make_launcher_preview(wp_img, icon_sources)
 
     desc_bytes = render_description_xml(cfg)
 
@@ -327,7 +372,15 @@ def build_mtz(
 
     size_mb = mtz_out.stat().st_size / (1024 * 1024)
     widget_suffix = f" | {len(packaged_widgets)} aether widget(s)" if packaged_widgets else ""
-    print(f"OK: Built {mtz_out} ({size_mb:.2f} MB) | {len(icon_paths)} icons{widget_suffix}")
+    if svg_icon_set is not None:
+        icon_summary = (
+            f"{len(svg_icon_set.icons)} SVG icons "
+            f"({svg_icon_set.base_name}, {svg_icon_set.plate_hex}/{svg_icon_set.glyph_hex}, "
+            f"CR {svg_icon_set.contrast_ratio:.2f}:1, filter={filter_mode})"
+        )
+    else:
+        icon_summary = f"{len(icon_paths)} icons"
+    print(f"OK: Built {mtz_out} ({size_mb:.2f} MB) | {icon_summary}{widget_suffix}")
 
     should_export_pack = export_widget_pack or bool(cfg.get("exportWidgetPack", False))
     if should_export_pack and packaged_widgets:
