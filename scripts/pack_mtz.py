@@ -35,6 +35,11 @@ from generate_icon_animations import (
 )
 from generate_wallpaper import encode_wallpaper_jpeg_bytes, generate_wallpapers_for_theme
 from generate_widgets import generate_for_theme
+from pack_live_wallpapers import (
+    PackagedLiveWallpaper,
+    collect_live_wallpapers,
+    verify_bundled_live_wallpapers_in_mtz,
+)
 from pack_widgets import (
     PackagedWidget,
     collect_and_pack_widgets,
@@ -408,7 +413,15 @@ def build_mtz(
             for warn in pw.warnings:
                 print(f"WARN [widget {pw.arcname}]: {warn}")
 
-    # Outer .mtz archive (STORED, icons + wallpaper + optional aether_widgets/)
+    # Optional Aether Live Wallpapers (bundled strictly under aether_wallpapers/)
+    packaged_live_wallpapers: list[PackagedLiveWallpaper] = collect_live_wallpapers(
+        theme_dir, cfg, resolve_repo_path
+    )
+    for plw in packaged_live_wallpapers:
+        for warn in plw.warnings:
+            print(f"WARN [live {plw.arcname}]: {warn}")
+
+    # Outer .mtz archive (STORED, icons + wallpaper + optional aether_widgets/ + optional aether_wallpapers/)
     with zipfile.ZipFile(mtz_out, "w", compression=zipfile.ZIP_STORED) as z:
         z.writestr("description.xml", desc_bytes)
         z.writestr("icons", icons_buf.getvalue())
@@ -417,9 +430,12 @@ def build_mtz(
         z.writestr("preview/preview_launcher_0.jpg", prev_bytes_out)
         for pw in packaged_widgets:
             z.writestr(f"aether_widgets/{pw.arcname}", pw.data)
+        for plw in packaged_live_wallpapers:
+            z.writestr(f"aether_wallpapers/{plw.arcname}", plw.data)
 
     size_mb = mtz_out.stat().st_size / (1024 * 1024)
     widget_suffix = f" | {len(packaged_widgets)} aether widget(s)" if packaged_widgets else ""
+    live_suffix = f" | {len(packaged_live_wallpapers)} live wallpaper(s)" if packaged_live_wallpapers else ""
     anim_suffix = f" | {fancy_count} animated icon(s)" if fancy_count else ""
     if svg_icon_set is not None:
         icon_summary = (
@@ -429,7 +445,7 @@ def build_mtz(
         )
     else:
         icon_summary = f"{len(icon_paths)} icons"
-    print(f"OK: Built {mtz_out} ({size_mb:.2f} MB) | {icon_summary}{anim_suffix}{widget_suffix}")
+    print(f"OK: Built {mtz_out} ({size_mb:.2f} MB) | {icon_summary}{anim_suffix}{live_suffix}{widget_suffix}")
 
     should_export_pack = export_widget_pack or bool(cfg.get("exportWidgetPack", False))
     if should_export_pack and packaged_widgets:
@@ -492,6 +508,12 @@ def verify_mtz(mtz_path: Path) -> None:
             for warn in widget_warnings:
                 print(f"WARN [aether_widgets]: {warn}")
             print(f"Aether Widgets OK: {widget_count} item(s) | {len(widget_warnings)} warning(s)")
+
+        live_count, live_warnings = verify_bundled_live_wallpapers_in_mtz(z)
+        if live_count > 0:
+            for warn in live_warnings:
+                print(f"WARN [aether_wallpapers]: {warn}")
+            print(f"Live Wallpapers OK: {live_count} item(s) | {len(live_warnings)} warning(s)")
 
 
 def main() -> int:
