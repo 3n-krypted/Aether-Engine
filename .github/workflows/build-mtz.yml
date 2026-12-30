@@ -45,6 +45,9 @@ jobs:
       - name: Run live wallpaper unit tests
         run: python scripts/test_live_wallpapers.py
 
+      - name: Run wallpaper quality gate unit tests
+        run: python scripts/test_wallpaper_quality.py
+
       - name: Detect target themes and build MTZ
         env:
           EVENT_NAME: ${{ github.event_name }}

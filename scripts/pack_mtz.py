@@ -40,6 +40,7 @@ from pack_live_wallpapers import (
     collect_live_wallpapers,
     verify_bundled_live_wallpapers_in_mtz,
 )
+from wallpaper_quality import check_static_wallpaper_quality, render_smooth_gradient_rgb
 from pack_widgets import (
     PackagedWidget,
     collect_and_pack_widgets,
@@ -106,16 +107,7 @@ def make_gradient_wallpaper(
 ) -> Image.Image:
     top = parse_hex_rgb(top_hex, (28, 31, 36))
     bot = parse_hex_rgb(bottom_hex, (14, 16, 19))
-    img = Image.new("RGB", (width, height))
-    draw = ImageDraw.Draw(img)
-    denom = max(1, height - 1)
-    for y in range(height):
-        t = y / denom
-        r = int(top[0] + (bot[0] - top[0]) * t)
-        g = int(top[1] + (bot[1] - top[1]) * t)
-        b = int(top[2] + (bot[2] - top[2]) * t)
-        draw.line([(0, y), (width, y)], fill=(r, g, b))
-    return img
+    return render_smooth_gradient_rgb(width, height, top, bot, dither_strength=0.95)
 
 
 def is_svg_icon_mode(cfg: dict) -> bool:
@@ -229,6 +221,7 @@ def build_mtz(
     export_widget_pack: bool = False,
     animate: bool = False,
     no_animate: bool = False,
+    skip_quality_check: bool = False,
 ) -> Path:
     cfg_path = theme_dir / "theme.json"
     if not cfg_path.is_file():
@@ -377,6 +370,19 @@ def build_mtz(
     else:
         lock_wp_bytes = wp_bytes
 
+    if not skip_quality_check:
+        for wp_label, encoded in (
+            ("wallpaper/default_wallpaper.jpg", wp_bytes),
+            ("wallpaper/default_lock_wallpaper.jpg", lock_wp_bytes),
+        ):
+            if wp_label.endswith("lock_wallpaper.jpg") and lock_wp_bytes is wp_bytes:
+                continue
+            qrep = check_static_wallpaper_quality(encoded, label=wp_label, is_main_wallpaper=True)
+            for qw in qrep.warnings:
+                print(f"WARN [{wp_label}]: {qw}")
+            if not qrep.passed:
+                raise ValueError("Wallpaper quality gate failed: " + "; ".join(qrep.errors))
+
     # Preview launcher (1080x2400 JPEG)
     prev_path = resolve_repo_path(cfg.get("preview"), theme_dir)
     if prev_path and prev_path.is_file():
@@ -413,13 +419,13 @@ def build_mtz(
             for warn in pw.warnings:
                 print(f"WARN [widget {pw.arcname}]: {warn}")
 
-    # Optional Aether Live Wallpapers (bundled strictly under aether_wallpapers/)
+    # Optional Aether Bundled Wallpapers (videos, static images, or mixed under aether_wallpapers/)
     packaged_live_wallpapers: list[PackagedLiveWallpaper] = collect_live_wallpapers(
-        theme_dir, cfg, resolve_repo_path
+        theme_dir, cfg, resolve_repo_path, check_quality=not skip_quality_check
     )
     for plw in packaged_live_wallpapers:
         for warn in plw.warnings:
-            print(f"WARN [live {plw.arcname}]: {warn}")
+            print(f"WARN [aether_wallpapers/{plw.arcname}]: {warn}")
 
     # Outer .mtz archive (STORED, icons + wallpaper + optional aether_widgets/ + optional aether_wallpapers/)
     with zipfile.ZipFile(mtz_out, "w", compression=zipfile.ZIP_STORED) as z:
@@ -435,7 +441,7 @@ def build_mtz(
 
     size_mb = mtz_out.stat().st_size / (1024 * 1024)
     widget_suffix = f" | {len(packaged_widgets)} aether widget(s)" if packaged_widgets else ""
-    live_suffix = f" | {len(packaged_live_wallpapers)} live wallpaper(s)" if packaged_live_wallpapers else ""
+    live_suffix = f" | {len(packaged_live_wallpapers)} bundled wallpaper(s)" if packaged_live_wallpapers else ""
     anim_suffix = f" | {fancy_count} animated icon(s)" if fancy_count else ""
     if svg_icon_set is not None:
         icon_summary = (
@@ -456,7 +462,7 @@ def build_mtz(
     return mtz_out
 
 
-def verify_mtz(mtz_path: Path) -> None:
+def verify_mtz(mtz_path: Path, skip_quality_check: bool = False) -> None:
     if not mtz_path.is_file():
         raise FileNotFoundError(f"MTZ not found: {mtz_path}")
 
@@ -492,13 +498,31 @@ def verify_mtz(mtz_path: Path) -> None:
             if anim_count > 0:
                 print(f"Animated Icons OK: {anim_count} package(s)")
 
-        with Image.open(io.BytesIO(z.read("wallpaper/default_wallpaper.jpg"))) as wp:
+        home_wp_bytes = z.read("wallpaper/default_wallpaper.jpg")
+        with Image.open(io.BytesIO(home_wp_bytes)) as wp:
             if wp.size != (1220, 2712):
                 raise AssertionError(f"Expected 1220x2712 wallpaper, got {wp.size}")
+            if not skip_quality_check:
+                hrep = check_static_wallpaper_quality(
+                    home_wp_bytes, label="wallpaper/default_wallpaper.jpg", is_main_wallpaper=True
+                )
+                for qw in hrep.warnings:
+                    print(f"WARN [wallpaper]: {qw}")
+                if not hrep.passed:
+                    raise AssertionError("; ".join(hrep.errors))
             if "wallpaper/default_lock_wallpaper.jpg" in names:
-                with Image.open(io.BytesIO(z.read("wallpaper/default_lock_wallpaper.jpg"))) as lwp:
+                lock_wp_bytes = z.read("wallpaper/default_lock_wallpaper.jpg")
+                with Image.open(io.BytesIO(lock_wp_bytes)) as lwp:
                     if lwp.size != (1220, 2712):
                         raise AssertionError(f"Expected 1220x2712 lock wallpaper, got {lwp.size}")
+                    if not skip_quality_check and lock_wp_bytes != home_wp_bytes:
+                        lrep = check_static_wallpaper_quality(
+                            lock_wp_bytes, label="wallpaper/default_lock_wallpaper.jpg", is_main_wallpaper=True
+                        )
+                        for qw in lrep.warnings:
+                            print(f"WARN [lock_wallpaper]: {qw}")
+                        if not lrep.passed:
+                            raise AssertionError("; ".join(lrep.errors))
                     print(f"Wallpaper OK: home {wp.size} {wp.mode} | lock {lwp.size} {lwp.mode}")
             else:
                 print(f"Wallpaper OK: {wp.size} {wp.mode}")
@@ -509,11 +533,13 @@ def verify_mtz(mtz_path: Path) -> None:
                 print(f"WARN [aether_widgets]: {warn}")
             print(f"Aether Widgets OK: {widget_count} item(s) | {len(widget_warnings)} warning(s)")
 
-        live_count, live_warnings = verify_bundled_live_wallpapers_in_mtz(z)
+        live_count, live_warnings = verify_bundled_live_wallpapers_in_mtz(
+            z, check_quality=not skip_quality_check
+        )
         if live_count > 0:
             for warn in live_warnings:
                 print(f"WARN [aether_wallpapers]: {warn}")
-            print(f"Live Wallpapers OK: {live_count} item(s) | {len(live_warnings)} warning(s)")
+            print(f"Bundled Wallpapers OK: {live_count} item(s) | {len(live_warnings)} warning(s)")
 
 
 def main() -> int:
@@ -537,10 +563,15 @@ def main() -> int:
         help="Disable HyperOS fancy_icons app-close animations (override default-ON Horizon Rise)",
     )
     parser.add_argument("--verify", help="Verify an existing .mtz file only")
+    parser.add_argument(
+        "--skip-quality-check",
+        action="store_true",
+        help="Bypass the pre-MTZ anti-banding / anti-blocking / anti-jitter wallpaper quality gate",
+    )
     args = parser.parse_args()
 
     if args.verify:
-        verify_mtz(Path(args.verify))
+        verify_mtz(Path(args.verify), skip_quality_check=args.skip_quality_check)
         return 0
 
     if not args.theme_dir:
@@ -553,8 +584,9 @@ def main() -> int:
         export_widget_pack=args.export_widget_pack,
         animate=args.animate,
         no_animate=args.no_animate,
+        skip_quality_check=args.skip_quality_check,
     )
-    verify_mtz(built)
+    verify_mtz(built, skip_quality_check=args.skip_quality_check)
     return 0
 
 
