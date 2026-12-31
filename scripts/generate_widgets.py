@@ -2382,7 +2382,7 @@ def build_all_42(p: PaletteTheme) -> list[dict[str, Any]]:
             txt(10, 6, 180, 20, "{{greeting}}", 13.5, "semibold", p.wp_pick("muted"), align="left", valign="center"),
             txt(10, 27, 180, 25, "{{time:HH:mm}}", 17.5, "bold", p.wp_pick("muted"), align="left", valign="center"),
             txt(8, 49, 184, 72, "{{date:EEE}}.", 50, "black", p.wp_pick("ink"), align="left", valign="center"),
-            txt(10, 121, 180, 22, "{{date:MMMM, yyyy}}", 14.5, "semibold", p.wp_pick("muted"), align="left", valign="center"),
+            txt(10, 121, 180, 22, "{{date:MMMM, yyyy}}", 14.5, "semibold", p.wp_pick("primary"), align="left", valign="center"),
             shape_circle(8, 151, 42, dm("high")),
             txt(8, 160, 42, 24, f"$if({{{{day_num}}}}>1,{{{{day_num}}}}-1,{PREV_DIM_EXPR})$", 15.5, "bold", dm("ink"), align="center", valign="center"),
             shape_circle(55, 151, 42, dm("primary")),
@@ -2438,7 +2438,7 @@ def build_all_42(p: PaletteTheme) -> list[dict[str, Any]]:
         "schemaVersion": 2, "id": wid("4x2-bauhaus-clock"), "name": "Bauhaus Digital Clock", "author": p.author,
         "canvas": {"width": 400, "height": 200, "cornerRadius": 28, "backgroundColor": "#00000000"},
         "layers": [
-            txt(40, 10, 320, 28, "{{date:EEE, d MMM}}", 19, "semibold", p.wp_pick("muted"), align="center", valign="center"),
+            txt(40, 10, 320, 28, "{{date:EEE, d MMM}}", 19, "semibold", p.wp_pick("primary"), align="center", valign="center"),
             *build_digit_slot_layers(
                 clock_slots_4, y=54, w=80, h=120, vp_w=100, vp_h=150,
                 digit_paths=BAUHAUS_DIGITS, fill_color=p.wp_pick("ink"), dot_color=p.bauhaus_dot(), fill_type="evenOdd",
@@ -2454,7 +2454,7 @@ def build_all_42(p: PaletteTheme) -> list[dict[str, Any]]:
         "schemaVersion": 2, "id": wid("4x2-mosaic-clock"), "name": "Mosaic Block Clock", "author": p.author,
         "canvas": {"width": 400, "height": 200, "cornerRadius": 28, "backgroundColor": "#00000000"},
         "layers": [
-            txt(40, 10, 320, 28, "{{date:EEE, d MMM}}", 19, "semibold", p.wp_pick("muted"), align="center", valign="center"),
+            txt(40, 10, 320, 28, "{{date:EEE, d MMM}}", 19, "semibold", p.wp_pick("primary"), align="center", valign="center"),
             *build_digit_slot_layers(
                 clock_slots_4, y=54, w=80, h=120, vp_w=100, vp_h=150,
                 digit_paths=MOSAIC_DIGITS, fill_color=p.wp_pick("ink"),
@@ -2480,8 +2480,8 @@ def build_all_42(p: PaletteTheme) -> list[dict[str, Any]]:
                 ed_slots, y=28, w=80, h=144, vp_w=100, vp_h=160,
                 digit_paths=EDITORIAL_DIGITS, fill_color=p.wp_pick("ink"), fill_type="evenOdd",
             ),
-            shape_rect(198.5, 62, 3, 28, 1.5, p.wp_pick("muted")),
-            shape_rect(198.5, 110, 3, 28, 1.5, p.wp_pick("muted")),
+            shape_rect(198.5, 62, 3, 28, 1.5, p.wp_pick("primary")),
+            shape_rect(198.5, 110, 3, 28, 1.5, p.wp_pick("primary")),
         ],
         "touchZones": [
             {"id": "ed_open", "x": 0, "y": 0, "width": 400, "height": 200, "action": {"type": "open_uri", "uri": "aether://clock"}},

@@ -90,6 +90,24 @@ class TestPackWidgetsGuardrails(unittest.TestCase):
         self.assertEqual(len(warns), 1)
         self.assertIn("Low wallpaper-vs-widget contrast", warns[0])
 
+        # Hybrid floating clock rule: digits = wallpaper-contrasting ink, date/colon = wallpaper-contrasting primary
+        sage_presets = {
+            p["id"]: p
+            for p in gw.build_all_42(
+                gw.PaletteTheme(roles=gw.BUILT_IN_PALETTES["matte-sage"], author="Test", id_prefix="sg", mode="dark", wallpaper_mode="dark")
+            )
+        }
+        mosaic = sage_presets["sg-4x2-mosaic-clock"]["layers"]
+        self.assertEqual(mosaic[0]["color"], "#FFB2D4C0")     # primary sage date
+        self.assertEqual(mosaic[1]["fillColor"], "#FFEFF1F0") # ink cream digit
+        bauhaus = sage_presets["sg-4x2-bauhaus-clock"]["layers"]
+        self.assertEqual(bauhaus[0]["color"], "#FFB2D4C0")
+        editorial = sage_presets["sg-4x2-editorial-clock"]["layers"]
+        self.assertEqual(editorial[-1]["fillColor"], "#FFB2D4C0") # primary colon
+        day_strip = sage_presets["sg-2x2-day-strip-clock"]["layers"]
+        self.assertEqual(day_strip[2]["color"], "#FFEFF1F0")  # ink hero weekday
+        self.assertEqual(day_strip[3]["color"], "#FFB2D4C0")  # primary date line
+
     def test_clock_format_validation(self) -> None:
         for ok_val in ("12h", "24h", None):
             res = _validate(_base_preset(clockFormat=ok_val))

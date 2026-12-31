@@ -395,7 +395,7 @@
       "width": 3,
       "height": 28,
       "cornerRadius": 1.5,
-      "fillColor": "#FFABABAB"
+      "fillColor": "#FFFFFFFF"
     },
     {
       "type": "shape",
@@ -405,7 +405,7 @@
       "width": 3,
       "height": 28,
       "cornerRadius": 1.5,
-      "fillColor": "#FFABABAB"
+      "fillColor": "#FFFFFFFF"
     }
   ],
   "touchZones": [

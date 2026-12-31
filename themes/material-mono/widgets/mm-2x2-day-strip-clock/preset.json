@@ -61,7 +61,7 @@
       "text": "{{date:MMMM, yyyy}}",
       "fontSize": 14.5,
       "fontWeight": "semibold",
-      "color": "#FFABABAB",
+      "color": "#FFFFFFFF",
       "align": "left",
       "verticalAlign": "center",
       "maxLines": 1

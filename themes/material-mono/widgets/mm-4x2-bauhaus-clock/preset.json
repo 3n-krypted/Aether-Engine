@@ -19,7 +19,7 @@
       "text": "{{date:EEE, d MMM}}",
       "fontSize": 19,
       "fontWeight": "semibold",
-      "color": "#FFABABAB",
+      "color": "#FFFFFFFF",
       "align": "center",
       "verticalAlign": "center",
       "maxLines": 1

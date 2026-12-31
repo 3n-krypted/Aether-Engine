@@ -66,6 +66,7 @@ python scripts/pack_widgets.py --verify output/MATERIAL_MONO.mtz
   - `highest` (Tone `22` / `90`) — Progress/slider tracks & highest accent chips (`#FF353535` dark / `#FFE2E2E2` light)
   - `primary` / `on_pri` — Active toggle pill & hero glyph (`#FFFFFFFF` / `#FF000000` dark, inverted light; `>= 4.5:1`)
   - `ink` / `muted` / `outline` — Primary text (`>= 4.5:1`), secondary labels (`>= 4.5:1`), and subtle dividers/ticks (`>= 3.0:1`) verified against **all 5 surfaces** (`lowest`–`highest`)
+  - **Transparent Floating Clocks (`day-strip-clock`, `bauhaus-clock`, `mosaic-clock`, `editorial-clock`):** Use the **wallpaper-contrasting** slot (`wallpaperMode`): `ink` for hero digits/weekday (matches light/cream icon glyphs) and `primary` for the date label, Bauhaus dot, and Editorial colon.
 - Always keep `aether_widgets/` as the single canonical folder inside `.mtz` — never scatter widget files in MIUI/HyperOS system module folders.
 - Keep one primary accent hue so Aether Studio's **Quick Style** recolors cleanly.
 - If referencing any `assets/...` or `fonts/...` file, put the real file inside that widget folder so `pack_widgets.py` bundles it into `.aether` with exact case-sensitive relative forward-slash paths.
