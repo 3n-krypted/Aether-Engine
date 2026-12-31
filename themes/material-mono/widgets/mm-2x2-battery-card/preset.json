@@ -21,80 +21,124 @@
       "fillColor": "#FFF3F3F3"
     },
     {
-      "type": "text",
-      "x": 18,
-      "y": 24,
-      "width": 110,
-      "height": 18,
-      "text": "Battery",
-      "fontSize": 11.5,
-      "fontWeight": "semibold",
-      "color": "#FF555555",
-      "align": "left",
-      "verticalAlign": "center",
-      "maxLines": 1,
-      "letterSpacing": 0.08,
-      "uppercase": true
-    },
-    {
-      "type": "shape",
-      "shape": "circle",
-      "x": 142,
-      "y": 16,
-      "width": 40,
-      "height": 40,
-      "fillColor": "$if(bi(charging)=1, #FF000000, #FFE8E8E8)$"
-    },
-    {
-      "type": "path",
-      "x": 151,
-      "y": 25,
-      "width": 22,
-      "height": 22,
-      "viewportWidth": 24,
-      "viewportHeight": 24,
-      "pathData": "M 13.5 2 L 4.5 13.5 L 11.2 13.5 L 10.2 22 L 19.5 10.5 L 12.8 10.5 Z",
-      "fillColor": "$if(bi(charging)=1, #FFFFFFFF, #FF000000)$"
-    },
-    {
-      "type": "text",
-      "x": 16,
-      "y": 51,
-      "width": 168,
-      "height": 66,
-      "text": "{{battery}}%",
-      "fontSize": 46,
-      "fontWeight": "black",
-      "color": "#FF000000",
-      "align": "left",
-      "verticalAlign": "center",
-      "maxLines": 1
-    },
-    {
-      "type": "text",
-      "x": 18,
-      "y": 116,
-      "width": 164,
-      "height": 22,
-      "text": "{{battery_state}} · {{battery_temp}}",
-      "fontSize": 12.5,
-      "fontWeight": "medium",
-      "color": "#FF555555",
-      "align": "left",
-      "verticalAlign": "center",
-      "maxLines": 1
-    },
-    {
-      "type": "shape",
-      "shape": "bar",
-      "x": 16,
-      "y": 154,
-      "width": 168,
-      "height": 26,
-      "cornerRadius": 13,
-      "fillColor": "#FF000000",
-      "trackColor": "#FFE2E2E2",
-      "progressToken": "{{battery_pct}}"
+      "type": "group",
+      "name": "Content",
+      "x": 0,
+      "y": 0,
+      "width": 200,
+      "height": 200,
+      "layoutMode": "free",
+      "children": [
+        {
+          "type": "group",
+          "name": "Meters & Bars",
+          "x": 0,
+          "y": 0,
+          "width": 200,
+          "height": 200,
+          "layoutMode": "free",
+          "children": [
+            {
+              "type": "shape",
+              "shape": "bar",
+              "x": 16,
+              "y": 154,
+              "width": 168,
+              "height": 26,
+              "cornerRadius": 13,
+              "fillColor": "#FF000000",
+              "trackColor": "#FFE2E2E2",
+              "progressToken": "{{battery_pct}}"
+            }
+          ]
+        },
+        {
+          "type": "group",
+          "name": "Controls & Toggles",
+          "x": 0,
+          "y": 0,
+          "width": 200,
+          "height": 200,
+          "layoutMode": "free",
+          "children": [
+            {
+              "type": "shape",
+              "shape": "circle",
+              "x": 142,
+              "y": 16,
+              "width": 40,
+              "height": 40,
+              "fillColor": "$if(bi(charging)=1, #FF000000, #FFE8E8E8)$"
+            },
+            {
+              "type": "path",
+              "x": 151,
+              "y": 25,
+              "width": 22,
+              "height": 22,
+              "viewportWidth": 24,
+              "viewportHeight": 24,
+              "pathData": "M 13.5 2 L 4.5 13.5 L 11.2 13.5 L 10.2 22 L 19.5 10.5 L 12.8 10.5 Z",
+              "fillColor": "$if(bi(charging)=1, #FFFFFFFF, #FF000000)$"
+            }
+          ]
+        },
+        {
+          "type": "group",
+          "name": "Date & Labels",
+          "x": 0,
+          "y": 0,
+          "width": 200,
+          "height": 200,
+          "layoutMode": "free",
+          "children": [
+            {
+              "type": "text",
+              "x": 18,
+              "y": 24,
+              "width": 110,
+              "height": 18,
+              "text": "Battery",
+              "fontSize": 11.5,
+              "fontWeight": "semibold",
+              "color": "#FF555555",
+              "align": "left",
+              "verticalAlign": "center",
+              "maxLines": 1,
+              "letterSpacing": 0.08,
+              "uppercase": true
+            },
+            {
+              "type": "text",
+              "x": 16,
+              "y": 51,
+              "width": 168,
+              "height": 66,
+              "text": "{{battery}}%",
+              "fontSize": 46,
+              "fontWeight": "black",
+              "color": "#FF000000",
+              "align": "left",
+              "verticalAlign": "center",
+              "maxLines": 1
+            },
+            {
+              "type": "text",
+              "x": 18,
+              "y": 116,
+              "width": 164,
+              "height": 22,
+              "text": "{{battery_state}} · {{battery_temp}}",
+              "fontSize": 12.5,
+              "fontWeight": "medium",
+              "color": "#FF555555",
+              "align": "left",
+              "verticalAlign": "center",
+              "maxLines": 1
+            }
+          ]
+        }
+      ]
     }
   ],
   "touchZones": [
@@ -109,5 +153,32 @@
         "uri": "aether://battery"
       }
     }
-  ]
+  ],
+  "palette": {
+    "name": "material-mono",
+    "active": {
+      "lowest": "#FFFFFFFF",
+      "low": "#FFF3F3F3",
+      "base": "#FFEEEEEE",
+      "high": "#FFE8E8E8",
+      "highest": "#FFE2E2E2",
+      "primary": "#FF000000",
+      "on_pri": "#FFFFFFFF",
+      "ink": "#FF000000",
+      "muted": "#FF555555",
+      "outline": "#FF727272"
+    },
+    "contrast": {
+      "lowest": "#FF0E0E0E",
+      "low": "#FF1B1B1B",
+      "base": "#FF1F1F1F",
+      "high": "#FF2A2A2A",
+      "highest": "#FF353535",
+      "primary": "#FFFFFFFF",
+      "on_pri": "#FF000000",
+      "ink": "#FFFFFFFF",
+      "muted": "#FFABABAB",
+      "outline": "#FF868686"
+    }
+  }
 }

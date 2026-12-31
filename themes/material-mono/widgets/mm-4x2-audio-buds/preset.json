@@ -21,223 +21,289 @@
       "fillColor": "#FFF3F3F3"
     },
     {
-      "type": "shape",
-      "shape": "rect",
-      "x": 14,
-      "y": 14,
-      "width": 176,
-      "height": 172,
-      "cornerRadius": 20,
-      "fillColor": "$if(nc(bt)=1, #FF000000, #FFE8E8E8)$"
-    },
-    {
-      "type": "path",
-      "x": 28,
-      "y": 28,
-      "width": 28,
-      "height": 28,
-      "viewportWidth": 24,
-      "viewportHeight": 24,
-      "pathData": "M 7.5 4 C 5.6 4 4 5.6 4 7.5 C 4 9.1 5.1 10.4 6.5 10.8 L 6.5 18.5 C 6.5 19.3 7.2 20 8 20 C 8.8 20 9.5 19.3 9.5 18.5 L 9.5 7.5 C 9.5 5.6 8.6 4 7.5 4 Z M 16.5 4 C 18.4 4 20 5.6 20 7.5 C 20 9.1 18.9 10.4 17.5 10.8 L 17.5 18.5 C 17.5 19.3 16.8 20 16 20 C 15.2 20 14.5 19.3 14.5 18.5 L 14.5 7.5 C 14.5 5.6 15.4 4 16.5 4 Z",
-      "strokeColor": "$if(nc(bt)=1, #FFFFFFFF, #FF555555)$",
-      "strokeWidth": 2.0,
-      "strokeCap": "round"
-    },
-    {
-      "type": "text",
-      "x": 64,
-      "y": 33,
-      "width": 114,
-      "height": 18,
-      "text": "Bluetooth",
-      "fontSize": 10.5,
-      "fontWeight": "semibold",
-      "color": "$if(nc(bt)=1, #FFFFFFFF, #FF555555)$",
-      "align": "left",
-      "verticalAlign": "center",
-      "maxLines": 1,
-      "letterSpacing": 0.06,
-      "uppercase": true
-    },
-    {
-      "type": "text",
-      "x": 28,
-      "y": 70,
-      "width": 148,
-      "height": 22,
-      "text": "{{bt_device_name}}",
-      "fontSize": 13.5,
-      "fontWeight": "bold",
-      "color": "$if(nc(bt)=1, #FFFFFFFF, #FF000000)$",
-      "align": "left",
-      "verticalAlign": "center",
-      "maxLines": 1
-    },
-    {
-      "type": "text",
-      "x": 28,
-      "y": 96,
-      "width": 148,
-      "height": 48,
-      "text": "{{bt_device_battery}}",
-      "fontSize": 34,
-      "fontWeight": "black",
-      "color": "$if(nc(bt)=1, #FFFFFFFF, #FF000000)$",
-      "align": "left",
-      "verticalAlign": "center",
-      "maxLines": 1
-    },
-    {
-      "type": "text",
-      "x": 28,
-      "y": 150,
-      "width": 148,
-      "height": 20,
-      "text": "{{bluetooth_state}}",
-      "fontSize": 11.5,
-      "fontWeight": "medium",
-      "color": "$if(nc(bt)=1, #FFFFFFFF, #FF555555)$",
-      "align": "left",
-      "verticalAlign": "center",
-      "maxLines": 1
-    },
-    {
-      "type": "path",
-      "x": 204,
-      "y": 14,
-      "width": 82,
-      "height": 82,
-      "viewportWidth": 200,
-      "viewportHeight": 200,
-      "pathData": "M 100.00 10.50 C 113.45 1.80 137.45 8.23 144.75 22.49 C 160.75 21.68 178.32 39.25 177.51 55.25 C 191.77 62.55 198.20 86.55 189.50 100.00 C 198.20 113.45 191.77 137.45 177.51 144.75 C 178.32 160.75 160.75 178.32 144.75 177.51 C 137.45 191.77 113.45 198.20 100.00 189.50 C 86.55 198.20 62.55 191.77 55.25 177.51 C 39.25 178.32 21.68 160.75 22.49 144.75 C 8.23 137.45 1.80 113.45 10.50 100.00 C 1.80 86.55 8.23 62.55 22.49 55.25 C 21.68 39.25 39.25 21.68 55.25 22.49 C 62.55 8.23 86.55 1.80 100.00 10.50 Z",
-      "fillColor": "#FF000000"
-    },
-    {
-      "type": "path",
-      "x": 231,
-      "y": 41,
-      "width": 28,
-      "height": 28,
-      "viewportWidth": 24,
-      "viewportHeight": 24,
-      "pathData": "M 12 5 L 12 19 M 5 12 L 19 12",
-      "strokeColor": "#FFFFFFFF",
-      "strokeWidth": 2.6,
-      "strokeCap": "round"
-    },
-    {
-      "type": "shape",
-      "shape": "circle",
-      "x": 306,
-      "y": 15,
-      "width": 80,
-      "height": 80,
-      "fillColor": "#FFE8E8E8"
-    },
-    {
-      "type": "path",
-      "x": 332,
-      "y": 41,
-      "width": 28,
-      "height": 28,
-      "viewportWidth": 24,
-      "viewportHeight": 24,
-      "pathData": "M 5 12 L 19 12",
-      "strokeColor": "#FF000000",
-      "strokeWidth": 2.5,
-      "strokeCap": "round"
-    },
-    {
-      "type": "shape",
-      "shape": "rect",
-      "x": 204,
-      "y": 110,
-      "width": 182,
-      "height": 76,
-      "cornerRadius": 22,
-      "fillColor": "#FFE8E8E8"
-    },
-    {
-      "type": "path",
-      "x": 220,
-      "y": 127,
-      "width": 24,
-      "height": 24,
-      "viewportWidth": 24,
-      "viewportHeight": 24,
-      "pathData": "M 18 10 A 6 6 0 0 0 6 10 L 6 15.5 L 4 17.5 L 20 17.5 L 18 15.5 Z M 9.8 20.2 A 2.4 2.4 0 0 0 14.2 20.2",
-      "strokeColor": "#FF000000",
-      "strokeWidth": 2.0,
-      "strokeCap": "round",
-      "visibleWhen": "$if(si(ringer)=\"Vibrate\" || si(ringer)=\"Silent\", 0, 1)$"
-    },
-    {
-      "type": "path",
-      "x": 220,
-      "y": 127,
-      "width": 24,
-      "height": 24,
-      "viewportWidth": 24,
-      "viewportHeight": 24,
-      "pathData": "M 8 5 L 16 5 C 17.1 5 18 5.9 18 7 L 18 17 C 18 18.1 17.1 19 16 19 L 8 19 C 6.9 19 6 18.1 6 17 L 6 7 C 6 5.9 6.9 5 8 5 Z M 3 8 L 3 16 M 21 8 L 21 16",
-      "strokeColor": "#FF000000",
-      "strokeWidth": 2.0,
-      "strokeCap": "round",
-      "visibleWhen": "$if(si(ringer)=\"Vibrate\", 1, 0)$"
-    },
-    {
-      "type": "path",
-      "x": 220,
-      "y": 127,
-      "width": 24,
-      "height": 24,
-      "viewportWidth": 24,
-      "viewportHeight": 24,
-      "pathData": "M 18 10 A 6 6 0 0 0 6 10 L 6 15.5 L 4 17.5 L 20 17.5 L 18 15.5 Z M 9.8 20.2 A 2.4 2.4 0 0 0 14.2 20.2 M 4 4 L 20 20",
-      "strokeColor": "#FF000000",
-      "strokeWidth": 2.0,
-      "strokeCap": "round",
-      "visibleWhen": "$if(si(ringer)=\"Silent\", 1, 0)$"
-    },
-    {
-      "type": "text",
-      "x": 252,
-      "y": 127,
-      "width": 62,
-      "height": 22,
-      "text": "{{ringer_mode}}",
-      "fontSize": 13,
-      "fontWeight": "bold",
-      "color": "#FF000000",
-      "align": "left",
-      "verticalAlign": "center",
-      "maxLines": 1
-    },
-    {
-      "type": "text",
-      "x": 320,
-      "y": 127,
-      "width": 52,
-      "height": 22,
-      "text": "{{volume_media}}",
-      "fontSize": 12,
-      "fontWeight": "bold",
-      "color": "#FF555555",
-      "align": "right",
-      "verticalAlign": "center",
-      "maxLines": 1
-    },
-    {
-      "type": "shape",
-      "shape": "bar",
-      "x": 220,
-      "y": 161,
-      "width": 150,
-      "height": 10,
-      "cornerRadius": 5,
-      "fillColor": "#FF000000",
-      "trackColor": "#FFFFFFFF",
-      "progressToken": "{{volume_media_pct}}"
+      "type": "group",
+      "name": "Content",
+      "x": 0,
+      "y": 0,
+      "width": 400,
+      "height": 200,
+      "layoutMode": "free",
+      "children": [
+        {
+          "type": "group",
+          "name": "Tiles & Shapes",
+          "x": 0,
+          "y": 0,
+          "width": 400,
+          "height": 200,
+          "layoutMode": "free",
+          "children": [
+            {
+              "type": "shape",
+              "shape": "circle",
+              "x": 306,
+              "y": 15,
+              "width": 80,
+              "height": 80,
+              "fillColor": "#FFE8E8E8"
+            },
+            {
+              "type": "shape",
+              "shape": "rect",
+              "x": 204,
+              "y": 110,
+              "width": 182,
+              "height": 76,
+              "cornerRadius": 22,
+              "fillColor": "#FFE8E8E8"
+            }
+          ]
+        },
+        {
+          "type": "group",
+          "name": "Meters & Bars",
+          "x": 0,
+          "y": 0,
+          "width": 400,
+          "height": 200,
+          "layoutMode": "free",
+          "children": [
+            {
+              "type": "shape",
+              "shape": "bar",
+              "x": 220,
+              "y": 161,
+              "width": 150,
+              "height": 10,
+              "cornerRadius": 5,
+              "fillColor": "#FF000000",
+              "trackColor": "#FFFFFFFF",
+              "progressToken": "{{volume_media_pct}}"
+            }
+          ]
+        },
+        {
+          "type": "group",
+          "name": "Controls & Toggles",
+          "x": 0,
+          "y": 0,
+          "width": 400,
+          "height": 200,
+          "layoutMode": "free",
+          "children": [
+            {
+              "type": "shape",
+              "shape": "rect",
+              "x": 14,
+              "y": 14,
+              "width": 176,
+              "height": 172,
+              "cornerRadius": 20,
+              "fillColor": "$if(nc(bt)=1, #FF000000, #FFE8E8E8)$"
+            },
+            {
+              "type": "path",
+              "x": 28,
+              "y": 28,
+              "width": 28,
+              "height": 28,
+              "viewportWidth": 24,
+              "viewportHeight": 24,
+              "pathData": "M 7.5 4 C 5.6 4 4 5.6 4 7.5 C 4 9.1 5.1 10.4 6.5 10.8 L 6.5 18.5 C 6.5 19.3 7.2 20 8 20 C 8.8 20 9.5 19.3 9.5 18.5 L 9.5 7.5 C 9.5 5.6 8.6 4 7.5 4 Z M 16.5 4 C 18.4 4 20 5.6 20 7.5 C 20 9.1 18.9 10.4 17.5 10.8 L 17.5 18.5 C 17.5 19.3 16.8 20 16 20 C 15.2 20 14.5 19.3 14.5 18.5 L 14.5 7.5 C 14.5 5.6 15.4 4 16.5 4 Z",
+              "strokeColor": "$if(nc(bt)=1, #FFFFFFFF, #FF555555)$",
+              "strokeWidth": 2.0,
+              "strokeCap": "round"
+            },
+            {
+              "type": "text",
+              "x": 64,
+              "y": 33,
+              "width": 114,
+              "height": 18,
+              "text": "Bluetooth",
+              "fontSize": 10.5,
+              "fontWeight": "semibold",
+              "color": "$if(nc(bt)=1, #FFFFFFFF, #FF555555)$",
+              "align": "left",
+              "verticalAlign": "center",
+              "maxLines": 1,
+              "letterSpacing": 0.06,
+              "uppercase": true
+            },
+            {
+              "type": "text",
+              "x": 28,
+              "y": 70,
+              "width": 148,
+              "height": 22,
+              "text": "{{bt_device_name}}",
+              "fontSize": 13.5,
+              "fontWeight": "bold",
+              "color": "$if(nc(bt)=1, #FFFFFFFF, #FF000000)$",
+              "align": "left",
+              "verticalAlign": "center",
+              "maxLines": 1
+            },
+            {
+              "type": "text",
+              "x": 28,
+              "y": 96,
+              "width": 148,
+              "height": 48,
+              "text": "{{bt_device_battery}}",
+              "fontSize": 34,
+              "fontWeight": "black",
+              "color": "$if(nc(bt)=1, #FFFFFFFF, #FF000000)$",
+              "align": "left",
+              "verticalAlign": "center",
+              "maxLines": 1
+            },
+            {
+              "type": "text",
+              "x": 28,
+              "y": 150,
+              "width": 148,
+              "height": 20,
+              "text": "{{bluetooth_state}}",
+              "fontSize": 11.5,
+              "fontWeight": "medium",
+              "color": "$if(nc(bt)=1, #FFFFFFFF, #FF555555)$",
+              "align": "left",
+              "verticalAlign": "center",
+              "maxLines": 1
+            },
+            {
+              "type": "path",
+              "x": 220,
+              "y": 127,
+              "width": 24,
+              "height": 24,
+              "viewportWidth": 24,
+              "viewportHeight": 24,
+              "pathData": "M 18 10 A 6 6 0 0 0 6 10 L 6 15.5 L 4 17.5 L 20 17.5 L 18 15.5 Z M 9.8 20.2 A 2.4 2.4 0 0 0 14.2 20.2",
+              "strokeColor": "#FF000000",
+              "strokeWidth": 2.0,
+              "strokeCap": "round",
+              "visibleWhen": "$if(si(ringer)=\"Vibrate\" || si(ringer)=\"Silent\", 0, 1)$"
+            },
+            {
+              "type": "path",
+              "x": 220,
+              "y": 127,
+              "width": 24,
+              "height": 24,
+              "viewportWidth": 24,
+              "viewportHeight": 24,
+              "pathData": "M 8 5 L 16 5 C 17.1 5 18 5.9 18 7 L 18 17 C 18 18.1 17.1 19 16 19 L 8 19 C 6.9 19 6 18.1 6 17 L 6 7 C 6 5.9 6.9 5 8 5 Z M 3 8 L 3 16 M 21 8 L 21 16",
+              "strokeColor": "#FF000000",
+              "strokeWidth": 2.0,
+              "strokeCap": "round",
+              "visibleWhen": "$if(si(ringer)=\"Vibrate\", 1, 0)$"
+            },
+            {
+              "type": "path",
+              "x": 220,
+              "y": 127,
+              "width": 24,
+              "height": 24,
+              "viewportWidth": 24,
+              "viewportHeight": 24,
+              "pathData": "M 18 10 A 6 6 0 0 0 6 10 L 6 15.5 L 4 17.5 L 20 17.5 L 18 15.5 Z M 9.8 20.2 A 2.4 2.4 0 0 0 14.2 20.2 M 4 4 L 20 20",
+              "strokeColor": "#FF000000",
+              "strokeWidth": 2.0,
+              "strokeCap": "round",
+              "visibleWhen": "$if(si(ringer)=\"Silent\", 1, 0)$"
+            }
+          ]
+        },
+        {
+          "type": "group",
+          "name": "Icons",
+          "x": 0,
+          "y": 0,
+          "width": 400,
+          "height": 200,
+          "layoutMode": "free",
+          "children": [
+            {
+              "type": "path",
+              "x": 204,
+              "y": 14,
+              "width": 82,
+              "height": 82,
+              "viewportWidth": 200,
+              "viewportHeight": 200,
+              "pathData": "M 100.00 10.50 C 113.45 1.80 137.45 8.23 144.75 22.49 C 160.75 21.68 178.32 39.25 177.51 55.25 C 191.77 62.55 198.20 86.55 189.50 100.00 C 198.20 113.45 191.77 137.45 177.51 144.75 C 178.32 160.75 160.75 178.32 144.75 177.51 C 137.45 191.77 113.45 198.20 100.00 189.50 C 86.55 198.20 62.55 191.77 55.25 177.51 C 39.25 178.32 21.68 160.75 22.49 144.75 C 8.23 137.45 1.80 113.45 10.50 100.00 C 1.80 86.55 8.23 62.55 22.49 55.25 C 21.68 39.25 39.25 21.68 55.25 22.49 C 62.55 8.23 86.55 1.80 100.00 10.50 Z",
+              "fillColor": "#FF000000"
+            },
+            {
+              "type": "path",
+              "x": 231,
+              "y": 41,
+              "width": 28,
+              "height": 28,
+              "viewportWidth": 24,
+              "viewportHeight": 24,
+              "pathData": "M 12 5 L 12 19 M 5 12 L 19 12",
+              "strokeColor": "#FFFFFFFF",
+              "strokeWidth": 2.6,
+              "strokeCap": "round"
+            },
+            {
+              "type": "path",
+              "x": 332,
+              "y": 41,
+              "width": 28,
+              "height": 28,
+              "viewportWidth": 24,
+              "viewportHeight": 24,
+              "pathData": "M 5 12 L 19 12",
+              "strokeColor": "#FF000000",
+              "strokeWidth": 2.5,
+              "strokeCap": "round"
+            }
+          ]
+        },
+        {
+          "type": "group",
+          "name": "Date & Labels",
+          "x": 0,
+          "y": 0,
+          "width": 400,
+          "height": 200,
+          "layoutMode": "free",
+          "children": [
+            {
+              "type": "text",
+              "x": 252,
+              "y": 127,
+              "width": 62,
+              "height": 22,
+              "text": "{{ringer_mode}}",
+              "fontSize": 13,
+              "fontWeight": "bold",
+              "color": "#FF000000",
+              "align": "left",
+              "verticalAlign": "center",
+              "maxLines": 1
+            },
+            {
+              "type": "text",
+              "x": 320,
+              "y": 127,
+              "width": 52,
+              "height": 22,
+              "text": "{{volume_media}}",
+              "fontSize": 12,
+              "fontWeight": "bold",
+              "color": "#FF555555",
+              "align": "right",
+              "verticalAlign": "center",
+              "maxLines": 1
+            }
+          ]
+        }
+      ]
     }
   ],
   "touchZones": [
@@ -281,5 +347,32 @@
         "type": "toggle_ringer"
       }
     }
-  ]
+  ],
+  "palette": {
+    "name": "material-mono",
+    "active": {
+      "lowest": "#FFFFFFFF",
+      "low": "#FFF3F3F3",
+      "base": "#FFEEEEEE",
+      "high": "#FFE8E8E8",
+      "highest": "#FFE2E2E2",
+      "primary": "#FF000000",
+      "on_pri": "#FFFFFFFF",
+      "ink": "#FF000000",
+      "muted": "#FF555555",
+      "outline": "#FF727272"
+    },
+    "contrast": {
+      "lowest": "#FF0E0E0E",
+      "low": "#FF1B1B1B",
+      "base": "#FF1F1F1F",
+      "high": "#FF2A2A2A",
+      "highest": "#FF353535",
+      "primary": "#FFFFFFFF",
+      "on_pri": "#FF000000",
+      "ink": "#FFFFFFFF",
+      "muted": "#FFABABAB",
+      "outline": "#FF868686"
+    }
+  }
 }

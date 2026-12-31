@@ -51,7 +51,22 @@ class TestPackWidgetsGuardrails(unittest.TestCase):
         self.assertEqual(sample_card["layers"][0]["fillColor"], "#FFF3F3F3")
         # Transparent floating clocks sit directly on dark #0E0E0E wallpaper, so digits stay crisp white #FFFFFFFF
         floating_clock = json.loads((widgets_dir / "mm-4x2-editorial-clock" / "preset.json").read_text(encoding="utf-8"))
-        self.assertEqual(floating_clock["layers"][0]["fillColor"], "#FFFFFFFF")
+        self.assertEqual(floating_clock["layers"][0]["name"], "Content")
+        clock_digits = next(g for g in floating_clock["layers"][0]["children"] if g["name"] == "Clock Digits")
+        self.assertEqual(clock_digits["children"][0]["fillColor"], "#FFFFFFFF")
+        # Every preset ships active + contrast palette metadata for Widget Studio
+        for preset_path in sorted(widgets_dir.glob("*/preset.json")):
+            data = json.loads(preset_path.read_text(encoding="utf-8"))
+            self.assertIn("palette", data, f"Missing palette metadata in {preset_path}")
+            self.assertEqual(len(data["palette"]["active"]), 10)
+            self.assertEqual(len(data["palette"]["contrast"]), 10)
+            self.assertTrue(any(l.get("type") == "group" for l in data["layers"]), f"Expected group layers in {preset_path}")
+        # Full-bleed card backdrop must remain at root[0] for HyperOS edge-to-edge card fill
+        self.assertEqual(sample_card["layers"][0]["type"], "shape")
+        self.assertEqual(sample_card["layers"][1]["name"], "Content")
+        # Bauhaus clock groups cleanly into 3 semantic sub-groups
+        bauhaus = json.loads((widgets_dir / "mm-4x2-bauhaus-clock" / "preset.json").read_text(encoding="utf-8"))
+        self.assertEqual([g["name"] for g in bauhaus["layers"][0]["children"]], ["Clock Digits", "Accent & Dots", "Date & Labels"])
 
     def test_static_parity_constants(self) -> None:
         self.assertEqual(len(pw.VALID_ACTION_TYPES), 25)
@@ -97,16 +112,15 @@ class TestPackWidgetsGuardrails(unittest.TestCase):
                 gw.PaletteTheme(roles=gw.BUILT_IN_PALETTES["matte-sage"], author="Test", id_prefix="sg", mode="dark", wallpaper_mode="dark")
             )
         }
-        mosaic = sage_presets["sg-4x2-mosaic-clock"]["layers"]
-        self.assertEqual(mosaic[0]["color"], "#FFB2D4C0")     # primary sage date
-        self.assertEqual(mosaic[1]["fillColor"], "#FFEFF1F0") # ink cream digit
-        bauhaus = sage_presets["sg-4x2-bauhaus-clock"]["layers"]
-        self.assertEqual(bauhaus[0]["color"], "#FFB2D4C0")
-        editorial = sage_presets["sg-4x2-editorial-clock"]["layers"]
-        self.assertEqual(editorial[-1]["fillColor"], "#FFB2D4C0") # primary colon
-        day_strip = sage_presets["sg-2x2-day-strip-clock"]["layers"]
-        self.assertEqual(day_strip[2]["color"], "#FFEFF1F0")  # ink hero weekday
-        self.assertEqual(day_strip[3]["color"], "#FFB2D4C0")  # primary date line
+        def _subgroup(pid: str, name: str) -> list[dict]:
+            return next(g["children"] for g in sage_presets[pid]["layers"][0]["children"] if g["name"] == name)
+
+        self.assertEqual(_subgroup("sg-4x2-mosaic-clock", "Date & Labels")[0]["color"], "#FFB2D4C0")
+        self.assertEqual(_subgroup("sg-4x2-mosaic-clock", "Clock Digits")[0]["fillColor"], "#FFEFF1F0")
+        self.assertEqual(_subgroup("sg-4x2-bauhaus-clock", "Date & Labels")[0]["color"], "#FFB2D4C0")
+        self.assertEqual(_subgroup("sg-4x2-editorial-clock", "Accent & Dots")[0]["fillColor"], "#FFB2D4C0")
+        self.assertEqual(_subgroup("sg-2x2-day-strip-clock", "Date & Labels")[2]["color"], "#FFEFF1F0")
+        self.assertEqual(_subgroup("sg-2x2-day-strip-clock", "Date & Labels")[3]["color"], "#FFB2D4C0")
 
     def test_clock_format_validation(self) -> None:
         for ok_val in ("12h", "24h", None):

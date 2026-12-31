@@ -21,68 +21,123 @@
       "fillColor": "#FFF3F3F3"
     },
     {
-      "type": "text",
-      "x": 16,
-      "y": 15,
-      "width": 128,
-      "height": 16,
-      "text": "Ram · {{ram_used}}",
-      "fontSize": 10.5,
-      "fontWeight": "semibold",
-      "color": "#FF555555",
-      "align": "left",
-      "verticalAlign": "center",
-      "maxLines": 1,
-      "letterSpacing": 0.06,
-      "uppercase": true
-    },
-    {
-      "type": "text",
-      "x": 16,
-      "y": 33,
-      "width": 130,
-      "height": 22,
-      "text": "{{ram_used_gb}} / {{ram_total_gb}}",
-      "fontSize": 12.5,
-      "fontWeight": "bold",
-      "color": "#FF000000",
-      "align": "left",
-      "verticalAlign": "center",
-      "maxLines": 1
-    },
-    {
-      "type": "shape",
-      "shape": "circle",
-      "x": 148,
-      "y": 13,
-      "width": 36,
-      "height": 36,
-      "fillColor": "#FFE8E8E8"
-    },
-    {
-      "type": "path",
-      "x": 156,
-      "y": 21,
-      "width": 20,
-      "height": 20,
-      "viewportWidth": 24,
-      "viewportHeight": 24,
-      "pathData": "M 7 7 L 17 7 L 17 17 L 7 17 Z M 10 10 L 14 10 L 14 14 L 10 14 Z M 9.5 3 L 9.5 7 M 14.5 3 L 14.5 7 M 9.5 17 L 9.5 21 M 14.5 17 L 14.5 21 M 3 9.5 L 7 9.5 M 3 14.5 L 7 14.5 M 17 9.5 L 21 9.5 M 17 14.5 L 21 14.5",
-      "strokeColor": "#FF000000",
-      "strokeWidth": 1.7,
-      "strokeCap": "round"
-    },
-    {
-      "type": "shape",
-      "shape": "bar",
-      "x": 16,
-      "y": 68,
-      "width": 168,
-      "height": 16,
-      "cornerRadius": 8,
-      "fillColor": "#FF000000",
-      "trackColor": "#FFE2E2E2",
-      "progressToken": "{{ram_pct}}"
+      "type": "group",
+      "name": "Content",
+      "x": 0,
+      "y": 0,
+      "width": 200,
+      "height": 100,
+      "layoutMode": "free",
+      "children": [
+        {
+          "type": "group",
+          "name": "Tiles & Shapes",
+          "x": 0,
+          "y": 0,
+          "width": 200,
+          "height": 100,
+          "layoutMode": "free",
+          "children": [
+            {
+              "type": "shape",
+              "shape": "circle",
+              "x": 148,
+              "y": 13,
+              "width": 36,
+              "height": 36,
+              "fillColor": "#FFE8E8E8"
+            }
+          ]
+        },
+        {
+          "type": "group",
+          "name": "Meters & Bars",
+          "x": 0,
+          "y": 0,
+          "width": 200,
+          "height": 100,
+          "layoutMode": "free",
+          "children": [
+            {
+              "type": "shape",
+              "shape": "bar",
+              "x": 16,
+              "y": 68,
+              "width": 168,
+              "height": 16,
+              "cornerRadius": 8,
+              "fillColor": "#FF000000",
+              "trackColor": "#FFE2E2E2",
+              "progressToken": "{{ram_pct}}"
+            }
+          ]
+        },
+        {
+          "type": "group",
+          "name": "Icons",
+          "x": 0,
+          "y": 0,
+          "width": 200,
+          "height": 100,
+          "layoutMode": "free",
+          "children": [
+            {
+              "type": "path",
+              "x": 156,
+              "y": 21,
+              "width": 20,
+              "height": 20,
+              "viewportWidth": 24,
+              "viewportHeight": 24,
+              "pathData": "M 7 7 L 17 7 L 17 17 L 7 17 Z M 10 10 L 14 10 L 14 14 L 10 14 Z M 9.5 3 L 9.5 7 M 14.5 3 L 14.5 7 M 9.5 17 L 9.5 21 M 14.5 17 L 14.5 21 M 3 9.5 L 7 9.5 M 3 14.5 L 7 14.5 M 17 9.5 L 21 9.5 M 17 14.5 L 21 14.5",
+              "strokeColor": "#FF000000",
+              "strokeWidth": 1.7,
+              "strokeCap": "round"
+            }
+          ]
+        },
+        {
+          "type": "group",
+          "name": "Date & Labels",
+          "x": 0,
+          "y": 0,
+          "width": 200,
+          "height": 100,
+          "layoutMode": "free",
+          "children": [
+            {
+              "type": "text",
+              "x": 16,
+              "y": 15,
+              "width": 128,
+              "height": 16,
+              "text": "Ram · {{ram_used}}",
+              "fontSize": 10.5,
+              "fontWeight": "semibold",
+              "color": "#FF555555",
+              "align": "left",
+              "verticalAlign": "center",
+              "maxLines": 1,
+              "letterSpacing": 0.06,
+              "uppercase": true
+            },
+            {
+              "type": "text",
+              "x": 16,
+              "y": 33,
+              "width": 130,
+              "height": 22,
+              "text": "{{ram_used_gb}} / {{ram_total_gb}}",
+              "fontSize": 12.5,
+              "fontWeight": "bold",
+              "color": "#FF000000",
+              "align": "left",
+              "verticalAlign": "center",
+              "maxLines": 1
+            }
+          ]
+        }
+      ]
     }
   ],
   "touchZones": [
@@ -96,5 +151,32 @@
         "type": "refresh"
       }
     }
-  ]
+  ],
+  "palette": {
+    "name": "material-mono",
+    "active": {
+      "lowest": "#FFFFFFFF",
+      "low": "#FFF3F3F3",
+      "base": "#FFEEEEEE",
+      "high": "#FFE8E8E8",
+      "highest": "#FFE2E2E2",
+      "primary": "#FF000000",
+      "on_pri": "#FFFFFFFF",
+      "ink": "#FF000000",
+      "muted": "#FF555555",
+      "outline": "#FF727272"
+    },
+    "contrast": {
+      "lowest": "#FF0E0E0E",
+      "low": "#FF1B1B1B",
+      "base": "#FF1F1F1F",
+      "high": "#FF2A2A2A",
+      "highest": "#FF353535",
+      "primary": "#FFFFFFFF",
+      "on_pri": "#FF000000",
+      "ink": "#FFFFFFFF",
+      "muted": "#FFABABAB",
+      "outline": "#FF868686"
+    }
+  }
 }

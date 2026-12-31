@@ -841,6 +841,23 @@ def validate_preset_bytes(
     if "defaultTapAction" in data and data["defaultTapAction"] is not None:
         _validate_action(data["defaultTapAction"], f"{label}: defaultTapAction", result)
 
+    if "palette" in data and data["palette"] is not None:
+        pal = data["palette"]
+        if not isinstance(pal, dict):
+            result.errors.append(f"{label}: palette must be an object")
+        else:
+            if "name" in pal and pal["name"] is not None and not isinstance(pal["name"], str):
+                result.errors.append(f"{label}: palette.name must be a string")
+            for section in ("active", "contrast"):
+                if section in pal and pal[section] is not None:
+                    sec = pal[section]
+                    if not isinstance(sec, dict):
+                        result.errors.append(f"{label}: palette.{section} must be an object")
+                    else:
+                        for role_k, role_v in sec.items():
+                            if not isinstance(role_k, str) or not isinstance(role_v, str) or not HEX_COLOR_RE.match(role_v.strip()):
+                                result.errors.append(f"{label}: palette.{section}.{role_k} must be a valid #RRGGBB/#AARRGGBB hex")
+
     canvas = data.get("canvas")
     if not isinstance(canvas, dict):
         result.errors.append(f"{label}: 'canvas' must be an object")

@@ -11,55 +11,66 @@
   },
   "layers": [
     {
-      "type": "shape",
-      "shape": "circle",
+      "type": "group",
+      "name": "Tiles & Shapes",
       "x": 0,
       "y": 0,
       "width": 200,
       "height": 200,
-      "fillColor": "#FFF3F3F3"
-    },
-    {
-      "type": "shape",
-      "shape": "pill",
-      "x": 93,
-      "y": 28,
-      "width": 14,
-      "height": 82,
-      "fillColor": "#FF555555",
-      "rotation": "{{minute_angle}}",
-      "pivotX": 0.5,
-      "pivotY": 0.878
-    },
-    {
-      "type": "shape",
-      "shape": "pill",
-      "x": 92,
-      "y": 46,
-      "width": 16,
-      "height": 64,
-      "fillColor": "#FF000000",
-      "rotation": "{{hour_angle}}",
-      "pivotX": 0.5,
-      "pivotY": 0.84375
-    },
-    {
-      "type": "shape",
-      "shape": "circle",
-      "x": 85,
-      "y": 85,
-      "width": 30,
-      "height": 30,
-      "fillColor": "#FF000000"
-    },
-    {
-      "type": "shape",
-      "shape": "circle",
-      "x": 94,
-      "y": 94,
-      "width": 12,
-      "height": 12,
-      "fillColor": "#FFF3F3F3"
+      "layoutMode": "free",
+      "children": [
+        {
+          "type": "shape",
+          "shape": "circle",
+          "x": 0,
+          "y": 0,
+          "width": 200,
+          "height": 200,
+          "fillColor": "#FFF3F3F3"
+        },
+        {
+          "type": "shape",
+          "shape": "pill",
+          "x": 93,
+          "y": 28,
+          "width": 14,
+          "height": 82,
+          "fillColor": "#FF555555",
+          "rotation": "{{minute_angle}}",
+          "pivotX": 0.5,
+          "pivotY": 0.878
+        },
+        {
+          "type": "shape",
+          "shape": "pill",
+          "x": 92,
+          "y": 46,
+          "width": 16,
+          "height": 64,
+          "fillColor": "#FF000000",
+          "rotation": "{{hour_angle}}",
+          "pivotX": 0.5,
+          "pivotY": 0.84375
+        },
+        {
+          "type": "shape",
+          "shape": "circle",
+          "x": 85,
+          "y": 85,
+          "width": 30,
+          "height": 30,
+          "fillColor": "#FF000000"
+        },
+        {
+          "type": "shape",
+          "shape": "circle",
+          "x": 94,
+          "y": 94,
+          "width": 12,
+          "height": 12,
+          "fillColor": "#FFF3F3F3"
+        }
+      ]
     }
   ],
   "touchZones": [
@@ -74,5 +85,32 @@
         "uri": "aether://clock"
       }
     }
-  ]
+  ],
+  "palette": {
+    "name": "material-mono",
+    "active": {
+      "lowest": "#FFFFFFFF",
+      "low": "#FFF3F3F3",
+      "base": "#FFEEEEEE",
+      "high": "#FFE8E8E8",
+      "highest": "#FFE2E2E2",
+      "primary": "#FF000000",
+      "on_pri": "#FFFFFFFF",
+      "ink": "#FF000000",
+      "muted": "#FF555555",
+      "outline": "#FF727272"
+    },
+    "contrast": {
+      "lowest": "#FF0E0E0E",
+      "low": "#FF1B1B1B",
+      "base": "#FF1F1F1F",
+      "high": "#FF2A2A2A",
+      "highest": "#FF353535",
+      "primary": "#FFFFFFFF",
+      "on_pri": "#FF000000",
+      "ink": "#FFFFFFFF",
+      "muted": "#FFABABAB",
+      "outline": "#FF868686"
+    }
+  }
 }

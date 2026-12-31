@@ -21,55 +21,99 @@
       "fillColor": "#FFF3F3F3"
     },
     {
-      "type": "shape",
-      "shape": "circle",
-      "x": 12,
-      "y": 12,
-      "width": 76,
-      "height": 76,
-      "fillColor": "#FFE8E8E8"
-    },
-    {
-      "type": "path",
-      "x": 32,
-      "y": 32,
-      "width": 36,
-      "height": 36,
-      "viewportWidth": 24,
-      "viewportHeight": 24,
-      "pathData": "M 12 2 A 10 10 0 1 0 12 22 A 10 10 0 1 0 12 2 Z M 12 7 L 12 12 L 15.8 14.2",
-      "strokeColor": "#FF000000",
-      "strokeWidth": 2.2,
-      "strokeCap": "round"
-    },
-    {
-      "type": "text",
-      "x": 98,
-      "y": 22,
-      "width": 86,
-      "height": 38,
-      "text": "{{time:HH:mm}}",
-      "fontSize": 26,
-      "fontWeight": "bold",
-      "color": "#FF000000",
-      "align": "left",
-      "verticalAlign": "center",
-      "maxLines": 1
-    },
-    {
-      "type": "text",
-      "x": 98,
-      "y": 56,
-      "width": 86,
-      "height": 20,
-      "text": "{{date:EEE, MMM d}}",
-      "fontSize": 11.5,
-      "fontWeight": "medium",
-      "color": "#FF555555",
-      "align": "left",
-      "verticalAlign": "center",
-      "maxLines": 1,
-      "letterSpacing": 0.02
+      "type": "group",
+      "name": "Content",
+      "x": 0,
+      "y": 0,
+      "width": 200,
+      "height": 100,
+      "layoutMode": "free",
+      "children": [
+        {
+          "type": "group",
+          "name": "Tiles & Shapes",
+          "x": 0,
+          "y": 0,
+          "width": 200,
+          "height": 100,
+          "layoutMode": "free",
+          "children": [
+            {
+              "type": "shape",
+              "shape": "circle",
+              "x": 12,
+              "y": 12,
+              "width": 76,
+              "height": 76,
+              "fillColor": "#FFE8E8E8"
+            }
+          ]
+        },
+        {
+          "type": "group",
+          "name": "Icons",
+          "x": 0,
+          "y": 0,
+          "width": 200,
+          "height": 100,
+          "layoutMode": "free",
+          "children": [
+            {
+              "type": "path",
+              "x": 32,
+              "y": 32,
+              "width": 36,
+              "height": 36,
+              "viewportWidth": 24,
+              "viewportHeight": 24,
+              "pathData": "M 12 2 A 10 10 0 1 0 12 22 A 10 10 0 1 0 12 2 Z M 12 7 L 12 12 L 15.8 14.2",
+              "strokeColor": "#FF000000",
+              "strokeWidth": 2.2,
+              "strokeCap": "round"
+            }
+          ]
+        },
+        {
+          "type": "group",
+          "name": "Date & Labels",
+          "x": 0,
+          "y": 0,
+          "width": 200,
+          "height": 100,
+          "layoutMode": "free",
+          "children": [
+            {
+              "type": "text",
+              "x": 98,
+              "y": 22,
+              "width": 86,
+              "height": 38,
+              "text": "{{time:HH:mm}}",
+              "fontSize": 26,
+              "fontWeight": "bold",
+              "color": "#FF000000",
+              "align": "left",
+              "verticalAlign": "center",
+              "maxLines": 1
+            },
+            {
+              "type": "text",
+              "x": 98,
+              "y": 56,
+              "width": 86,
+              "height": 20,
+              "text": "{{date:EEE, MMM d}}",
+              "fontSize": 11.5,
+              "fontWeight": "medium",
+              "color": "#FF555555",
+              "align": "left",
+              "verticalAlign": "center",
+              "maxLines": 1,
+              "letterSpacing": 0.02
+            }
+          ]
+        }
+      ]
     }
   ],
   "touchZones": [
@@ -84,5 +128,32 @@
         "uri": "aether://clock"
       }
     }
-  ]
+  ],
+  "palette": {
+    "name": "material-mono",
+    "active": {
+      "lowest": "#FFFFFFFF",
+      "low": "#FFF3F3F3",
+      "base": "#FFEEEEEE",
+      "high": "#FFE8E8E8",
+      "highest": "#FFE2E2E2",
+      "primary": "#FF000000",
+      "on_pri": "#FFFFFFFF",
+      "ink": "#FF000000",
+      "muted": "#FF555555",
+      "outline": "#FF727272"
+    },
+    "contrast": {
+      "lowest": "#FF0E0E0E",
+      "low": "#FF1B1B1B",
+      "base": "#FF1F1F1F",
+      "high": "#FF2A2A2A",
+      "highest": "#FF353535",
+      "primary": "#FFFFFFFF",
+      "on_pri": "#FF000000",
+      "ink": "#FFFFFFFF",
+      "muted": "#FFABABAB",
+      "outline": "#FF868686"
+    }
+  }
 }

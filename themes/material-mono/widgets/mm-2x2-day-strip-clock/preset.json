@@ -11,152 +11,185 @@
   },
   "layers": [
     {
-      "type": "text",
-      "x": 10,
-      "y": 6,
-      "width": 180,
-      "height": 20,
-      "text": "{{greeting}}",
-      "fontSize": 13.5,
-      "fontWeight": "semibold",
-      "color": "#FFABABAB",
-      "align": "left",
-      "verticalAlign": "center",
-      "maxLines": 1
-    },
-    {
-      "type": "text",
-      "x": 10,
-      "y": 27,
-      "width": 180,
-      "height": 25,
-      "text": "{{time:HH:mm}}",
-      "fontSize": 17.5,
-      "fontWeight": "bold",
-      "color": "#FFABABAB",
-      "align": "left",
-      "verticalAlign": "center",
-      "maxLines": 1
-    },
-    {
-      "type": "text",
-      "x": 8,
-      "y": 49,
-      "width": 184,
-      "height": 72,
-      "text": "{{date:EEE}}.",
-      "fontSize": 50,
-      "fontWeight": "black",
-      "color": "#FFFFFFFF",
-      "align": "left",
-      "verticalAlign": "center",
-      "maxLines": 1
-    },
-    {
-      "type": "text",
-      "x": 10,
-      "y": 121,
-      "width": 180,
-      "height": 22,
-      "text": "{{date:MMMM, yyyy}}",
-      "fontSize": 14.5,
-      "fontWeight": "semibold",
-      "color": "#FFFFFFFF",
-      "align": "left",
-      "verticalAlign": "center",
-      "maxLines": 1
-    },
-    {
-      "type": "shape",
-      "shape": "circle",
-      "x": 8,
-      "y": 151,
-      "width": 42,
-      "height": 42,
-      "fillColor": "#FFE8E8E8"
-    },
-    {
-      "type": "text",
-      "x": 8,
-      "y": 160,
-      "width": 42,
-      "height": 24,
-      "text": "$if({{day_num}}>1,{{day_num}}-1,if({{month_num}}=3&&(({{year}}%4=0&&{{year}}%100!=0)||{{year}}%400=0),29,{{month_num}}=3,28,{{month_num}}=5||{{month_num}}=7||{{month_num}}=10||{{month_num}}=12,30,31))$",
-      "fontSize": 15.5,
-      "fontWeight": "bold",
-      "color": "#FF000000",
-      "align": "center",
-      "verticalAlign": "center",
-      "maxLines": 1
-    },
-    {
-      "type": "shape",
-      "shape": "circle",
-      "x": 55,
-      "y": 151,
-      "width": 42,
-      "height": 42,
-      "fillColor": "#FF000000"
-    },
-    {
-      "type": "text",
-      "x": 55,
-      "y": 160,
-      "width": 42,
-      "height": 24,
-      "text": "{{date:d}}",
-      "fontSize": 15.5,
-      "fontWeight": "bold",
-      "color": "#FFFFFFFF",
-      "align": "center",
-      "verticalAlign": "center",
-      "maxLines": 1
-    },
-    {
-      "type": "shape",
-      "shape": "circle",
-      "x": 102,
-      "y": 151,
-      "width": 42,
-      "height": 42,
-      "fillColor": "#FFE8E8E8"
-    },
-    {
-      "type": "text",
-      "x": 102,
-      "y": 160,
-      "width": 42,
-      "height": 24,
-      "text": "$if({{day_num}}+1<=if({{month_num}}=2&&(({{year}}%4=0&&{{year}}%100!=0)||{{year}}%400=0),29,{{month_num}}=2,28,{{month_num}}=4||{{month_num}}=6||{{month_num}}=9||{{month_num}}=11,30,31),{{day_num}}+1,1)$",
-      "fontSize": 15.5,
-      "fontWeight": "bold",
-      "color": "#FF000000",
-      "align": "center",
-      "verticalAlign": "center",
-      "maxLines": 1
-    },
-    {
-      "type": "shape",
-      "shape": "circle",
-      "x": 149,
-      "y": 151,
-      "width": 42,
-      "height": 42,
-      "fillColor": "#FFE8E8E8"
-    },
-    {
-      "type": "text",
-      "x": 149,
-      "y": 160,
-      "width": 42,
-      "height": 24,
-      "text": "$if({{day_num}}+2<=if({{month_num}}=2&&(({{year}}%4=0&&{{year}}%100!=0)||{{year}}%400=0),29,{{month_num}}=2,28,{{month_num}}=4||{{month_num}}=6||{{month_num}}=9||{{month_num}}=11,30,31),{{day_num}}+2,{{day_num}}+2-if({{month_num}}=2&&(({{year}}%4=0&&{{year}}%100!=0)||{{year}}%400=0),29,{{month_num}}=2,28,{{month_num}}=4||{{month_num}}=6||{{month_num}}=9||{{month_num}}=11,30,31))$",
-      "fontSize": 15.5,
-      "fontWeight": "bold",
-      "color": "#FF000000",
-      "align": "center",
-      "verticalAlign": "center",
-      "maxLines": 1
+      "type": "group",
+      "name": "Content",
+      "x": 0,
+      "y": 0,
+      "width": 200,
+      "height": 200,
+      "layoutMode": "free",
+      "children": [
+        {
+          "type": "group",
+          "name": "Tiles & Shapes",
+          "x": 0,
+          "y": 0,
+          "width": 200,
+          "height": 200,
+          "layoutMode": "free",
+          "children": [
+            {
+              "type": "shape",
+              "shape": "circle",
+              "x": 8,
+              "y": 151,
+              "width": 42,
+              "height": 42,
+              "fillColor": "#FFE8E8E8"
+            },
+            {
+              "type": "shape",
+              "shape": "circle",
+              "x": 55,
+              "y": 151,
+              "width": 42,
+              "height": 42,
+              "fillColor": "#FF000000"
+            },
+            {
+              "type": "shape",
+              "shape": "circle",
+              "x": 102,
+              "y": 151,
+              "width": 42,
+              "height": 42,
+              "fillColor": "#FFE8E8E8"
+            },
+            {
+              "type": "shape",
+              "shape": "circle",
+              "x": 149,
+              "y": 151,
+              "width": 42,
+              "height": 42,
+              "fillColor": "#FFE8E8E8"
+            }
+          ]
+        },
+        {
+          "type": "group",
+          "name": "Date & Labels",
+          "x": 0,
+          "y": 0,
+          "width": 200,
+          "height": 200,
+          "layoutMode": "free",
+          "children": [
+            {
+              "type": "text",
+              "x": 10,
+              "y": 6,
+              "width": 180,
+              "height": 20,
+              "text": "{{greeting}}",
+              "fontSize": 13.5,
+              "fontWeight": "semibold",
+              "color": "#FFABABAB",
+              "align": "left",
+              "verticalAlign": "center",
+              "maxLines": 1
+            },
+            {
+              "type": "text",
+              "x": 10,
+              "y": 27,
+              "width": 180,
+              "height": 25,
+              "text": "{{time:HH:mm}}",
+              "fontSize": 17.5,
+              "fontWeight": "bold",
+              "color": "#FFABABAB",
+              "align": "left",
+              "verticalAlign": "center",
+              "maxLines": 1
+            },
+            {
+              "type": "text",
+              "x": 8,
+              "y": 49,
+              "width": 184,
+              "height": 72,
+              "text": "{{date:EEE}}.",
+              "fontSize": 50,
+              "fontWeight": "black",
+              "color": "#FFFFFFFF",
+              "align": "left",
+              "verticalAlign": "center",
+              "maxLines": 1
+            },
+            {
+              "type": "text",
+              "x": 10,
+              "y": 121,
+              "width": 180,
+              "height": 22,
+              "text": "{{date:MMMM, yyyy}}",
+              "fontSize": 14.5,
+              "fontWeight": "semibold",
+              "color": "#FFFFFFFF",
+              "align": "left",
+              "verticalAlign": "center",
+              "maxLines": 1
+            },
+            {
+              "type": "text",
+              "x": 8,
+              "y": 160,
+              "width": 42,
+              "height": 24,
+              "text": "$if({{day_num}}>1,{{day_num}}-1,if({{month_num}}=3&&(({{year}}%4=0&&{{year}}%100!=0)||{{year}}%400=0),29,{{month_num}}=3,28,{{month_num}}=5||{{month_num}}=7||{{month_num}}=10||{{month_num}}=12,30,31))$",
+              "fontSize": 15.5,
+              "fontWeight": "bold",
+              "color": "#FF000000",
+              "align": "center",
+              "verticalAlign": "center",
+              "maxLines": 1
+            },
+            {
+              "type": "text",
+              "x": 55,
+              "y": 160,
+              "width": 42,
+              "height": 24,
+              "text": "{{date:d}}",
+              "fontSize": 15.5,
+              "fontWeight": "bold",
+              "color": "#FFFFFFFF",
+              "align": "center",
+              "verticalAlign": "center",
+              "maxLines": 1
+            },
+            {
+              "type": "text",
+              "x": 102,
+              "y": 160,
+              "width": 42,
+              "height": 24,
+              "text": "$if({{day_num}}+1<=if({{month_num}}=2&&(({{year}}%4=0&&{{year}}%100!=0)||{{year}}%400=0),29,{{month_num}}=2,28,{{month_num}}=4||{{month_num}}=6||{{month_num}}=9||{{month_num}}=11,30,31),{{day_num}}+1,1)$",
+              "fontSize": 15.5,
+              "fontWeight": "bold",
+              "color": "#FF000000",
+              "align": "center",
+              "verticalAlign": "center",
+              "maxLines": 1
+            },
+            {
+              "type": "text",
+              "x": 149,
+              "y": 160,
+              "width": 42,
+              "height": 24,
+              "text": "$if({{day_num}}+2<=if({{month_num}}=2&&(({{year}}%4=0&&{{year}}%100!=0)||{{year}}%400=0),29,{{month_num}}=2,28,{{month_num}}=4||{{month_num}}=6||{{month_num}}=9||{{month_num}}=11,30,31),{{day_num}}+2,{{day_num}}+2-if({{month_num}}=2&&(({{year}}%4=0&&{{year}}%100!=0)||{{year}}%400=0),29,{{month_num}}=2,28,{{month_num}}=4||{{month_num}}=6||{{month_num}}=9||{{month_num}}=11,30,31))$",
+              "fontSize": 15.5,
+              "fontWeight": "bold",
+              "color": "#FF000000",
+              "align": "center",
+              "verticalAlign": "center",
+              "maxLines": 1
+            }
+          ]
+        }
+      ]
     }
   ],
   "touchZones": [
@@ -182,5 +215,32 @@
         "uri": "aether://calendar"
       }
     }
-  ]
+  ],
+  "palette": {
+    "name": "material-mono",
+    "active": {
+      "lowest": "#FFFFFFFF",
+      "low": "#FFF3F3F3",
+      "base": "#FFEEEEEE",
+      "high": "#FFE8E8E8",
+      "highest": "#FFE2E2E2",
+      "primary": "#FF000000",
+      "on_pri": "#FFFFFFFF",
+      "ink": "#FF000000",
+      "muted": "#FF555555",
+      "outline": "#FF727272"
+    },
+    "contrast": {
+      "lowest": "#FF0E0E0E",
+      "low": "#FF1B1B1B",
+      "base": "#FF1F1F1F",
+      "high": "#FF2A2A2A",
+      "highest": "#FF353535",
+      "primary": "#FFFFFFFF",
+      "on_pri": "#FF000000",
+      "ink": "#FFFFFFFF",
+      "muted": "#FFABABAB",
+      "outline": "#FF868686"
+    }
+  }
 }

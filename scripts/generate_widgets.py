@@ -500,6 +500,7 @@ class PaletteTheme:
     id_prefix: str = "mm"
     mode: str = "dark"
     wallpaper_mode: str = "dark"
+    palette_name: str | None = None
 
     @property
     def _idx(self) -> int:
@@ -508,10 +509,22 @@ class PaletteTheme:
         return 0 if self.mode == "dark" else 1
 
     @property
+    def _contrast_idx(self) -> int:
+        return 1 - self._idx
+
+    @property
     def _wp_idx(self) -> int:
         if self.wallpaper_mode not in ("dark", "light"):
             raise ValueError(f"Unsupported wallpaper mode '{self.wallpaper_mode}' (expected 'dark' or 'light')")
         return 0 if self.wallpaper_mode == "dark" else 1
+
+    def export_palette_metadata(self) -> dict[str, Any]:
+        """Return active + opposite-polarity 10-role M3 palette metadata for Widget Studio."""
+        return {
+            "name": self.palette_name or self.id_prefix,
+            "active": {r: self.roles[r][self._idx] for r in PALETTE_ROLES},
+            "contrast": {r: self.roles[r][self._contrast_idx] for r in PALETTE_ROLES},
+        }
 
     def pick(self, role: str) -> str:
         return self.roles[role][self._idx]
@@ -2488,7 +2501,212 @@ def build_all_42(p: PaletteTheme) -> list[dict[str, Any]]:
         ],
     })
 
+    palette_meta = p.export_palette_metadata()
+    for preset in presets:
+        preset["palette"] = {
+            "name": palette_meta["name"],
+            "active": dict(palette_meta["active"]),
+            "contrast": dict(palette_meta["contrast"]),
+        }
+        preset["layers"] = organize_layers_into_groups(preset)
+
     return presets
+
+
+def _is_full_bleed_rect_backdrop(layer: dict[str, Any], cw: float, ch: float) -> bool:
+    if layer.get("type") != "shape" or layer.get("shape") != "rect":
+        return False
+    if layer.get("maskMode", "none") != "none":
+        return False
+    if float(layer.get("strokeWidth", 0) or 0) > 0:
+        return False
+    return (
+        float(layer.get("x", 0) or 0) <= 4.0
+        and float(layer.get("y", 0) or 0) <= 4.0
+        and float(layer.get("width", 0) or 0) >= cw - 8.0
+        and float(layer.get("height", 0) or 0) >= ch - 8.0
+    )
+
+
+def _split_atomic_layer_units(layers: list[dict[str, Any]]) -> list[list[dict[str, Any]]]:
+    """Keep clip_next mask layers paired with their immediately following target layer."""
+    units: list[list[dict[str, Any]]] = []
+    i = 0
+    while i < len(layers):
+        cur = layers[i]
+        if cur.get("maskMode") == "clip_next" and i + 1 < len(layers):
+            units.append([cur, layers[i + 1]])
+            i += 2
+        else:
+            units.append([cur])
+            i += 1
+    return units
+
+
+def _classify_atomic_unit(unit: list[dict[str, Any]], preset_id: str) -> str:
+    raw = json.dumps(unit, ensure_ascii=False)
+    if any(l.get("type") == "image" for l in unit):
+        return "Media Art"
+    if any(k in raw for k in ("nc(", "si(ringer)", "bi(charging)")):
+        return "Controls & Toggles"
+    if any(l.get("type") == "shape" and l.get("shape") in ("bar", "arc") for l in unit):
+        return "Meters & Bars"
+    if "4x2-bauhaus-clock" in preset_id and len(unit) == 1 and unit[0].get("type") == "path":
+        # Bauhaus dots use a dedicated accent color distinct from digit bodies
+        if unit[0].get("fillType") != "evenOdd":
+            return "Accent & Dots"
+        return "Clock Digits"
+    if any(
+        l.get("type") == "path"
+        and any(tok in str(l.get("visibleWhen", "")) for tok in ("hour_d", "min_d"))
+        for l in unit
+    ):
+        return "Clock Digits"
+    if "4x2-editorial-clock" in preset_id and len(unit) == 1 and unit[0].get("type") == "shape":
+        return "Accent & Dots"
+    if any(l.get("type") == "path" for l in unit):
+        return "Icons"
+    if any(l.get("type") == "text" for l in unit):
+        return "Date & Labels"
+    return "Tiles & Shapes"
+
+
+def _make_group(name: str, cw: float, ch: float, children: list[dict[str, Any]]) -> dict[str, Any]:
+    return {
+        "type": "group",
+        "name": name,
+        "x": 0,
+        "y": 0,
+        "width": cw,
+        "height": ch,
+        "layoutMode": "free",
+        "children": children,
+    }
+
+
+def _unit_bbox(unit: list[dict[str, Any]]) -> tuple[float, float, float, float]:
+    xs1 = [float(l.get("x", 0) or 0) for l in unit]
+    ys1 = [float(l.get("y", 0) or 0) for l in unit]
+    xs2 = [float(l.get("x", 0) or 0) + float(l.get("width", 0) or 0) for l in unit]
+    ys2 = [float(l.get("y", 0) or 0) + float(l.get("height", 0) or 0) for l in unit]
+    return (min(xs1), min(ys1), max(xs2), max(ys2))
+
+
+def _boxes_overlap(a: tuple[float, float, float, float], b: tuple[float, float, float, float]) -> bool:
+    return a[0] < b[2] - 0.5 and a[2] > b[0] + 0.5 and a[1] < b[3] - 0.5 and a[3] > b[1] + 0.5
+
+
+_CAT_Z_ORDER: dict[str, int] = {
+    "Tiles & Shapes": 0,
+    "Media Art": 1,
+    "Meters & Bars": 2,
+    "Clock Digits": 3,
+    "Accent & Dots": 4,
+    "Controls & Toggles": 5,
+    "Icons": 6,
+    "Date & Labels": 7,
+}
+
+
+def _exclusive_vis_pair(a: list[dict[str, Any]], b: list[dict[str, Any]]) -> bool:
+    """Return True if two single-layer units are gated by different values of the same token."""
+    if len(a) != 1 or len(b) != 1:
+        return False
+    va = str(a[0].get("visibleWhen") or "")
+    vb = str(b[0].get("visibleWhen") or "")
+    if not va or not vb:
+        return False
+    ma = re.fullmatch(r"\$if\(\{\{([a-z0-9_]+)\}\}=(-?\d+),1,0\)\$", va.replace(" ", ""))
+    mb = re.fullmatch(r"\$if\(\{\{([a-z0-9_]+)\}\}=(-?\d+),1,0\)\$", vb.replace(" ", ""))
+    return bool(ma and mb and ma.group(1) == mb.group(1) and ma.group(2) != mb.group(2))
+
+
+def _check_order_safe(
+    indexed: list[tuple[int, str, list[dict[str, Any]], tuple[float, float, float, float]]],
+    ordered: list[tuple[int, str, list[dict[str, Any]], tuple[float, float, float, float]]],
+) -> bool:
+    for pos_i in range(len(ordered)):
+        oi, _, ui, bi = ordered[pos_i]
+        for pos_j in range(pos_i + 1, len(ordered)):
+            oj, _, uj, bj = ordered[pos_j]
+            if oi > oj and _boxes_overlap(bi, bj) and not _exclusive_vis_pair(ui, uj):
+                return False
+    return True
+
+
+def _merge_safe_category_order(
+    classified: list[tuple[str, list[dict[str, Any]]]]
+) -> list[tuple[str, list[dict[str, Any]]]] | None:
+    """Try clean semantic category buckets using natural z-order or first-seen order."""
+    indexed = [(idx, cat, unit, _unit_bbox(unit)) for idx, (cat, unit) in enumerate(classified)]
+    # 1) Try natural visual stack order (Tiles/Shapes behind Icons & Labels, Digits behind Accent & Dots)
+    z_cats = sorted({cat for _, cat, _, _ in indexed}, key=lambda c: _CAT_Z_ORDER.get(c, 50))
+    z_ordered = [item for cat in z_cats for item in indexed if item[1] == cat]
+    if _check_order_safe(indexed, z_ordered):
+        return [(cat, unit) for _, cat, unit, _ in z_ordered]
+    # 2) Try first-seen category order
+    seen_cats: list[str] = []
+    for _, cat, _, _ in indexed:
+        if cat not in seen_cats:
+            seen_cats.append(cat)
+    seen_ordered = [item for cat in seen_cats for item in indexed if item[1] == cat]
+    if _check_order_safe(indexed, seen_ordered):
+        return [(cat, unit) for _, cat, unit, _ in seen_ordered]
+    return None
+
+
+def organize_layers_into_groups(preset: dict[str, Any]) -> list[dict[str, Any]]:
+    """Wrap widget layers in a z-order-safe hierarchy while keeping full-bleed rect backdrop at root[0]."""
+    layers = preset.get("layers", [])
+    if not layers or any(l.get("type") == "group" for l in layers):
+        return layers
+    cw = preset["canvas"]["width"]
+    ch = preset["canvas"]["height"]
+    pid = str(preset.get("id", ""))
+
+    backdrop: list[dict[str, Any]] = []
+    body = layers
+    if _is_full_bleed_rect_backdrop(layers[0], float(cw), float(ch)):
+        backdrop = [layers[0]]
+        body = layers[1:]
+
+    if not body:
+        return layers
+
+    units = _split_atomic_layer_units(body)
+    classified = [(_classify_atomic_unit(u, pid), u) for u in units]
+
+    subgroups: list[dict[str, Any]] = []
+    merged = _merge_safe_category_order(classified)
+    if merged is not None:
+        buckets: dict[str, list[dict[str, Any]]] = {}
+        for cat, unit in merged:
+            buckets.setdefault(cat, []).extend(unit)
+        for cat, items in buckets.items():
+            subgroups.append(_make_group(cat, cw, ch, items))
+    else:
+        # Preserve strict z-order by grouping contiguous runs of identical semantic roles
+        cur_cat: str | None = None
+        cur_items: list[dict[str, Any]] = []
+        run_counts: Counter[str] = Counter()
+        for cat, unit in classified:
+            if cat != cur_cat:
+                if cur_cat is not None and cur_items:
+                    run_counts[cur_cat] += 1
+                    label = cur_cat if run_counts[cur_cat] == 1 else f"{cur_cat} {run_counts[cur_cat]}"
+                    subgroups.append(_make_group(label, cw, ch, cur_items))
+                cur_cat = cat
+                cur_items = list(unit)
+            else:
+                cur_items.extend(unit)
+        if cur_cat is not None and cur_items:
+            run_counts[cur_cat] += 1
+            label = cur_cat if run_counts[cur_cat] == 1 else f"{cur_cat} {run_counts[cur_cat]}"
+            subgroups.append(_make_group(label, cw, ch, cur_items))
+
+    if len(subgroups) == 1:
+        return backdrop + subgroups
+    return backdrop + [_make_group("Content", cw, ch, subgroups)]
 
 
 build_all_20 = build_all_42
@@ -2556,21 +2774,28 @@ def audit_presets(presets: list[dict[str, Any]]) -> None:
                 errors.append(f"{pid}: touchZone {tz['id']} too small ({tz['width']}x{tz['height']})")
             _audit_action(tz.get("action"), f"touchZone[{tz['id']}].action")
 
-        for i, layer in enumerate(data.get("layers", [])):
-            _audit_action(layer.get("onTap"), f"layers[{i}].onTap")
-            lt = layer.get("type")
-            if lt == "shape" and layer.get("shape") == "rect":
-                if layer.get("strokeWidth", 0) > 0 and layer.get("width", 0) >= cw - 4 and layer.get("height", 0) >= ch - 4:
-                    errors.append(f"{pid}: outer stroked border rect at layers[{i}]")
-            if lt == "path":
-                pd = str(layer.get("pathData", ""))
-                bad_cmds = sorted({ch for ch in re.findall(r"[A-Za-z]", pd) if ch not in {"M", "L", "C", "A", "Z"}})
-                if bad_cmds:
-                    errors.append(f"{pid}: path layers[{i}] uses unsupported SVG commands {bad_cmds} (strictly M/L/C/A/Z)")
-            if lt == "text":
-                txt_val = str(layer.get("text", ""))
-                if re.search(r"\{\{weather[^}]*_icon\}\}", txt_val):
-                    errors.append(f"{pid}: raw weather icon emoji text '{txt_val}' at layers[{i}]")
+        def _audit_layers(layer_list: list[dict[str, Any]], prefix: str) -> None:
+            for i, layer in enumerate(layer_list):
+                ctx = f"{prefix}[{i}]"
+                _audit_action(layer.get("onTap"), f"{ctx}.onTap")
+                lt = layer.get("type")
+                if lt == "group":
+                    _audit_layers(layer.get("children", []), f"{ctx}.children")
+                    continue
+                if lt == "shape" and layer.get("shape") == "rect":
+                    if layer.get("strokeWidth", 0) > 0 and layer.get("width", 0) >= cw - 4 and layer.get("height", 0) >= ch - 4:
+                        errors.append(f"{pid}: outer stroked border rect at {ctx}")
+                if lt == "path":
+                    pd = str(layer.get("pathData", ""))
+                    bad_cmds = sorted({ch for ch in re.findall(r"[A-Za-z]", pd) if ch not in {"M", "L", "C", "A", "Z"}})
+                    if bad_cmds:
+                        errors.append(f"{pid}: path {ctx} uses unsupported SVG commands {bad_cmds} (strictly M/L/C/A/Z)")
+                if lt == "text":
+                    txt_val = str(layer.get("text", ""))
+                    if re.search(r"\{\{weather[^}]*_icon\}\}", txt_val):
+                        errors.append(f"{pid}: raw weather icon emoji text '{txt_val}' at {ctx}")
+
+        _audit_layers(data.get("layers", []), "layers")
 
     if dict(slots) != EXPECTED_SLOT_COUNTS:
         errors.append(f"Expected slot distribution {dict(sorted(EXPECTED_SLOT_COUNTS.items()))}, got {dict(sorted(slots.items()))}")
@@ -2638,8 +2863,22 @@ def generate_for_theme(
 
     wp_mode_raw = str(cfg.get("wallpaperMode") or "dark").strip().lower()
     wp_mode = wp_mode_raw if wp_mode_raw in ("dark", "light") else "dark"
+    pal_label = str(
+        palette_override
+        or (cfg.get("widgetPalette") if isinstance(cfg.get("widgetPalette"), str) else None)
+        or (cfg.get("widgetAccent") if cfg.get("widgetAccent") else None)
+        or accent_override
+        or "material-mono"
+    )
     presets = build_all_42(
-        PaletteTheme(roles=roles, author=author, id_prefix=prefix, mode=widget_mode, wallpaper_mode=wp_mode)
+        PaletteTheme(
+            roles=roles,
+            author=author,
+            id_prefix=prefix,
+            mode=widget_mode,
+            wallpaper_mode=wp_mode,
+            palette_name=pal_label,
+        )
     )
     audit_presets(presets)
 
@@ -3145,11 +3384,28 @@ def render_preset_image(
         },
         "tok": tok_map,
     }
+    def _flatten_layers(layer_list: list[dict[str, Any]], ox: float = 0.0, oy: float = 0.0) -> list[dict[str, Any]]:
+        out: list[dict[str, Any]] = []
+        for lyr in layer_list:
+            vis = lyr.get("visibleWhen")
+            if vis and _resolve_template_preview(vis, ctx).strip() in ("", "0", "false", "False"):
+                continue
+            if lyr.get("type") == "group":
+                gx = ox + float(lyr.get("x", 0) or 0)
+                gy = oy + float(lyr.get("y", 0) or 0)
+                out.extend(_flatten_layers(lyr.get("children", []), gx, gy))
+            else:
+                if ox != 0.0 or oy != 0.0:
+                    copied = dict(lyr)
+                    copied["x"] = float(lyr.get("x", 0) or 0) + ox
+                    copied["y"] = float(lyr.get("y", 0) or 0) + oy
+                    out.append(copied)
+                else:
+                    out.append(lyr)
+        return out
+
     pending_mask = None
-    for layer in preset["layers"]:
-        vis = layer.get("visibleWhen")
-        if vis and _resolve_template_preview(vis, ctx).strip() in ("", "0", "false", "False"):
-            continue
+    for layer in _flatten_layers(preset["layers"]):
         if layer.get("maskMode") == "clip_next":
             mask = Image.new("L", (cw, ch), 0)
             md = ImageDraw.Draw(mask)
