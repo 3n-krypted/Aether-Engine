@@ -18,7 +18,7 @@
       "width": 400,
       "height": 200,
       "cornerRadius": 28,
-      "fillColor": "$if(si(darkmode)=1, #FF1B1B1B, #FFF3F3F3)$"
+      "fillColor": "#FFF3F3F3"
     },
     {
       "type": "shape",
@@ -28,7 +28,7 @@
       "width": 168,
       "height": 172,
       "cornerRadius": 20,
-      "fillColor": "$if(si(darkmode)=1, #FF1F1F1F, #FFEEEEEE)$"
+      "fillColor": "#FFEEEEEE"
     },
     {
       "type": "text",
@@ -39,7 +39,7 @@
       "text": "{{device_model}}",
       "fontSize": 10.5,
       "fontWeight": "semibold",
-      "color": "$if(si(darkmode)=1, #FFABABAB, #FF555555)$",
+      "color": "#FF555555",
       "align": "left",
       "verticalAlign": "center",
       "maxLines": 1,
@@ -55,7 +55,7 @@
       "text": "{{refresh_rate}}",
       "fontSize": 11,
       "fontWeight": "bold",
-      "color": "$if(si(darkmode)=1, #FFFFFFFF, #FF000000)$",
+      "color": "#FF000000",
       "align": "right",
       "verticalAlign": "center",
       "maxLines": 1
@@ -69,7 +69,7 @@
       "text": "{{battery}}%",
       "fontSize": 34,
       "fontWeight": "black",
-      "color": "$if(si(darkmode)=1, #FFFFFFFF, #FF000000)$",
+      "color": "#FF000000",
       "align": "left",
       "verticalAlign": "center",
       "maxLines": 1
@@ -83,7 +83,7 @@
       "text": "{{battery_state}} · {{battery_temp}}",
       "fontSize": 11.5,
       "fontWeight": "medium",
-      "color": "$if(si(darkmode)=1, #FFABABAB, #FF555555)$",
+      "color": "#FF555555",
       "align": "left",
       "verticalAlign": "center",
       "maxLines": 1
@@ -97,7 +97,7 @@
       "text": "{{battery_voltage}} · {{battery_health}}",
       "fontSize": 11,
       "fontWeight": "medium",
-      "color": "$if(si(darkmode)=1, #FFABABAB, #FF555555)$",
+      "color": "#FF555555",
       "align": "left",
       "verticalAlign": "center",
       "maxLines": 1
@@ -110,8 +110,8 @@
       "width": 144,
       "height": 14,
       "cornerRadius": 7,
-      "fillColor": "$if(si(darkmode)=1, #FFFFFFFF, #FF000000)$",
-      "trackColor": "$if(si(darkmode)=1, #FF353535, #FFE2E2E2)$",
+      "fillColor": "#FF000000",
+      "trackColor": "#FFE2E2E2",
       "progressToken": "{{battery_pct}}"
     },
     {
@@ -123,7 +123,7 @@
       "text": "Ram",
       "fontSize": 10.5,
       "fontWeight": "semibold",
-      "color": "$if(si(darkmode)=1, #FFABABAB, #FF555555)$",
+      "color": "#FF555555",
       "align": "left",
       "verticalAlign": "center",
       "maxLines": 1,
@@ -139,7 +139,7 @@
       "text": "{{ram_used_gb}} / {{ram_total_gb}}",
       "fontSize": 11.5,
       "fontWeight": "bold",
-      "color": "$if(si(darkmode)=1, #FFFFFFFF, #FF000000)$",
+      "color": "#FF000000",
       "align": "right",
       "verticalAlign": "center",
       "maxLines": 1
@@ -152,8 +152,8 @@
       "width": 186,
       "height": 14,
       "cornerRadius": 7,
-      "fillColor": "$if(si(darkmode)=1, #FFFFFFFF, #FF000000)$",
-      "trackColor": "$if(si(darkmode)=1, #FF353535, #FFE2E2E2)$",
+      "fillColor": "#FF000000",
+      "trackColor": "#FFE2E2E2",
       "progressToken": "{{ram_pct}}"
     },
     {
@@ -165,7 +165,7 @@
       "text": "Storage",
       "fontSize": 10.5,
       "fontWeight": "semibold",
-      "color": "$if(si(darkmode)=1, #FFABABAB, #FF555555)$",
+      "color": "#FF555555",
       "align": "left",
       "verticalAlign": "center",
       "maxLines": 1,
@@ -181,7 +181,7 @@
       "text": "{{storage_free}} free",
       "fontSize": 11.5,
       "fontWeight": "bold",
-      "color": "$if(si(darkmode)=1, #FFFFFFFF, #FF000000)$",
+      "color": "#FF000000",
       "align": "right",
       "verticalAlign": "center",
       "maxLines": 1
@@ -194,8 +194,8 @@
       "width": 186,
       "height": 14,
       "cornerRadius": 7,
-      "fillColor": "$if(si(darkmode)=1, #FFFFFFFF, #FF000000)$",
-      "trackColor": "$if(si(darkmode)=1, #FF353535, #FFE2E2E2)$",
+      "fillColor": "#FF000000",
+      "trackColor": "#FFE2E2E2",
       "progressToken": "{{storage_pct}}"
     },
     {
@@ -207,7 +207,7 @@
       "text": "Cpu",
       "fontSize": 10.5,
       "fontWeight": "semibold",
-      "color": "$if(si(darkmode)=1, #FFABABAB, #FF555555)$",
+      "color": "#FF555555",
       "align": "left",
       "verticalAlign": "center",
       "maxLines": 1,
@@ -223,7 +223,7 @@
       "text": "{{cpu_used}} · Up {{uptime}}",
       "fontSize": 11.5,
       "fontWeight": "bold",
-      "color": "$if(si(darkmode)=1, #FFFFFFFF, #FF000000)$",
+      "color": "#FF000000",
       "align": "right",
       "verticalAlign": "center",
       "maxLines": 1
@@ -236,8 +236,8 @@
       "width": 186,
       "height": 14,
       "cornerRadius": 7,
-      "fillColor": "$if(si(darkmode)=1, #FFFFFFFF, #FF000000)$",
-      "trackColor": "$if(si(darkmode)=1, #FF353535, #FFE2E2E2)$",
+      "fillColor": "#FF000000",
+      "trackColor": "#FFE2E2E2",
       "progressToken": "{{cpu_pct}}"
     }
   ],

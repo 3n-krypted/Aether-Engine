@@ -18,7 +18,7 @@
       "width": 400,
       "height": 400,
       "cornerRadius": 28,
-      "fillColor": "$if(si(darkmode)=1, #FF1B1B1B, #FFF3F3F3)$"
+      "fillColor": "#FFF3F3F3"
     },
     {
       "type": "text",
@@ -29,7 +29,7 @@
       "text": "{{day_num}}",
       "fontSize": 54,
       "fontWeight": "black",
-      "color": "$if(si(darkmode)=1, #FFFFFFFF, #FF000000)$",
+      "color": "#FF000000",
       "align": "left",
       "verticalAlign": "center",
       "maxLines": 1
@@ -43,7 +43,7 @@
       "text": "{{day_of_week}}",
       "fontSize": 13,
       "fontWeight": "bold",
-      "color": "$if(si(darkmode)=1, #FFFFFFFF, #FF000000)$",
+      "color": "#FF000000",
       "align": "left",
       "verticalAlign": "center",
       "maxLines": 1,
@@ -59,7 +59,7 @@
       "text": "{{month_full}} {{year}}",
       "fontSize": 12,
       "fontWeight": "semibold",
-      "color": "$if(si(darkmode)=1, #FFABABAB, #FF555555)$",
+      "color": "#FF555555",
       "align": "left",
       "verticalAlign": "center",
       "maxLines": 1,
@@ -75,7 +75,7 @@
       "text": "{{time:HH:mm}}",
       "fontSize": 24,
       "fontWeight": "black",
-      "color": "$if(si(darkmode)=1, #FFFFFFFF, #FF000000)$",
+      "color": "#FF000000",
       "align": "right",
       "verticalAlign": "center",
       "maxLines": 1
@@ -88,7 +88,7 @@
       "width": 86,
       "height": 24,
       "cornerRadius": 12,
-      "fillColor": "$if(si(darkmode)=1, #FF2A2A2A, #FFE8E8E8)$"
+      "fillColor": "#FFE8E8E8"
     },
     {
       "type": "path",
@@ -99,7 +99,7 @@
       "viewportWidth": 24,
       "viewportHeight": 24,
       "pathData": "M 12 5 A 8 8 0 1 0 12 21 A 8 8 0 1 0 12 5 Z M 12 9 L 12 13 L 14.8 14.8 M 4.2 5.8 L 7.4 3.2 M 19.8 5.8 L 16.6 3.2",
-      "strokeColor": "$if(si(darkmode)=1, #FFFFFFFF, #FF000000)$",
+      "strokeColor": "#FF000000",
       "strokeWidth": 2.0,
       "strokeCap": "round"
     },
@@ -112,7 +112,7 @@
       "text": "{{next_alarm_time}}",
       "fontSize": 11.5,
       "fontWeight": "bold",
-      "color": "$if(si(darkmode)=1, #FFFFFFFF, #FF000000)$",
+      "color": "#FF000000",
       "align": "left",
       "verticalAlign": "center",
       "maxLines": 1
@@ -125,8 +125,8 @@
       "width": 368,
       "height": 4,
       "cornerRadius": 2,
-      "fillColor": "$if(si(darkmode)=1, #FFFFFFFF, #FF000000)$",
-      "trackColor": "$if(si(darkmode)=1, #FF353535, #FFE2E2E2)$",
+      "fillColor": "#FF000000",
+      "trackColor": "#FFE2E2E2",
       "progressToken": "{{day_pct}}"
     },
     {
@@ -137,7 +137,7 @@
       "width": 368,
       "height": 62,
       "cornerRadius": 16,
-      "fillColor": "$if(si(darkmode)=1, #FF1F1F1F, #FFEEEEEE)$"
+      "fillColor": "#FFEEEEEE"
     },
     {
       "type": "shape",
@@ -147,7 +147,7 @@
       "width": 5,
       "height": 30,
       "cornerRadius": 2.5,
-      "fillColor": "$if(si(darkmode)=1, #FFFFFFFF, #FF000000)$"
+      "fillColor": "#FF000000"
     },
     {
       "type": "text",
@@ -158,7 +158,7 @@
       "text": "{{cal_title}}",
       "fontSize": 15,
       "fontWeight": "bold",
-      "color": "$if(si(darkmode)=1, #FFFFFFFF, #FF000000)$",
+      "color": "#FF000000",
       "align": "left",
       "verticalAlign": "center",
       "maxLines": 1
@@ -172,7 +172,7 @@
       "text": "{{cal_countdown}} · {{cal_date}}",
       "fontSize": 11.5,
       "fontWeight": "medium",
-      "color": "$if(si(darkmode)=1, #FFABABAB, #FF555555)$",
+      "color": "#FF555555",
       "align": "left",
       "verticalAlign": "center",
       "maxLines": 1
@@ -185,7 +185,7 @@
       "width": 76,
       "height": 26,
       "cornerRadius": 13,
-      "fillColor": "$if(si(darkmode)=1, #FF2A2A2A, #FFE8E8E8)$"
+      "fillColor": "#FFE8E8E8"
     },
     {
       "type": "text",
@@ -196,7 +196,7 @@
       "text": "{{cal_time}}",
       "fontSize": 12,
       "fontWeight": "bold",
-      "color": "$if(si(darkmode)=1, #FFFFFFFF, #FF000000)$",
+      "color": "#FF000000",
       "align": "center",
       "verticalAlign": "center",
       "maxLines": 1
@@ -209,7 +209,7 @@
       "width": 368,
       "height": 62,
       "cornerRadius": 16,
-      "fillColor": "$if(si(darkmode)=1, #FF1F1F1F, #FFEEEEEE)$",
+      "fillColor": "#FFEEEEEE",
       "visibleWhen": "$if(ci(title, 1)!=\"\", 1, 0)$"
     },
     {
@@ -220,7 +220,7 @@
       "width": 5,
       "height": 30,
       "cornerRadius": 2.5,
-      "fillColor": "$if(si(darkmode)=1, #FF868686, #FF727272)$",
+      "fillColor": "#FF727272",
       "visibleWhen": "$if(ci(title, 1)!=\"\", 1, 0)$"
     },
     {
@@ -232,7 +232,7 @@
       "text": "{{cal2_title}}",
       "fontSize": 15,
       "fontWeight": "bold",
-      "color": "$if(si(darkmode)=1, #FFFFFFFF, #FF000000)$",
+      "color": "#FF000000",
       "align": "left",
       "verticalAlign": "center",
       "maxLines": 1,
@@ -247,7 +247,7 @@
       "text": "{{cal2_countdown}} · {{cal2_date}}",
       "fontSize": 11.5,
       "fontWeight": "medium",
-      "color": "$if(si(darkmode)=1, #FFABABAB, #FF555555)$",
+      "color": "#FF555555",
       "align": "left",
       "verticalAlign": "center",
       "maxLines": 1,
@@ -261,7 +261,7 @@
       "width": 76,
       "height": 26,
       "cornerRadius": 13,
-      "fillColor": "$if(si(darkmode)=1, #FF2A2A2A, #FFE8E8E8)$",
+      "fillColor": "#FFE8E8E8",
       "visibleWhen": "$if(ci(title, 1)!=\"\", 1, 0)$"
     },
     {
@@ -273,7 +273,7 @@
       "text": "{{cal2_time}}",
       "fontSize": 12,
       "fontWeight": "bold",
-      "color": "$if(si(darkmode)=1, #FFFFFFFF, #FF000000)$",
+      "color": "#FF000000",
       "align": "center",
       "verticalAlign": "center",
       "maxLines": 1,
@@ -287,7 +287,7 @@
       "width": 368,
       "height": 62,
       "cornerRadius": 16,
-      "fillColor": "$if(si(darkmode)=1, #FF1F1F1F, #FFEEEEEE)$",
+      "fillColor": "#FFEEEEEE",
       "visibleWhen": "$if(ci(title, 2)!=\"\", 1, 0)$"
     },
     {
@@ -298,7 +298,7 @@
       "width": 5,
       "height": 30,
       "cornerRadius": 2.5,
-      "fillColor": "$if(si(darkmode)=1, #FF868686, #FF727272)$",
+      "fillColor": "#FF727272",
       "visibleWhen": "$if(ci(title, 2)!=\"\", 1, 0)$"
     },
     {
@@ -310,7 +310,7 @@
       "text": "{{cal3_title}}",
       "fontSize": 15,
       "fontWeight": "bold",
-      "color": "$if(si(darkmode)=1, #FFFFFFFF, #FF000000)$",
+      "color": "#FF000000",
       "align": "left",
       "verticalAlign": "center",
       "maxLines": 1,
@@ -325,7 +325,7 @@
       "text": "{{cal3_countdown}} · {{cal3_date}}",
       "fontSize": 11.5,
       "fontWeight": "medium",
-      "color": "$if(si(darkmode)=1, #FFABABAB, #FF555555)$",
+      "color": "#FF555555",
       "align": "left",
       "verticalAlign": "center",
       "maxLines": 1,
@@ -339,7 +339,7 @@
       "width": 76,
       "height": 26,
       "cornerRadius": 13,
-      "fillColor": "$if(si(darkmode)=1, #FF2A2A2A, #FFE8E8E8)$",
+      "fillColor": "#FFE8E8E8",
       "visibleWhen": "$if(ci(title, 2)!=\"\", 1, 0)$"
     },
     {
@@ -351,7 +351,7 @@
       "text": "{{cal3_time}}",
       "fontSize": 12,
       "fontWeight": "bold",
-      "color": "$if(si(darkmode)=1, #FFFFFFFF, #FF000000)$",
+      "color": "#FF000000",
       "align": "center",
       "verticalAlign": "center",
       "maxLines": 1,
@@ -365,7 +365,7 @@
       "width": 368,
       "height": 50,
       "cornerRadius": 25,
-      "fillColor": "$if(si(darkmode)=1, #FF2A2A2A, #FFE8E8E8)$"
+      "fillColor": "#FFE8E8E8"
     },
     {
       "type": "shape",
@@ -374,7 +374,7 @@
       "y": 342,
       "width": 34,
       "height": 34,
-      "fillColor": "$if(si(darkmode)=1, #FFFFFFFF, #FF000000)$"
+      "fillColor": "#FF000000"
     },
     {
       "type": "text",
@@ -385,7 +385,7 @@
       "text": "{{notif_count}}",
       "fontSize": 13,
       "fontWeight": "black",
-      "color": "$if(si(darkmode)=1, #FF000000, #FFFFFFFF)$",
+      "color": "#FFFFFFFF",
       "align": "center",
       "verticalAlign": "center",
       "maxLines": 1
@@ -399,7 +399,7 @@
       "text": "{{notif_title}}",
       "fontSize": 13.5,
       "fontWeight": "semibold",
-      "color": "$if(si(darkmode)=1, #FFFFFFFF, #FF000000)$",
+      "color": "#FF000000",
       "align": "left",
       "verticalAlign": "center",
       "maxLines": 1
@@ -413,7 +413,7 @@
       "viewportWidth": 24,
       "viewportHeight": 24,
       "pathData": "M 18 10 A 6 6 0 0 0 6 10 L 6 15.5 L 4 17.5 L 20 17.5 L 18 15.5 Z M 9.8 20.2 A 2.4 2.4 0 0 0 14.2 20.2",
-      "strokeColor": "$if(si(darkmode)=1, #FFABABAB, #FF555555)$",
+      "strokeColor": "#FF555555",
       "strokeWidth": 2.0,
       "strokeCap": "round"
     }

@@ -414,34 +414,126 @@ def sanitize_id_prefix(raw: str | None) -> str:
     return cleaned or "mm"
 
 
+ICON_PRESET_STATIC_MODE: dict[str, str | None] = {
+    "plate-light": "light",
+    "plate-dark": "dark",
+    "surface": None,
+    "tonal": None,
+    "accent": None,
+}
+
+
+def resolve_widget_mode(
+    theme_cfg: dict[str, Any] | None = None,
+    *,
+    mode_override: str | None = None,
+    palette_arg: str | None = None,
+    accent_arg: str | None = None,
+) -> str:
+    """Resolve single static widget polarity ('dark' or 'light'), defaulting to match the theme's icons."""
+    cfg = theme_cfg or {}
+    explicit = mode_override or cfg.get("widgetMode")
+    if explicit is not None and str(explicit).strip():
+        clean = str(explicit).strip().lower()
+        if clean not in ("dark", "light"):
+            raise ValueError(f"Unsupported widgetMode '{explicit}' (expected 'dark' or 'light')")
+        return clean
+
+    eff_palette_name = (
+        palette_arg
+        or (cfg.get("widgetPalette") if isinstance(cfg.get("widgetPalette"), str) else None)
+        or cfg.get("iconPalette")
+    )
+    eff_accent = accent_arg or cfg.get("widgetAccent")
+    if not eff_palette_name and not eff_accent:
+        eff_palette_name = "material-mono"
+
+    raw_preset = cfg.get("iconPreset")
+    if raw_preset is None or not str(raw_preset).strip():
+        eff_preset = (
+            "plate-light"
+            if str(eff_palette_name or "").strip().lower() == "material-mono" and not eff_accent
+            else "surface"
+        )
+    else:
+        eff_preset = str(raw_preset).strip().lower()
+
+    forced = ICON_PRESET_STATIC_MODE.get(eff_preset)
+    if forced in ("dark", "light"):
+        return forced
+
+    fallback = str(cfg.get("iconMode") or cfg.get("wallpaperMode") or "dark").strip().lower()
+    if fallback not in ("dark", "light"):
+        raise ValueError(f"Unsupported iconMode/wallpaperMode '{fallback}' (expected 'dark' or 'light')")
+    return fallback
+
+
+def audit_wallpaper_widget_contrast(
+    roles: dict[str, tuple[str, str]],
+    widget_mode: str,
+    theme_cfg: dict[str, Any] | None = None,
+) -> list[str]:
+    """Warn when wallpaper base tone sits too close to the static widget card surface."""
+    cfg = theme_cfg or {}
+    wp_mode = str(cfg.get("wallpaperMode") or "dark").strip().lower()
+    if wp_mode not in ("dark", "light"):
+        return []
+    wp_idx = 0 if wp_mode == "dark" else 1
+    wg_idx = 0 if widget_mode == "dark" else 1
+    wp_hex = roles["lowest"][wp_idx]
+    card_hex = roles["low"][wg_idx]
+    ratio = _contrast_ratio(_hex_to_rgb01(wp_hex), _hex_to_rgb01(card_hex))
+    if ratio < 1.30:
+        alt_wp = "dark" if widget_mode == "light" else "light"
+        return [
+            f"Low wallpaper-vs-widget contrast ({ratio:.2f}:1): wallpaper '{wp_mode}' ({wp_hex}) "
+            f"vs static '{widget_mode}' widgets ({card_hex}). Consider wallpaperMode='{alt_wp}' "
+            f"or explicit widgetMode='{alt_wp}'."
+        ]
+    return []
+
+
 @dataclass(frozen=True)
 class PaletteTheme:
     roles: dict[str, tuple[str, str]]
     author: str = "MTZ-Engine"
     id_prefix: str = "mm"
+    mode: str = "dark"
+    wallpaper_mode: str = "dark"
+
+    @property
+    def _idx(self) -> int:
+        if self.mode not in ("dark", "light"):
+            raise ValueError(f"Unsupported widget mode '{self.mode}' (expected 'dark' or 'light')")
+        return 0 if self.mode == "dark" else 1
+
+    @property
+    def _wp_idx(self) -> int:
+        if self.wallpaper_mode not in ("dark", "light"):
+            raise ValueError(f"Unsupported wallpaper mode '{self.wallpaper_mode}' (expected 'dark' or 'light')")
+        return 0 if self.wallpaper_mode == "dark" else 1
+
+    def pick(self, role: str) -> str:
+        return self.roles[role][self._idx]
+
+    def wp_pick(self, role: str) -> str:
+        return self.roles[role][self._wp_idx]
 
     def dm(self, role: str) -> str:
-        dark, light = self.roles[role]
-        return f"$if(si(darkmode)=1, {dark}, {light})$"
+        return self.pick(role)
 
     def toggle_fill(self, nc_key: str) -> str:
-        p_d, p_l = self.roles["primary"]
-        h_d, h_l = self.roles["high"]
-        return f"$if(nc({nc_key})=1, if(si(darkmode)=1, {p_d}, {p_l}), if(si(darkmode)=1, {h_d}, {h_l}))$"
+        return f"$if(nc({nc_key})=1, {self.pick('primary')}, {self.pick('high')})$"
 
     def toggle_fg(self, nc_key: str, active_role: str = "on_pri", idle_role: str = "ink") -> str:
-        a_d, a_l = self.roles[active_role]
-        i_d, i_l = self.roles[idle_role]
-        return f"$if(nc({nc_key})=1, if(si(darkmode)=1, {a_d}, {a_l}), if(si(darkmode)=1, {i_d}, {i_l}))$"
+        return f"$if(nc({nc_key})=1, {self.pick(active_role)}, {self.pick(idle_role)})$"
 
     def bi_color(self, active_role: str, idle_role: str) -> str:
-        a_d, a_l = self.roles[active_role]
-        i_d, i_l = self.roles[idle_role]
-        return f"$if(bi(charging)=1, if(si(darkmode)=1, {a_d}, {a_l}), if(si(darkmode)=1, {i_d}, {i_l}))$"
+        return f"$if(bi(charging)=1, {self.pick(active_role)}, {self.pick(idle_role)})$"
 
     def bauhaus_dot(self) -> str:
-        role = "primary" if self.roles["primary"] != self.roles["ink"] else "outline"
-        return self.dm(role)
+        role = "primary" if self.wp_pick("primary") != self.wp_pick("ink") else "outline"
+        return self.wp_pick(role)
 
 
 # ---------------------------------------------------------------------------
@@ -751,12 +843,9 @@ def build_month_grid_layers(
 ) -> list[dict[str, Any]]:
     """Build 100% live mathematical 6x7 Gregorian monthly calendar grid layers."""
     layers: list[dict[str, Any]] = []
-    ink_d, ink_l = p.roles["ink"]
-    mut_d, mut_l = p.roles["muted"]
-    onp_d, onp_l = p.roles["on_pri"]
-    dm_ink = f"if(si(darkmode)=1,{ink_d},{ink_l})"
-    dm_mut = f"if(si(darkmode)=1,{mut_d},{mut_l})"
-    dm_onp = f"if(si(darkmode)=1,{onp_d},{onp_l})"
+    dm_ink = p.pick("ink")
+    dm_mut = p.pick("muted")
+    dm_onp = p.pick("on_pri")
 
     col_w = gw / 7.0
     hdr_fs = 9.5
@@ -1812,9 +1901,7 @@ def build_all_42(p: PaletteTheme) -> list[dict[str, Any]]:
     # EXPANSION (+15 Expressive Widgets — +3 per slot → 35 total)
     # =====================================================================
     def ringer_dm(active_role: str, silent_role: str) -> str:
-        ad, al = p.roles[active_role]
-        sd, sl = p.roles[silent_role]
-        return f'$if(si(ringer)="Silent", if(si(darkmode)=1, {sd}, {sl}), if(si(darkmode)=1, {ad}, {al}))$'
+        return f'$if(si(ringer)="Silent", {p.pick(silent_role)}, {p.pick(active_role)})$'
 
     # ================= EXPANSION SLOT 1: 2x1 (200x100) =================
     presets.append({
@@ -2292,10 +2379,10 @@ def build_all_42(p: PaletteTheme) -> list[dict[str, Any]]:
         "schemaVersion": 2, "id": wid("2x2-day-strip-clock"), "name": "Editorial Day Strip", "author": p.author,
         "canvas": {"width": 200, "height": 200, "cornerRadius": 28, "backgroundColor": "#00000000"},
         "layers": [
-            txt(10, 6, 180, 20, "{{greeting}}", 13.5, "semibold", dm("muted"), align="left", valign="center"),
-            txt(10, 27, 180, 25, "{{time:HH:mm}}", 17.5, "bold", dm("muted"), align="left", valign="center"),
-            txt(8, 49, 184, 72, "{{date:EEE}}.", 50, "black", dm("ink"), align="left", valign="center"),
-            txt(10, 121, 180, 22, "{{date:MMMM, yyyy}}", 14.5, "semibold", dm("muted"), align="left", valign="center"),
+            txt(10, 6, 180, 20, "{{greeting}}", 13.5, "semibold", p.wp_pick("muted"), align="left", valign="center"),
+            txt(10, 27, 180, 25, "{{time:HH:mm}}", 17.5, "bold", p.wp_pick("muted"), align="left", valign="center"),
+            txt(8, 49, 184, 72, "{{date:EEE}}.", 50, "black", p.wp_pick("ink"), align="left", valign="center"),
+            txt(10, 121, 180, 22, "{{date:MMMM, yyyy}}", 14.5, "semibold", p.wp_pick("muted"), align="left", valign="center"),
             shape_circle(8, 151, 42, dm("high")),
             txt(8, 160, 42, 24, f"$if({{{{day_num}}}}>1,{{{{day_num}}}}-1,{PREV_DIM_EXPR})$", 15.5, "bold", dm("ink"), align="center", valign="center"),
             shape_circle(55, 151, 42, dm("primary")),
@@ -2351,10 +2438,10 @@ def build_all_42(p: PaletteTheme) -> list[dict[str, Any]]:
         "schemaVersion": 2, "id": wid("4x2-bauhaus-clock"), "name": "Bauhaus Digital Clock", "author": p.author,
         "canvas": {"width": 400, "height": 200, "cornerRadius": 28, "backgroundColor": "#00000000"},
         "layers": [
-            txt(40, 10, 320, 28, "{{date:EEE, d MMM}}", 19, "semibold", dm("muted"), align="center", valign="center"),
+            txt(40, 10, 320, 28, "{{date:EEE, d MMM}}", 19, "semibold", p.wp_pick("muted"), align="center", valign="center"),
             *build_digit_slot_layers(
                 clock_slots_4, y=54, w=80, h=120, vp_w=100, vp_h=150,
-                digit_paths=BAUHAUS_DIGITS, fill_color=dm("ink"), dot_color=p.bauhaus_dot(), fill_type="evenOdd",
+                digit_paths=BAUHAUS_DIGITS, fill_color=p.wp_pick("ink"), dot_color=p.bauhaus_dot(), fill_type="evenOdd",
             ),
         ],
         "touchZones": [
@@ -2367,10 +2454,10 @@ def build_all_42(p: PaletteTheme) -> list[dict[str, Any]]:
         "schemaVersion": 2, "id": wid("4x2-mosaic-clock"), "name": "Mosaic Block Clock", "author": p.author,
         "canvas": {"width": 400, "height": 200, "cornerRadius": 28, "backgroundColor": "#00000000"},
         "layers": [
-            txt(40, 10, 320, 28, "{{date:EEE, d MMM}}", 19, "semibold", dm("muted"), align="center", valign="center"),
+            txt(40, 10, 320, 28, "{{date:EEE, d MMM}}", 19, "semibold", p.wp_pick("muted"), align="center", valign="center"),
             *build_digit_slot_layers(
                 clock_slots_4, y=54, w=80, h=120, vp_w=100, vp_h=150,
-                digit_paths=MOSAIC_DIGITS, fill_color=dm("ink"),
+                digit_paths=MOSAIC_DIGITS, fill_color=p.wp_pick("ink"),
             ),
         ],
         "touchZones": [
@@ -2391,10 +2478,10 @@ def build_all_42(p: PaletteTheme) -> list[dict[str, Any]]:
         "layers": [
             *build_digit_slot_layers(
                 ed_slots, y=28, w=80, h=144, vp_w=100, vp_h=160,
-                digit_paths=EDITORIAL_DIGITS, fill_color=dm("ink"), fill_type="evenOdd",
+                digit_paths=EDITORIAL_DIGITS, fill_color=p.wp_pick("ink"), fill_type="evenOdd",
             ),
-            shape_rect(198.5, 62, 3, 28, 1.5, dm("muted")),
-            shape_rect(198.5, 110, 3, 28, 1.5, dm("muted")),
+            shape_rect(198.5, 62, 3, 28, 1.5, p.wp_pick("muted")),
+            shape_rect(198.5, 110, 3, 28, 1.5, p.wp_pick("muted")),
         ],
         "touchZones": [
             {"id": "ed_open", "x": 0, "y": 0, "width": 400, "height": 200, "action": {"type": "open_uri", "uri": "aether://clock"}},
@@ -2431,6 +2518,8 @@ def audit_presets(presets: list[dict[str, Any]]) -> None:
             errors.append(f"{pid}: contains legacy 'globals'")
 
         raw = json.dumps(data, ensure_ascii=False)
+        if "si(darkmode)" in raw:
+            errors.append(f"{pid}: contains forbidden adaptive 'si(darkmode)' expression (use static theme palette)")
         if "lerpColor" in raw or "anim(" in raw or "animX" in raw or "animY" in raw:
             errors.append(f"{pid}: contains lerpColor/anim (use state-only crossfade)")
         for bad in BAD_DOUBLE_UNITS:
@@ -2516,15 +2605,24 @@ def generate_for_theme(
     accent_override: str | None = None,
     author_override: str | None = None,
     id_prefix_override: str | None = None,
+    mode_override: str | None = None,
     out_override: Path | None = None,
     clean: bool = False,
 ) -> Path:
-    """Resolve theme configuration, generate 20 audited widgets, and write preset.json files."""
+    """Resolve theme configuration, generate 42 static audited widgets, and write preset.json files."""
     if cfg is None:
         cfg_path = theme_dir / "theme.json"
         cfg = json.loads(cfg_path.read_text(encoding="utf-8-sig")) if cfg_path.is_file() else {}
 
     roles = resolve_palette(palette_arg=palette_override, accent_arg=accent_override, theme_cfg=cfg)
+    widget_mode = resolve_widget_mode(
+        cfg,
+        mode_override=mode_override,
+        palette_arg=palette_override,
+        accent_arg=accent_override,
+    )
+    for warn in audit_wallpaper_widget_contrast(roles, widget_mode, cfg):
+        print(f"WARN: {warn}", file=sys.stderr)
     author = str(author_override or cfg.get("widgetAuthor") or cfg.get("author") or "MTZ-Engine")
 
     if id_prefix_override is not None:
@@ -2538,7 +2636,11 @@ def generate_for_theme(
     else:
         prefix = sanitize_id_prefix(theme_dir.name[:16])
 
-    presets = build_all_42(PaletteTheme(roles=roles, author=author, id_prefix=prefix))
+    wp_mode_raw = str(cfg.get("wallpaperMode") or "dark").strip().lower()
+    wp_mode = wp_mode_raw if wp_mode_raw in ("dark", "light") else "dark"
+    presets = build_all_42(
+        PaletteTheme(roles=roles, author=author, id_prefix=prefix, mode=widget_mode, wallpaper_mode=wp_mode)
+    )
     audit_presets(presets)
 
     raw_widgets_dir = cfg.get("widgetsDir")
@@ -3170,8 +3272,8 @@ def render_preset_image(
     return canvas.resize((int(preset["canvas"]["width"] * 2), int(preset["canvas"]["height"] * 2)), Image.Resampling.LANCZOS)
 
 
-def render_contact_sheets(presets: list[dict[str, Any]], out_dir: Path, slug: str) -> tuple[Path, Path]:
-    """Render Dark & Light 2x contact sheets directly from the generated presets (requires Pillow)."""
+def render_contact_sheets(presets: list[dict[str, Any]], out_dir: Path, slug: str, mode: str = "dark") -> Path:
+    """Render a single 2x contact sheet directly from the generated static presets (requires Pillow)."""
     from PIL import Image, ImageDraw, ImageFont
 
     font_cache: dict[tuple[str, int], Any] = {}
@@ -3234,57 +3336,58 @@ def render_contact_sheets(presets: list[dict[str, Any]], out_dir: Path, slug: st
         for title, items in full_sections
     ]
     sections = [(t, items) for t, items in sections if items]
-    sheet_title = f"{slug.upper()} · {len(presets)} WIDGETS"
+    is_light_widgets = mode == "light"
+    # Stage light widgets on dark slate (and dark widgets on dark charcoal) for crisp preview contrast.
+    sheet_title = f"{slug.upper()} · {len(presets)} STATIC {mode.upper()} WIDGETS"
     sheet_w, pad_x, col_gap = 2160, 80, 64
     col_w = (sheet_w - 2 * pad_x - col_gap) // 2
-    saved: list[Path] = []
-    for dark in (True, False):
-        total_h = 156 + 30 + 68
-        for _, items in sections:
-            total_h += 56
-            for i in range(0, len(items), 2):
-                rh = max(int(by_suffix[s]["canvas"]["height"] * 2) for s, _ in items[i:i + 2])
-                total_h += 34 + rh + 36
-            total_h += 24
-        sheet = Image.new("RGBA", (sheet_w, total_h), (8, 8, 8, 255) if dark else (216, 216, 216, 255))
-        draw = ImageDraw.Draw(sheet)
-        ink = (255, 255, 255, 255) if dark else (0, 0, 0, 255)
-        muted = (168, 168, 168, 255) if dark else (89, 89, 89, 255)
-        draw.text((pad_x, 42), sheet_title, font=get_font("bold", 40), fill=ink)
-        y_cur = 186
-        for title, items in sections:
-            draw.text((pad_x, y_cur), title, font=get_font("bold", 22), fill=ink)
-            y_cur += 56
-            for i in range(0, len(items), 2):
-                pair = items[i:i + 2]
-                imgs = [render_preset_image(by_suffix[s], dark) for s, _ in pair]
-                rh = max(im.height for im in imgs)
-                for c_idx, ((s, lbl), im) in enumerate(zip(pair, imgs)):
-                    wx = pad_x + c_idx * (col_w + col_gap) + (col_w - im.width) * 0.5
-                    draw.text((wx, y_cur), f"{lbl} · {by_suffix[s]['id']}", font=get_font("normal", 17), fill=muted)
-                    sheet.alpha_composite(im, (int(round(wx)), int(round(y_cur + 30))))
-                y_cur += 34 + rh + 36
-            y_cur += 24
-        out_file = out_dir / f"{slug}_widgets_{'dark' if dark else 'light'}.png"
-        sheet.convert("RGB").save(out_file, format="PNG", optimize=True)
-        saved.append(out_file)
-    return saved[0], saved[1]
+    total_h = 156 + 30 + 68
+    for _, items in sections:
+        total_h += 56
+        for i in range(0, len(items), 2):
+            rh = max(int(by_suffix[s]["canvas"]["height"] * 2) for s, _ in items[i:i + 2])
+            total_h += 34 + rh + 36
+        total_h += 24
+    bg_rgba = (16, 16, 18, 255) if is_light_widgets else (8, 8, 8, 255)
+    sheet = Image.new("RGBA", (sheet_w, total_h), bg_rgba)
+    draw = ImageDraw.Draw(sheet)
+    ink = (255, 255, 255, 255)
+    muted = (176, 176, 182, 255)
+    draw.text((pad_x, 42), sheet_title, font=get_font("bold", 40), fill=ink)
+    y_cur = 186
+    for title, items in sections:
+        draw.text((pad_x, y_cur), title, font=get_font("bold", 22), fill=ink)
+        y_cur += 56
+        for i in range(0, len(items), 2):
+            pair = items[i:i + 2]
+            imgs = [render_preset_image(by_suffix[s], not is_light_widgets) for s, _ in pair]
+            rh = max(im.height for im in imgs)
+            for c_idx, ((s, lbl), im) in enumerate(zip(pair, imgs)):
+                wx = pad_x + c_idx * (col_w + col_gap) + (col_w - im.width) * 0.5
+                draw.text((wx, y_cur), f"{lbl} · {by_suffix[s]['id']}", font=get_font("normal", 17), fill=muted)
+                sheet.alpha_composite(im, (int(round(wx)), int(round(y_cur + 30))))
+            y_cur += 34 + rh + 36
+        y_cur += 24
+    out_file = out_dir / f"{slug}_widgets.png"
+    sheet.convert("RGB").save(out_file, format="PNG", optimize=True)
+    return out_file
 
 
 # ---------------------------------------------------------------------------
 # CLI Entrypoint
 # ---------------------------------------------------------------------------
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Generate 42 Aether Schema v2 widgets as a custom-theme basis.")
+    parser = argparse.ArgumentParser(description="Generate 42 static Aether Schema v2 widgets matched to the theme's icons.")
     parser.add_argument("theme_dir", nargs="?", help="Theme folder containing theme.json (e.g. themes/material-mono)")
     parser.add_argument("--out", help="Output widgets directory (overrides <theme_dir>/widgets)")
     parser.add_argument("--palette", help=f"Built-in palette preset ({', '.join(sorted(BUILT_IN_PALETTES))})")
-    parser.add_argument("--accent", help="Accent hex color (#RRGGBB) to derive adaptive dark/light palette automatically")
+    parser.add_argument("--accent", help="Accent hex color (#RRGGBB) to derive M3 tonal palette automatically")
+    parser.add_argument("--mode", choices=("dark", "light"), help="Override static widget polarity (default: match theme iconPreset/iconMode/wallpaperMode)")
     parser.add_argument("--author", help="Author string written into every preset.json")
     parser.add_argument("--id-prefix", help="Widget ID prefix (defaults to 'mm' for material-mono or theme folder slug)")
     parser.add_argument("--clean", action="store_true", help="Remove existing items in output dir before writing")
-    parser.add_argument("--preview", action="store_true", help="Render dark & light contact-sheet PNG previews (requires Pillow)")
-    parser.add_argument("--preview-dir", help="Directory for --preview PNGs (defaults to output/)")
+    parser.add_argument("--preview", action="store_true", help="Render static contact-sheet PNG preview (requires Pillow)")
+    parser.add_argument("--preview-dir", help="Directory for --preview PNG (defaults to output/)")
     args = parser.parse_args()
 
     if not args.theme_dir and not args.out:
@@ -3293,23 +3396,34 @@ def main() -> int:
     theme_dir = Path(args.theme_dir).resolve() if args.theme_dir else Path(args.out).resolve().parent
     out_override = Path(args.out).resolve() if args.out else None
 
+    cfg_path = theme_dir / "theme.json"
+    cfg = json.loads(cfg_path.read_text(encoding="utf-8-sig")) if cfg_path.is_file() else {}
+    resolved_mode = resolve_widget_mode(
+        cfg,
+        mode_override=args.mode,
+        palette_arg=args.palette,
+        accent_arg=args.accent,
+    )
+
     out_dir = generate_for_theme(
         theme_dir,
+        cfg=cfg,
         palette_override=args.palette,
         accent_override=args.accent,
         author_override=args.author,
         id_prefix_override=args.id_prefix,
+        mode_override=args.mode,
         out_override=out_override,
         clean=args.clean,
     )
-    print(f"OK: Generated & audited 42 Schema v2 widgets -> {out_dir}")
+    print(f"OK: Generated & audited 42 static {resolved_mode} Schema v2 widgets -> {out_dir}")
 
     if args.preview:
         presets = [json.loads(p.read_text(encoding="utf-8")) for p in sorted(out_dir.glob("*/preset.json"))]
         prev_dir = Path(args.preview_dir).resolve() if args.preview_dir else (REPO_ROOT / "output")
         slug = sanitize_id_prefix(theme_dir.name)
-        dark_p, light_p = render_contact_sheets(presets, prev_dir, slug)
-        print(f"OK: Rendered preview sheets -> {dark_p} , {light_p}")
+        preview_p = render_contact_sheets(presets, prev_dir, slug, mode=resolved_mode)
+        print(f"OK: Rendered preview sheet -> {preview_p}")
 
     return 0
 

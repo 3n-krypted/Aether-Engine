@@ -43,6 +43,15 @@ class TestPackWidgetsGuardrails(unittest.TestCase):
         self.assertEqual(len(items), 42)
         for item in items:
             self.assertEqual(item.warnings, [], f"Unexpected warning in {item.arcname}: {item.warnings}")
+        for preset_path in sorted(widgets_dir.glob("*/preset.json")):
+            raw = preset_path.read_text(encoding="utf-8")
+            self.assertNotIn("si(darkmode)", raw, f"Adaptive si(darkmode) found in {preset_path}")
+        # Material Mono has iconPreset='plate-light' (#FFFFFF plate + #000000 glyph), so outer card is static light #FFF3F3F3
+        sample_card = json.loads((widgets_dir / "mm-2x1-time-pill" / "preset.json").read_text(encoding="utf-8"))
+        self.assertEqual(sample_card["layers"][0]["fillColor"], "#FFF3F3F3")
+        # Transparent floating clocks sit directly on dark #0E0E0E wallpaper, so digits stay crisp white #FFFFFFFF
+        floating_clock = json.loads((widgets_dir / "mm-4x2-editorial-clock" / "preset.json").read_text(encoding="utf-8"))
+        self.assertEqual(floating_clock["layers"][0]["fillColor"], "#FFFFFFFF")
 
     def test_static_parity_constants(self) -> None:
         self.assertEqual(len(pw.VALID_ACTION_TYPES), 25)
@@ -59,9 +68,27 @@ class TestPackWidgetsGuardrails(unittest.TestCase):
 
     def test_generate_widgets_audit_passes(self) -> None:
         roles = gw.BUILT_IN_PALETTES["material-mono"]
-        presets = gw.build_all_42(gw.PaletteTheme(roles=roles, author="Test", id_prefix="mm"))
-        gw.audit_presets(presets)
-        self.assertEqual(len(presets), 42)
+        for mode in ("dark", "light"):
+            presets = gw.build_all_42(gw.PaletteTheme(roles=roles, author="Test", id_prefix="mm", mode=mode))
+            gw.audit_presets(presets)
+            self.assertEqual(len(presets), 42)
+            for p in presets:
+                self.assertNotIn("si(darkmode)", json.dumps(p, ensure_ascii=False))
+
+    def test_resolve_widget_mode_matches_icons_and_contrast_check(self) -> None:
+        self.assertEqual(gw.resolve_widget_mode({"iconPreset": "plate-light", "wallpaperMode": "dark"}), "light")
+        self.assertEqual(gw.resolve_widget_mode({"iconPreset": "plate-dark", "wallpaperMode": "light"}), "dark")
+        self.assertEqual(gw.resolve_widget_mode({"iconPreset": "surface", "wallpaperMode": "dark"}), "dark")
+        self.assertEqual(gw.resolve_widget_mode({"iconPreset": "surface", "iconMode": "light", "wallpaperMode": "dark"}), "light")
+        self.assertEqual(gw.resolve_widget_mode({"iconPreset": "tonal", "wallpaperMode": "light"}), "light")
+        self.assertEqual(gw.resolve_widget_mode({"iconPreset": "plate-light", "widgetMode": "dark"}), "dark")
+        self.assertEqual(gw.resolve_widget_mode({"iconPreset": "plate-light"}, mode_override="dark"), "dark")
+
+        roles = gw.BUILT_IN_PALETTES["material-mono"]
+        self.assertEqual(gw.audit_wallpaper_widget_contrast(roles, "light", {"wallpaperMode": "dark"}), [])
+        warns = gw.audit_wallpaper_widget_contrast(roles, "light", {"wallpaperMode": "light"})
+        self.assertEqual(len(warns), 1)
+        self.assertIn("Low wallpaper-vs-widget contrast", warns[0])
 
     def test_clock_format_validation(self) -> None:
         for ok_val in ("12h", "24h", None):

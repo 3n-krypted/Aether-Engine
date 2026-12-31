@@ -18,7 +18,7 @@
       "width": 200,
       "height": 100,
       "cornerRadius": 28,
-      "fillColor": "$if(si(darkmode)=1, #FF1B1B1B, #FFF3F3F3)$"
+      "fillColor": "#FFF3F3F3"
     },
     {
       "type": "text",
@@ -29,7 +29,7 @@
       "text": "Ram · {{ram_used}}",
       "fontSize": 10.5,
       "fontWeight": "semibold",
-      "color": "$if(si(darkmode)=1, #FFABABAB, #FF555555)$",
+      "color": "#FF555555",
       "align": "left",
       "verticalAlign": "center",
       "maxLines": 1,
@@ -45,7 +45,7 @@
       "text": "{{ram_used_gb}} / {{ram_total_gb}}",
       "fontSize": 12.5,
       "fontWeight": "bold",
-      "color": "$if(si(darkmode)=1, #FFFFFFFF, #FF000000)$",
+      "color": "#FF000000",
       "align": "left",
       "verticalAlign": "center",
       "maxLines": 1
@@ -57,7 +57,7 @@
       "y": 13,
       "width": 36,
       "height": 36,
-      "fillColor": "$if(si(darkmode)=1, #FF2A2A2A, #FFE8E8E8)$"
+      "fillColor": "#FFE8E8E8"
     },
     {
       "type": "path",
@@ -68,7 +68,7 @@
       "viewportWidth": 24,
       "viewportHeight": 24,
       "pathData": "M 7 7 L 17 7 L 17 17 L 7 17 Z M 10 10 L 14 10 L 14 14 L 10 14 Z M 9.5 3 L 9.5 7 M 14.5 3 L 14.5 7 M 9.5 17 L 9.5 21 M 14.5 17 L 14.5 21 M 3 9.5 L 7 9.5 M 3 14.5 L 7 14.5 M 17 9.5 L 21 9.5 M 17 14.5 L 21 14.5",
-      "strokeColor": "$if(si(darkmode)=1, #FFFFFFFF, #FF000000)$",
+      "strokeColor": "#FF000000",
       "strokeWidth": 1.7,
       "strokeCap": "round"
     },
@@ -80,8 +80,8 @@
       "width": 168,
       "height": 16,
       "cornerRadius": 8,
-      "fillColor": "$if(si(darkmode)=1, #FFFFFFFF, #FF000000)$",
-      "trackColor": "$if(si(darkmode)=1, #FF353535, #FFE2E2E2)$",
+      "fillColor": "#FF000000",
+      "trackColor": "#FFE2E2E2",
       "progressToken": "{{ram_pct}}"
     }
   ],

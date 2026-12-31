@@ -19,7 +19,7 @@
       "viewportWidth": 200,
       "viewportHeight": 200,
       "pathData": "M 100.00 10.50 C 113.45 1.80 137.45 8.23 144.75 22.49 C 160.75 21.68 178.32 39.25 177.51 55.25 C 191.77 62.55 198.20 86.55 189.50 100.00 C 198.20 113.45 191.77 137.45 177.51 144.75 C 178.32 160.75 160.75 178.32 144.75 177.51 C 137.45 191.77 113.45 198.20 100.00 189.50 C 86.55 198.20 62.55 191.77 55.25 177.51 C 39.25 178.32 21.68 160.75 22.49 144.75 C 8.23 137.45 1.80 113.45 10.50 100.00 C 1.80 86.55 8.23 62.55 22.49 55.25 C 21.68 39.25 39.25 21.68 55.25 22.49 C 62.55 8.23 86.55 1.80 100.00 10.50 Z",
-      "fillColor": "$if(si(darkmode)=1, #FF1F1F1F, #FFEEEEEE)$"
+      "fillColor": "#FFEEEEEE"
     },
     {
       "type": "shape",
@@ -28,7 +28,7 @@
       "y": 24,
       "width": 152,
       "height": 152,
-      "fillColor": "$if(si(darkmode)=1, #FF1B1B1B, #FFF3F3F3)$"
+      "fillColor": "#FFF3F3F3"
     },
     {
       "type": "shape",
@@ -37,7 +37,7 @@
       "y": 28.9,
       "width": 6.2,
       "height": 6.2,
-      "fillColor": "$if(si(darkmode)=1, #FFFFFFFF, #FF000000)$"
+      "fillColor": "#FF000000"
     },
     {
       "type": "shape",
@@ -46,7 +46,7 @@
       "y": 39.2,
       "width": 3.8,
       "height": 3.8,
-      "fillColor": "$if(si(darkmode)=1, #FF868686, #FF727272)$"
+      "fillColor": "#FF727272"
     },
     {
       "type": "shape",
@@ -55,7 +55,7 @@
       "y": 64.1,
       "width": 3.8,
       "height": 3.8,
-      "fillColor": "$if(si(darkmode)=1, #FF868686, #FF727272)$"
+      "fillColor": "#FF727272"
     },
     {
       "type": "shape",
@@ -64,7 +64,7 @@
       "y": 96.9,
       "width": 6.2,
       "height": 6.2,
-      "fillColor": "$if(si(darkmode)=1, #FFFFFFFF, #FF000000)$"
+      "fillColor": "#FF000000"
     },
     {
       "type": "shape",
@@ -73,7 +73,7 @@
       "y": 132.1,
       "width": 3.8,
       "height": 3.8,
-      "fillColor": "$if(si(darkmode)=1, #FF868686, #FF727272)$"
+      "fillColor": "#FF727272"
     },
     {
       "type": "shape",
@@ -82,7 +82,7 @@
       "y": 157.0,
       "width": 3.8,
       "height": 3.8,
-      "fillColor": "$if(si(darkmode)=1, #FF868686, #FF727272)$"
+      "fillColor": "#FF727272"
     },
     {
       "type": "shape",
@@ -91,7 +91,7 @@
       "y": 164.9,
       "width": 6.2,
       "height": 6.2,
-      "fillColor": "$if(si(darkmode)=1, #FFFFFFFF, #FF000000)$"
+      "fillColor": "#FF000000"
     },
     {
       "type": "shape",
@@ -100,7 +100,7 @@
       "y": 157.0,
       "width": 3.8,
       "height": 3.8,
-      "fillColor": "$if(si(darkmode)=1, #FF868686, #FF727272)$"
+      "fillColor": "#FF727272"
     },
     {
       "type": "shape",
@@ -109,7 +109,7 @@
       "y": 132.1,
       "width": 3.8,
       "height": 3.8,
-      "fillColor": "$if(si(darkmode)=1, #FF868686, #FF727272)$"
+      "fillColor": "#FF727272"
     },
     {
       "type": "shape",
@@ -118,7 +118,7 @@
       "y": 96.9,
       "width": 6.2,
       "height": 6.2,
-      "fillColor": "$if(si(darkmode)=1, #FFFFFFFF, #FF000000)$"
+      "fillColor": "#FF000000"
     },
     {
       "type": "shape",
@@ -127,7 +127,7 @@
       "y": 64.1,
       "width": 3.8,
       "height": 3.8,
-      "fillColor": "$if(si(darkmode)=1, #FF868686, #FF727272)$"
+      "fillColor": "#FF727272"
     },
     {
       "type": "shape",
@@ -136,7 +136,7 @@
       "y": 39.2,
       "width": 3.8,
       "height": 3.8,
-      "fillColor": "$if(si(darkmode)=1, #FF868686, #FF727272)$"
+      "fillColor": "#FF727272"
     },
     {
       "type": "shape",
@@ -146,7 +146,7 @@
       "width": 38,
       "height": 22,
       "cornerRadius": 11,
-      "fillColor": "$if(si(darkmode)=1, #FF353535, #FFE2E2E2)$"
+      "fillColor": "#FFE2E2E2"
     },
     {
       "type": "text",
@@ -157,7 +157,7 @@
       "text": "{{day_num}}",
       "fontSize": 11.5,
       "fontWeight": "bold",
-      "color": "$if(si(darkmode)=1, #FFFFFFFF, #FF000000)$",
+      "color": "#FF000000",
       "align": "center",
       "verticalAlign": "center",
       "maxLines": 1
@@ -169,7 +169,7 @@
       "y": 58,
       "width": 12,
       "height": 50,
-      "fillColor": "$if(si(darkmode)=1, #FFFFFFFF, #FF000000)$",
+      "fillColor": "#FF000000",
       "rotation": "{{hour_angle}}",
       "pivotX": 0.5,
       "pivotY": 0.84
@@ -181,7 +181,7 @@
       "y": 43,
       "width": 8,
       "height": 65,
-      "fillColor": "$if(si(darkmode)=1, #FFABABAB, #FF555555)$",
+      "fillColor": "#FF555555",
       "rotation": "{{minute_angle}}",
       "pivotX": 0.5,
       "pivotY": 0.8769
@@ -193,7 +193,7 @@
       "y": 92,
       "width": 16,
       "height": 16,
-      "fillColor": "$if(si(darkmode)=1, #FFFFFFFF, #FF000000)$"
+      "fillColor": "#FF000000"
     },
     {
       "type": "shape",
@@ -202,7 +202,7 @@
       "y": 96.5,
       "width": 7,
       "height": 7,
-      "fillColor": "$if(si(darkmode)=1, #FF1B1B1B, #FFF3F3F3)$"
+      "fillColor": "#FFF3F3F3"
     }
   ],
   "touchZones": [

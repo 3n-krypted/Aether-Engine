@@ -18,7 +18,7 @@
       "width": 460,
       "height": 100,
       "cornerRadius": 50,
-      "fillColor": "$if(si(darkmode)=1, #FF1B1B1B, #FFF3F3F3)$"
+      "fillColor": "#FFF3F3F3"
     },
     {
       "type": "shape",
@@ -28,7 +28,7 @@
       "width": 136,
       "height": 72,
       "cornerRadius": 36,
-      "fillColor": "$if(si(darkmode)=1, #FF2A2A2A, #FFE8E8E8)$"
+      "fillColor": "#FFE8E8E8"
     },
     {
       "type": "shape",
@@ -37,7 +37,7 @@
       "y": 26,
       "width": 48,
       "height": 48,
-      "fillColor": "$if(si(ringer)=\"Silent\", if(si(darkmode)=1, #FF0E0E0E, #FFFFFFFF), if(si(darkmode)=1, #FFFFFFFF, #FF000000))$"
+      "fillColor": "$if(si(ringer)=\"Silent\", #FFFFFFFF, #FF000000)$"
     },
     {
       "type": "path",
@@ -48,7 +48,7 @@
       "viewportWidth": 24,
       "viewportHeight": 24,
       "pathData": "M 18 10 A 6 6 0 0 0 6 10 L 6 15.5 L 4 17.5 L 20 17.5 L 18 15.5 Z M 9.8 20.2 A 2.4 2.4 0 0 0 14.2 20.2",
-      "strokeColor": "$if(si(ringer)=\"Silent\", if(si(darkmode)=1, #FFFFFFFF, #FF000000), if(si(darkmode)=1, #FF000000, #FFFFFFFF))$",
+      "strokeColor": "$if(si(ringer)=\"Silent\", #FF000000, #FFFFFFFF)$",
       "strokeWidth": 2.0,
       "strokeCap": "round",
       "visibleWhen": "$if(si(ringer)=\"Vibrate\" || si(ringer)=\"Silent\", 0, 1)$"
@@ -62,7 +62,7 @@
       "viewportWidth": 24,
       "viewportHeight": 24,
       "pathData": "M 8 5 L 16 5 C 17.1 5 18 5.9 18 7 L 18 17 C 18 18.1 17.1 19 16 19 L 8 19 C 6.9 19 6 18.1 6 17 L 6 7 C 6 5.9 6.9 5 8 5 Z M 3 8 L 3 16 M 21 8 L 21 16",
-      "strokeColor": "$if(si(ringer)=\"Silent\", if(si(darkmode)=1, #FFFFFFFF, #FF000000), if(si(darkmode)=1, #FF000000, #FFFFFFFF))$",
+      "strokeColor": "$if(si(ringer)=\"Silent\", #FF000000, #FFFFFFFF)$",
       "strokeWidth": 2.0,
       "strokeCap": "round",
       "visibleWhen": "$if(si(ringer)=\"Vibrate\", 1, 0)$"
@@ -76,7 +76,7 @@
       "viewportWidth": 24,
       "viewportHeight": 24,
       "pathData": "M 18 10 A 6 6 0 0 0 6 10 L 6 15.5 L 4 17.5 L 20 17.5 L 18 15.5 Z M 9.8 20.2 A 2.4 2.4 0 0 0 14.2 20.2 M 4 4 L 20 20",
-      "strokeColor": "$if(si(ringer)=\"Silent\", if(si(darkmode)=1, #FFFFFFFF, #FF000000), if(si(darkmode)=1, #FF000000, #FFFFFFFF))$",
+      "strokeColor": "$if(si(ringer)=\"Silent\", #FF000000, #FFFFFFFF)$",
       "strokeWidth": 2.0,
       "strokeCap": "round",
       "visibleWhen": "$if(si(ringer)=\"Silent\", 1, 0)$"
@@ -90,7 +90,7 @@
       "text": "{{ringer_mode}}",
       "fontSize": 13.5,
       "fontWeight": "bold",
-      "color": "$if(si(darkmode)=1, #FFFFFFFF, #FF000000)$",
+      "color": "#FF000000",
       "align": "left",
       "verticalAlign": "center",
       "maxLines": 1
@@ -104,7 +104,7 @@
       "text": "Sound",
       "fontSize": 10.5,
       "fontWeight": "medium",
-      "color": "$if(si(darkmode)=1, #FFABABAB, #FF555555)$",
+      "color": "#FF555555",
       "align": "left",
       "verticalAlign": "center",
       "maxLines": 1
@@ -118,7 +118,7 @@
       "text": "Volume",
       "fontSize": 10.5,
       "fontWeight": "semibold",
-      "color": "$if(si(darkmode)=1, #FFABABAB, #FF555555)$",
+      "color": "#FF555555",
       "align": "left",
       "verticalAlign": "center",
       "maxLines": 1,
@@ -134,7 +134,7 @@
       "text": "{{volume_media}}",
       "fontSize": 12,
       "fontWeight": "bold",
-      "color": "$if(si(darkmode)=1, #FFFFFFFF, #FF000000)$",
+      "color": "#FF000000",
       "align": "right",
       "verticalAlign": "center",
       "maxLines": 1
@@ -147,8 +147,8 @@
       "width": 144,
       "height": 18,
       "cornerRadius": 9,
-      "fillColor": "$if(si(darkmode)=1, #FFFFFFFF, #FF000000)$",
-      "trackColor": "$if(si(darkmode)=1, #FF353535, #FFE2E2E2)$",
+      "fillColor": "#FF000000",
+      "trackColor": "#FFE2E2E2",
       "progressToken": "{{volume_media_pct}}"
     },
     {
@@ -158,7 +158,7 @@
       "y": 21,
       "width": 58,
       "height": 58,
-      "fillColor": "$if(si(darkmode)=1, #FF2A2A2A, #FFE8E8E8)$"
+      "fillColor": "#FFE8E8E8"
     },
     {
       "type": "path",
@@ -169,7 +169,7 @@
       "viewportWidth": 24,
       "viewportHeight": 24,
       "pathData": "M 5 12 L 19 12",
-      "strokeColor": "$if(si(darkmode)=1, #FFFFFFFF, #FF000000)$",
+      "strokeColor": "#FF000000",
       "strokeWidth": 2.4,
       "strokeCap": "round"
     },
@@ -182,7 +182,7 @@
       "viewportWidth": 200,
       "viewportHeight": 200,
       "pathData": "M 100.00 10.50 C 113.45 1.80 137.45 8.23 144.75 22.49 C 160.75 21.68 178.32 39.25 177.51 55.25 C 191.77 62.55 198.20 86.55 189.50 100.00 C 198.20 113.45 191.77 137.45 177.51 144.75 C 178.32 160.75 160.75 178.32 144.75 177.51 C 137.45 191.77 113.45 198.20 100.00 189.50 C 86.55 198.20 62.55 191.77 55.25 177.51 C 39.25 178.32 21.68 160.75 22.49 144.75 C 8.23 137.45 1.80 113.45 10.50 100.00 C 1.80 86.55 8.23 62.55 22.49 55.25 C 21.68 39.25 39.25 21.68 55.25 22.49 C 62.55 8.23 86.55 1.80 100.00 10.50 Z",
-      "fillColor": "$if(si(darkmode)=1, #FFFFFFFF, #FF000000)$"
+      "fillColor": "#FF000000"
     },
     {
       "type": "path",
@@ -193,7 +193,7 @@
       "viewportWidth": 24,
       "viewportHeight": 24,
       "pathData": "M 12 5 L 12 19 M 5 12 L 19 12",
-      "strokeColor": "$if(si(darkmode)=1, #FF000000, #FFFFFFFF)$",
+      "strokeColor": "#FFFFFFFF",
       "strokeWidth": 2.5,
       "strokeCap": "round"
     }

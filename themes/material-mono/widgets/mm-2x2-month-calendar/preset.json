@@ -18,7 +18,7 @@
       "width": 200,
       "height": 200,
       "cornerRadius": 28,
-      "fillColor": "$if(si(darkmode)=1, #FF1B1B1B, #FFF3F3F3)$"
+      "fillColor": "#FFF3F3F3"
     },
     {
       "type": "text",
@@ -29,7 +29,7 @@
       "text": "{{month_short}}",
       "fontSize": 15.5,
       "fontWeight": "bold",
-      "color": "$if(si(darkmode)=1, #FFFFFFFF, #FF000000)$",
+      "color": "#FF000000",
       "align": "right",
       "verticalAlign": "center",
       "maxLines": 1
@@ -43,7 +43,7 @@
       "text": "{{year}}",
       "fontSize": 15.5,
       "fontWeight": "medium",
-      "color": "$if(si(darkmode)=1, #FFABABAB, #FF555555)$",
+      "color": "#FF555555",
       "align": "left",
       "verticalAlign": "center",
       "maxLines": 1
@@ -57,7 +57,7 @@
       "text": "S",
       "fontSize": 9.5,
       "fontWeight": "bold",
-      "color": "$if(({{date:u}}%7)=0,if(si(darkmode)=1,#FFFFFFFF,#FF000000),if(si(darkmode)=1,#FFABABAB,#FF555555))$",
+      "color": "$if(({{date:u}}%7)=0,#FF000000,#FF555555)$",
       "align": "center",
       "verticalAlign": "center",
       "maxLines": 1
@@ -71,7 +71,7 @@
       "text": "M",
       "fontSize": 9.5,
       "fontWeight": "bold",
-      "color": "$if(({{date:u}}%7)=1,if(si(darkmode)=1,#FFFFFFFF,#FF000000),if(si(darkmode)=1,#FFABABAB,#FF555555))$",
+      "color": "$if(({{date:u}}%7)=1,#FF000000,#FF555555)$",
       "align": "center",
       "verticalAlign": "center",
       "maxLines": 1
@@ -85,7 +85,7 @@
       "text": "T",
       "fontSize": 9.5,
       "fontWeight": "bold",
-      "color": "$if(({{date:u}}%7)=2,if(si(darkmode)=1,#FFFFFFFF,#FF000000),if(si(darkmode)=1,#FFABABAB,#FF555555))$",
+      "color": "$if(({{date:u}}%7)=2,#FF000000,#FF555555)$",
       "align": "center",
       "verticalAlign": "center",
       "maxLines": 1
@@ -99,7 +99,7 @@
       "text": "W",
       "fontSize": 9.5,
       "fontWeight": "bold",
-      "color": "$if(({{date:u}}%7)=3,if(si(darkmode)=1,#FFFFFFFF,#FF000000),if(si(darkmode)=1,#FFABABAB,#FF555555))$",
+      "color": "$if(({{date:u}}%7)=3,#FF000000,#FF555555)$",
       "align": "center",
       "verticalAlign": "center",
       "maxLines": 1
@@ -113,7 +113,7 @@
       "text": "T",
       "fontSize": 9.5,
       "fontWeight": "bold",
-      "color": "$if(({{date:u}}%7)=4,if(si(darkmode)=1,#FFFFFFFF,#FF000000),if(si(darkmode)=1,#FFABABAB,#FF555555))$",
+      "color": "$if(({{date:u}}%7)=4,#FF000000,#FF555555)$",
       "align": "center",
       "verticalAlign": "center",
       "maxLines": 1
@@ -127,7 +127,7 @@
       "text": "F",
       "fontSize": 9.5,
       "fontWeight": "bold",
-      "color": "$if(({{date:u}}%7)=5,if(si(darkmode)=1,#FFFFFFFF,#FF000000),if(si(darkmode)=1,#FFABABAB,#FF555555))$",
+      "color": "$if(({{date:u}}%7)=5,#FF000000,#FF555555)$",
       "align": "center",
       "verticalAlign": "center",
       "maxLines": 1
@@ -141,7 +141,7 @@
       "text": "S",
       "fontSize": 9.5,
       "fontWeight": "bold",
-      "color": "$if(({{date:u}}%7)=6,if(si(darkmode)=1,#FFFFFFFF,#FF000000),if(si(darkmode)=1,#FFABABAB,#FF555555))$",
+      "color": "$if(({{date:u}}%7)=6,#FF000000,#FF555555)$",
       "align": "center",
       "verticalAlign": "center",
       "maxLines": 1
@@ -154,7 +154,7 @@
       "width": 20,
       "height": 20,
       "cornerRadius": 6,
-      "fillColor": "$if(si(darkmode)=1, #FFFFFFFF, #FF000000)$",
+      "fillColor": "#FF000000",
       "visibleWhen": "$if((1-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))={{day_num}},1,0)$"
     },
     {
@@ -166,7 +166,7 @@
       "text": "$(1-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))$",
       "fontSize": 11.0,
       "fontWeight": "semibold",
-      "color": "$if((1-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))={{day_num}},if(si(darkmode)=1,#FF000000,#FFFFFFFF),(1-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))<{{day_num}},if(si(darkmode)=1,#FFFFFFFF,#FF000000),if(si(darkmode)=1,#FFABABAB,#FF555555))$",
+      "color": "$if((1-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))={{day_num}},#FFFFFFFF,(1-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))<{{day_num}},#FF000000,#FF555555)$",
       "align": "center",
       "verticalAlign": "center",
       "maxLines": 1,
@@ -180,7 +180,7 @@
       "width": 20,
       "height": 20,
       "cornerRadius": 6,
-      "fillColor": "$if(si(darkmode)=1, #FFFFFFFF, #FF000000)$",
+      "fillColor": "#FF000000",
       "visibleWhen": "$if((2-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))={{day_num}},1,0)$"
     },
     {
@@ -192,7 +192,7 @@
       "text": "$(2-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))$",
       "fontSize": 11.0,
       "fontWeight": "semibold",
-      "color": "$if((2-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))={{day_num}},if(si(darkmode)=1,#FF000000,#FFFFFFFF),(2-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))<{{day_num}},if(si(darkmode)=1,#FFFFFFFF,#FF000000),if(si(darkmode)=1,#FFABABAB,#FF555555))$",
+      "color": "$if((2-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))={{day_num}},#FFFFFFFF,(2-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))<{{day_num}},#FF000000,#FF555555)$",
       "align": "center",
       "verticalAlign": "center",
       "maxLines": 1,
@@ -206,7 +206,7 @@
       "width": 20,
       "height": 20,
       "cornerRadius": 6,
-      "fillColor": "$if(si(darkmode)=1, #FFFFFFFF, #FF000000)$",
+      "fillColor": "#FF000000",
       "visibleWhen": "$if((3-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))={{day_num}},1,0)$"
     },
     {
@@ -218,7 +218,7 @@
       "text": "$(3-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))$",
       "fontSize": 11.0,
       "fontWeight": "semibold",
-      "color": "$if((3-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))={{day_num}},if(si(darkmode)=1,#FF000000,#FFFFFFFF),(3-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))<{{day_num}},if(si(darkmode)=1,#FFFFFFFF,#FF000000),if(si(darkmode)=1,#FFABABAB,#FF555555))$",
+      "color": "$if((3-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))={{day_num}},#FFFFFFFF,(3-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))<{{day_num}},#FF000000,#FF555555)$",
       "align": "center",
       "verticalAlign": "center",
       "maxLines": 1,
@@ -232,7 +232,7 @@
       "width": 20,
       "height": 20,
       "cornerRadius": 6,
-      "fillColor": "$if(si(darkmode)=1, #FFFFFFFF, #FF000000)$",
+      "fillColor": "#FF000000",
       "visibleWhen": "$if((4-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))={{day_num}},1,0)$"
     },
     {
@@ -244,7 +244,7 @@
       "text": "$(4-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))$",
       "fontSize": 11.0,
       "fontWeight": "semibold",
-      "color": "$if((4-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))={{day_num}},if(si(darkmode)=1,#FF000000,#FFFFFFFF),(4-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))<{{day_num}},if(si(darkmode)=1,#FFFFFFFF,#FF000000),if(si(darkmode)=1,#FFABABAB,#FF555555))$",
+      "color": "$if((4-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))={{day_num}},#FFFFFFFF,(4-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))<{{day_num}},#FF000000,#FF555555)$",
       "align": "center",
       "verticalAlign": "center",
       "maxLines": 1,
@@ -258,7 +258,7 @@
       "width": 20,
       "height": 20,
       "cornerRadius": 6,
-      "fillColor": "$if(si(darkmode)=1, #FFFFFFFF, #FF000000)$",
+      "fillColor": "#FF000000",
       "visibleWhen": "$if((5-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))={{day_num}},1,0)$"
     },
     {
@@ -270,7 +270,7 @@
       "text": "$(5-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))$",
       "fontSize": 11.0,
       "fontWeight": "semibold",
-      "color": "$if((5-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))={{day_num}},if(si(darkmode)=1,#FF000000,#FFFFFFFF),(5-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))<{{day_num}},if(si(darkmode)=1,#FFFFFFFF,#FF000000),if(si(darkmode)=1,#FFABABAB,#FF555555))$",
+      "color": "$if((5-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))={{day_num}},#FFFFFFFF,(5-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))<{{day_num}},#FF000000,#FF555555)$",
       "align": "center",
       "verticalAlign": "center",
       "maxLines": 1,
@@ -284,7 +284,7 @@
       "width": 20,
       "height": 20,
       "cornerRadius": 6,
-      "fillColor": "$if(si(darkmode)=1, #FFFFFFFF, #FF000000)$",
+      "fillColor": "#FF000000",
       "visibleWhen": "$if((6-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))={{day_num}},1,0)$"
     },
     {
@@ -296,7 +296,7 @@
       "text": "$(6-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))$",
       "fontSize": 11.0,
       "fontWeight": "semibold",
-      "color": "$if((6-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))={{day_num}},if(si(darkmode)=1,#FF000000,#FFFFFFFF),(6-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))<{{day_num}},if(si(darkmode)=1,#FFFFFFFF,#FF000000),if(si(darkmode)=1,#FFABABAB,#FF555555))$",
+      "color": "$if((6-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))={{day_num}},#FFFFFFFF,(6-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))<{{day_num}},#FF000000,#FF555555)$",
       "align": "center",
       "verticalAlign": "center",
       "maxLines": 1,
@@ -310,7 +310,7 @@
       "width": 20,
       "height": 20,
       "cornerRadius": 6,
-      "fillColor": "$if(si(darkmode)=1, #FFFFFFFF, #FF000000)$",
+      "fillColor": "#FF000000",
       "visibleWhen": "$if((7-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))={{day_num}},1,0)$"
     },
     {
@@ -322,7 +322,7 @@
       "text": "$(7-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))$",
       "fontSize": 11.0,
       "fontWeight": "semibold",
-      "color": "$if((7-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))={{day_num}},if(si(darkmode)=1,#FF000000,#FFFFFFFF),(7-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))<{{day_num}},if(si(darkmode)=1,#FFFFFFFF,#FF000000),if(si(darkmode)=1,#FFABABAB,#FF555555))$",
+      "color": "$if((7-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))={{day_num}},#FFFFFFFF,(7-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))<{{day_num}},#FF000000,#FF555555)$",
       "align": "center",
       "verticalAlign": "center",
       "maxLines": 1
@@ -335,7 +335,7 @@
       "width": 20,
       "height": 20,
       "cornerRadius": 6,
-      "fillColor": "$if(si(darkmode)=1, #FFFFFFFF, #FF000000)$",
+      "fillColor": "#FF000000",
       "visibleWhen": "$if((8-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))={{day_num}},1,0)$"
     },
     {
@@ -347,7 +347,7 @@
       "text": "$(8-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))$",
       "fontSize": 11.0,
       "fontWeight": "semibold",
-      "color": "$if((8-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))={{day_num}},if(si(darkmode)=1,#FF000000,#FFFFFFFF),(8-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))<{{day_num}},if(si(darkmode)=1,#FFFFFFFF,#FF000000),if(si(darkmode)=1,#FFABABAB,#FF555555))$",
+      "color": "$if((8-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))={{day_num}},#FFFFFFFF,(8-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))<{{day_num}},#FF000000,#FF555555)$",
       "align": "center",
       "verticalAlign": "center",
       "maxLines": 1
@@ -360,7 +360,7 @@
       "width": 20,
       "height": 20,
       "cornerRadius": 6,
-      "fillColor": "$if(si(darkmode)=1, #FFFFFFFF, #FF000000)$",
+      "fillColor": "#FF000000",
       "visibleWhen": "$if((9-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))={{day_num}},1,0)$"
     },
     {
@@ -372,7 +372,7 @@
       "text": "$(9-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))$",
       "fontSize": 11.0,
       "fontWeight": "semibold",
-      "color": "$if((9-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))={{day_num}},if(si(darkmode)=1,#FF000000,#FFFFFFFF),(9-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))<{{day_num}},if(si(darkmode)=1,#FFFFFFFF,#FF000000),if(si(darkmode)=1,#FFABABAB,#FF555555))$",
+      "color": "$if((9-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))={{day_num}},#FFFFFFFF,(9-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))<{{day_num}},#FF000000,#FF555555)$",
       "align": "center",
       "verticalAlign": "center",
       "maxLines": 1
@@ -385,7 +385,7 @@
       "width": 20,
       "height": 20,
       "cornerRadius": 6,
-      "fillColor": "$if(si(darkmode)=1, #FFFFFFFF, #FF000000)$",
+      "fillColor": "#FF000000",
       "visibleWhen": "$if((10-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))={{day_num}},1,0)$"
     },
     {
@@ -397,7 +397,7 @@
       "text": "$(10-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))$",
       "fontSize": 11.0,
       "fontWeight": "semibold",
-      "color": "$if((10-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))={{day_num}},if(si(darkmode)=1,#FF000000,#FFFFFFFF),(10-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))<{{day_num}},if(si(darkmode)=1,#FFFFFFFF,#FF000000),if(si(darkmode)=1,#FFABABAB,#FF555555))$",
+      "color": "$if((10-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))={{day_num}},#FFFFFFFF,(10-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))<{{day_num}},#FF000000,#FF555555)$",
       "align": "center",
       "verticalAlign": "center",
       "maxLines": 1
@@ -410,7 +410,7 @@
       "width": 20,
       "height": 20,
       "cornerRadius": 6,
-      "fillColor": "$if(si(darkmode)=1, #FFFFFFFF, #FF000000)$",
+      "fillColor": "#FF000000",
       "visibleWhen": "$if((11-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))={{day_num}},1,0)$"
     },
     {
@@ -422,7 +422,7 @@
       "text": "$(11-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))$",
       "fontSize": 11.0,
       "fontWeight": "semibold",
-      "color": "$if((11-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))={{day_num}},if(si(darkmode)=1,#FF000000,#FFFFFFFF),(11-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))<{{day_num}},if(si(darkmode)=1,#FFFFFFFF,#FF000000),if(si(darkmode)=1,#FFABABAB,#FF555555))$",
+      "color": "$if((11-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))={{day_num}},#FFFFFFFF,(11-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))<{{day_num}},#FF000000,#FF555555)$",
       "align": "center",
       "verticalAlign": "center",
       "maxLines": 1
@@ -435,7 +435,7 @@
       "width": 20,
       "height": 20,
       "cornerRadius": 6,
-      "fillColor": "$if(si(darkmode)=1, #FFFFFFFF, #FF000000)$",
+      "fillColor": "#FF000000",
       "visibleWhen": "$if((12-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))={{day_num}},1,0)$"
     },
     {
@@ -447,7 +447,7 @@
       "text": "$(12-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))$",
       "fontSize": 11.0,
       "fontWeight": "semibold",
-      "color": "$if((12-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))={{day_num}},if(si(darkmode)=1,#FF000000,#FFFFFFFF),(12-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))<{{day_num}},if(si(darkmode)=1,#FFFFFFFF,#FF000000),if(si(darkmode)=1,#FFABABAB,#FF555555))$",
+      "color": "$if((12-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))={{day_num}},#FFFFFFFF,(12-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))<{{day_num}},#FF000000,#FF555555)$",
       "align": "center",
       "verticalAlign": "center",
       "maxLines": 1
@@ -460,7 +460,7 @@
       "width": 20,
       "height": 20,
       "cornerRadius": 6,
-      "fillColor": "$if(si(darkmode)=1, #FFFFFFFF, #FF000000)$",
+      "fillColor": "#FF000000",
       "visibleWhen": "$if((13-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))={{day_num}},1,0)$"
     },
     {
@@ -472,7 +472,7 @@
       "text": "$(13-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))$",
       "fontSize": 11.0,
       "fontWeight": "semibold",
-      "color": "$if((13-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))={{day_num}},if(si(darkmode)=1,#FF000000,#FFFFFFFF),(13-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))<{{day_num}},if(si(darkmode)=1,#FFFFFFFF,#FF000000),if(si(darkmode)=1,#FFABABAB,#FF555555))$",
+      "color": "$if((13-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))={{day_num}},#FFFFFFFF,(13-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))<{{day_num}},#FF000000,#FF555555)$",
       "align": "center",
       "verticalAlign": "center",
       "maxLines": 1
@@ -485,7 +485,7 @@
       "width": 20,
       "height": 20,
       "cornerRadius": 6,
-      "fillColor": "$if(si(darkmode)=1, #FFFFFFFF, #FF000000)$",
+      "fillColor": "#FF000000",
       "visibleWhen": "$if((14-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))={{day_num}},1,0)$"
     },
     {
@@ -497,7 +497,7 @@
       "text": "$(14-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))$",
       "fontSize": 11.0,
       "fontWeight": "semibold",
-      "color": "$if((14-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))={{day_num}},if(si(darkmode)=1,#FF000000,#FFFFFFFF),(14-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))<{{day_num}},if(si(darkmode)=1,#FFFFFFFF,#FF000000),if(si(darkmode)=1,#FFABABAB,#FF555555))$",
+      "color": "$if((14-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))={{day_num}},#FFFFFFFF,(14-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))<{{day_num}},#FF000000,#FF555555)$",
       "align": "center",
       "verticalAlign": "center",
       "maxLines": 1
@@ -510,7 +510,7 @@
       "width": 20,
       "height": 20,
       "cornerRadius": 6,
-      "fillColor": "$if(si(darkmode)=1, #FFFFFFFF, #FF000000)$",
+      "fillColor": "#FF000000",
       "visibleWhen": "$if((15-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))={{day_num}},1,0)$"
     },
     {
@@ -522,7 +522,7 @@
       "text": "$(15-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))$",
       "fontSize": 11.0,
       "fontWeight": "semibold",
-      "color": "$if((15-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))={{day_num}},if(si(darkmode)=1,#FF000000,#FFFFFFFF),(15-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))<{{day_num}},if(si(darkmode)=1,#FFFFFFFF,#FF000000),if(si(darkmode)=1,#FFABABAB,#FF555555))$",
+      "color": "$if((15-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))={{day_num}},#FFFFFFFF,(15-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))<{{day_num}},#FF000000,#FF555555)$",
       "align": "center",
       "verticalAlign": "center",
       "maxLines": 1
@@ -535,7 +535,7 @@
       "width": 20,
       "height": 20,
       "cornerRadius": 6,
-      "fillColor": "$if(si(darkmode)=1, #FFFFFFFF, #FF000000)$",
+      "fillColor": "#FF000000",
       "visibleWhen": "$if((16-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))={{day_num}},1,0)$"
     },
     {
@@ -547,7 +547,7 @@
       "text": "$(16-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))$",
       "fontSize": 11.0,
       "fontWeight": "semibold",
-      "color": "$if((16-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))={{day_num}},if(si(darkmode)=1,#FF000000,#FFFFFFFF),(16-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))<{{day_num}},if(si(darkmode)=1,#FFFFFFFF,#FF000000),if(si(darkmode)=1,#FFABABAB,#FF555555))$",
+      "color": "$if((16-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))={{day_num}},#FFFFFFFF,(16-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))<{{day_num}},#FF000000,#FF555555)$",
       "align": "center",
       "verticalAlign": "center",
       "maxLines": 1
@@ -560,7 +560,7 @@
       "width": 20,
       "height": 20,
       "cornerRadius": 6,
-      "fillColor": "$if(si(darkmode)=1, #FFFFFFFF, #FF000000)$",
+      "fillColor": "#FF000000",
       "visibleWhen": "$if((17-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))={{day_num}},1,0)$"
     },
     {
@@ -572,7 +572,7 @@
       "text": "$(17-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))$",
       "fontSize": 11.0,
       "fontWeight": "semibold",
-      "color": "$if((17-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))={{day_num}},if(si(darkmode)=1,#FF000000,#FFFFFFFF),(17-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))<{{day_num}},if(si(darkmode)=1,#FFFFFFFF,#FF000000),if(si(darkmode)=1,#FFABABAB,#FF555555))$",
+      "color": "$if((17-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))={{day_num}},#FFFFFFFF,(17-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))<{{day_num}},#FF000000,#FF555555)$",
       "align": "center",
       "verticalAlign": "center",
       "maxLines": 1
@@ -585,7 +585,7 @@
       "width": 20,
       "height": 20,
       "cornerRadius": 6,
-      "fillColor": "$if(si(darkmode)=1, #FFFFFFFF, #FF000000)$",
+      "fillColor": "#FF000000",
       "visibleWhen": "$if((18-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))={{day_num}},1,0)$"
     },
     {
@@ -597,7 +597,7 @@
       "text": "$(18-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))$",
       "fontSize": 11.0,
       "fontWeight": "semibold",
-      "color": "$if((18-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))={{day_num}},if(si(darkmode)=1,#FF000000,#FFFFFFFF),(18-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))<{{day_num}},if(si(darkmode)=1,#FFFFFFFF,#FF000000),if(si(darkmode)=1,#FFABABAB,#FF555555))$",
+      "color": "$if((18-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))={{day_num}},#FFFFFFFF,(18-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))<{{day_num}},#FF000000,#FF555555)$",
       "align": "center",
       "verticalAlign": "center",
       "maxLines": 1
@@ -610,7 +610,7 @@
       "width": 20,
       "height": 20,
       "cornerRadius": 6,
-      "fillColor": "$if(si(darkmode)=1, #FFFFFFFF, #FF000000)$",
+      "fillColor": "#FF000000",
       "visibleWhen": "$if((19-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))={{day_num}},1,0)$"
     },
     {
@@ -622,7 +622,7 @@
       "text": "$(19-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))$",
       "fontSize": 11.0,
       "fontWeight": "semibold",
-      "color": "$if((19-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))={{day_num}},if(si(darkmode)=1,#FF000000,#FFFFFFFF),(19-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))<{{day_num}},if(si(darkmode)=1,#FFFFFFFF,#FF000000),if(si(darkmode)=1,#FFABABAB,#FF555555))$",
+      "color": "$if((19-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))={{day_num}},#FFFFFFFF,(19-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))<{{day_num}},#FF000000,#FF555555)$",
       "align": "center",
       "verticalAlign": "center",
       "maxLines": 1
@@ -635,7 +635,7 @@
       "width": 20,
       "height": 20,
       "cornerRadius": 6,
-      "fillColor": "$if(si(darkmode)=1, #FFFFFFFF, #FF000000)$",
+      "fillColor": "#FF000000",
       "visibleWhen": "$if((20-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))={{day_num}},1,0)$"
     },
     {
@@ -647,7 +647,7 @@
       "text": "$(20-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))$",
       "fontSize": 11.0,
       "fontWeight": "semibold",
-      "color": "$if((20-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))={{day_num}},if(si(darkmode)=1,#FF000000,#FFFFFFFF),(20-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))<{{day_num}},if(si(darkmode)=1,#FFFFFFFF,#FF000000),if(si(darkmode)=1,#FFABABAB,#FF555555))$",
+      "color": "$if((20-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))={{day_num}},#FFFFFFFF,(20-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))<{{day_num}},#FF000000,#FF555555)$",
       "align": "center",
       "verticalAlign": "center",
       "maxLines": 1
@@ -660,7 +660,7 @@
       "width": 20,
       "height": 20,
       "cornerRadius": 6,
-      "fillColor": "$if(si(darkmode)=1, #FFFFFFFF, #FF000000)$",
+      "fillColor": "#FF000000",
       "visibleWhen": "$if((21-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))={{day_num}},1,0)$"
     },
     {
@@ -672,7 +672,7 @@
       "text": "$(21-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))$",
       "fontSize": 11.0,
       "fontWeight": "semibold",
-      "color": "$if((21-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))={{day_num}},if(si(darkmode)=1,#FF000000,#FFFFFFFF),(21-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))<{{day_num}},if(si(darkmode)=1,#FFFFFFFF,#FF000000),if(si(darkmode)=1,#FFABABAB,#FF555555))$",
+      "color": "$if((21-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))={{day_num}},#FFFFFFFF,(21-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))<{{day_num}},#FF000000,#FF555555)$",
       "align": "center",
       "verticalAlign": "center",
       "maxLines": 1
@@ -685,7 +685,7 @@
       "width": 20,
       "height": 20,
       "cornerRadius": 6,
-      "fillColor": "$if(si(darkmode)=1, #FFFFFFFF, #FF000000)$",
+      "fillColor": "#FF000000",
       "visibleWhen": "$if((22-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))={{day_num}},1,0)$"
     },
     {
@@ -697,7 +697,7 @@
       "text": "$(22-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))$",
       "fontSize": 11.0,
       "fontWeight": "semibold",
-      "color": "$if((22-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))={{day_num}},if(si(darkmode)=1,#FF000000,#FFFFFFFF),(22-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))<{{day_num}},if(si(darkmode)=1,#FFFFFFFF,#FF000000),if(si(darkmode)=1,#FFABABAB,#FF555555))$",
+      "color": "$if((22-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))={{day_num}},#FFFFFFFF,(22-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))<{{day_num}},#FF000000,#FF555555)$",
       "align": "center",
       "verticalAlign": "center",
       "maxLines": 1
@@ -710,7 +710,7 @@
       "width": 20,
       "height": 20,
       "cornerRadius": 6,
-      "fillColor": "$if(si(darkmode)=1, #FFFFFFFF, #FF000000)$",
+      "fillColor": "#FF000000",
       "visibleWhen": "$if((23-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))={{day_num}},1,0)$"
     },
     {
@@ -722,7 +722,7 @@
       "text": "$(23-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))$",
       "fontSize": 11.0,
       "fontWeight": "semibold",
-      "color": "$if((23-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))={{day_num}},if(si(darkmode)=1,#FF000000,#FFFFFFFF),(23-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))<{{day_num}},if(si(darkmode)=1,#FFFFFFFF,#FF000000),if(si(darkmode)=1,#FFABABAB,#FF555555))$",
+      "color": "$if((23-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))={{day_num}},#FFFFFFFF,(23-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))<{{day_num}},#FF000000,#FF555555)$",
       "align": "center",
       "verticalAlign": "center",
       "maxLines": 1
@@ -735,7 +735,7 @@
       "width": 20,
       "height": 20,
       "cornerRadius": 6,
-      "fillColor": "$if(si(darkmode)=1, #FFFFFFFF, #FF000000)$",
+      "fillColor": "#FF000000",
       "visibleWhen": "$if((24-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))={{day_num}},1,0)$"
     },
     {
@@ -747,7 +747,7 @@
       "text": "$(24-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))$",
       "fontSize": 11.0,
       "fontWeight": "semibold",
-      "color": "$if((24-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))={{day_num}},if(si(darkmode)=1,#FF000000,#FFFFFFFF),(24-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))<{{day_num}},if(si(darkmode)=1,#FFFFFFFF,#FF000000),if(si(darkmode)=1,#FFABABAB,#FF555555))$",
+      "color": "$if((24-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))={{day_num}},#FFFFFFFF,(24-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))<{{day_num}},#FF000000,#FF555555)$",
       "align": "center",
       "verticalAlign": "center",
       "maxLines": 1
@@ -760,7 +760,7 @@
       "width": 20,
       "height": 20,
       "cornerRadius": 6,
-      "fillColor": "$if(si(darkmode)=1, #FFFFFFFF, #FF000000)$",
+      "fillColor": "#FF000000",
       "visibleWhen": "$if((25-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))={{day_num}},1,0)$"
     },
     {
@@ -772,7 +772,7 @@
       "text": "$(25-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))$",
       "fontSize": 11.0,
       "fontWeight": "semibold",
-      "color": "$if((25-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))={{day_num}},if(si(darkmode)=1,#FF000000,#FFFFFFFF),(25-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))<{{day_num}},if(si(darkmode)=1,#FFFFFFFF,#FF000000),if(si(darkmode)=1,#FFABABAB,#FF555555))$",
+      "color": "$if((25-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))={{day_num}},#FFFFFFFF,(25-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))<{{day_num}},#FF000000,#FF555555)$",
       "align": "center",
       "verticalAlign": "center",
       "maxLines": 1
@@ -785,7 +785,7 @@
       "width": 20,
       "height": 20,
       "cornerRadius": 6,
-      "fillColor": "$if(si(darkmode)=1, #FFFFFFFF, #FF000000)$",
+      "fillColor": "#FF000000",
       "visibleWhen": "$if((26-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))={{day_num}},1,0)$"
     },
     {
@@ -797,7 +797,7 @@
       "text": "$(26-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))$",
       "fontSize": 11.0,
       "fontWeight": "semibold",
-      "color": "$if((26-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))={{day_num}},if(si(darkmode)=1,#FF000000,#FFFFFFFF),(26-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))<{{day_num}},if(si(darkmode)=1,#FFFFFFFF,#FF000000),if(si(darkmode)=1,#FFABABAB,#FF555555))$",
+      "color": "$if((26-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))={{day_num}},#FFFFFFFF,(26-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))<{{day_num}},#FF000000,#FF555555)$",
       "align": "center",
       "verticalAlign": "center",
       "maxLines": 1
@@ -810,7 +810,7 @@
       "width": 20,
       "height": 20,
       "cornerRadius": 6,
-      "fillColor": "$if(si(darkmode)=1, #FFFFFFFF, #FF000000)$",
+      "fillColor": "#FF000000",
       "visibleWhen": "$if((27-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))={{day_num}},1,0)$"
     },
     {
@@ -822,7 +822,7 @@
       "text": "$(27-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))$",
       "fontSize": 11.0,
       "fontWeight": "semibold",
-      "color": "$if((27-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))={{day_num}},if(si(darkmode)=1,#FF000000,#FFFFFFFF),(27-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))<{{day_num}},if(si(darkmode)=1,#FFFFFFFF,#FF000000),if(si(darkmode)=1,#FFABABAB,#FF555555))$",
+      "color": "$if((27-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))={{day_num}},#FFFFFFFF,(27-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))<{{day_num}},#FF000000,#FF555555)$",
       "align": "center",
       "verticalAlign": "center",
       "maxLines": 1
@@ -835,7 +835,7 @@
       "width": 20,
       "height": 20,
       "cornerRadius": 6,
-      "fillColor": "$if(si(darkmode)=1, #FFFFFFFF, #FF000000)$",
+      "fillColor": "#FF000000",
       "visibleWhen": "$if((28-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))={{day_num}},1,0)$"
     },
     {
@@ -847,7 +847,7 @@
       "text": "$(28-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))$",
       "fontSize": 11.0,
       "fontWeight": "semibold",
-      "color": "$if((28-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))={{day_num}},if(si(darkmode)=1,#FF000000,#FFFFFFFF),(28-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))<{{day_num}},if(si(darkmode)=1,#FFFFFFFF,#FF000000),if(si(darkmode)=1,#FFABABAB,#FF555555))$",
+      "color": "$if((28-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))={{day_num}},#FFFFFFFF,(28-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))<{{day_num}},#FF000000,#FF555555)$",
       "align": "center",
       "verticalAlign": "center",
       "maxLines": 1
@@ -860,7 +860,7 @@
       "width": 20,
       "height": 20,
       "cornerRadius": 6,
-      "fillColor": "$if(si(darkmode)=1, #FFFFFFFF, #FF000000)$",
+      "fillColor": "#FF000000",
       "visibleWhen": "$if((29-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))={{day_num}},1,0)$"
     },
     {
@@ -872,7 +872,7 @@
       "text": "$(29-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))$",
       "fontSize": 11.0,
       "fontWeight": "semibold",
-      "color": "$if((29-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))={{day_num}},if(si(darkmode)=1,#FF000000,#FFFFFFFF),(29-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))<{{day_num}},if(si(darkmode)=1,#FFFFFFFF,#FF000000),if(si(darkmode)=1,#FFABABAB,#FF555555))$",
+      "color": "$if((29-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))={{day_num}},#FFFFFFFF,(29-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))<{{day_num}},#FF000000,#FF555555)$",
       "align": "center",
       "verticalAlign": "center",
       "maxLines": 1,
@@ -886,7 +886,7 @@
       "width": 20,
       "height": 20,
       "cornerRadius": 6,
-      "fillColor": "$if(si(darkmode)=1, #FFFFFFFF, #FF000000)$",
+      "fillColor": "#FF000000",
       "visibleWhen": "$if((30-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))={{day_num}},1,0)$"
     },
     {
@@ -898,7 +898,7 @@
       "text": "$(30-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))$",
       "fontSize": 11.0,
       "fontWeight": "semibold",
-      "color": "$if((30-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))={{day_num}},if(si(darkmode)=1,#FF000000,#FFFFFFFF),(30-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))<{{day_num}},if(si(darkmode)=1,#FFFFFFFF,#FF000000),if(si(darkmode)=1,#FFABABAB,#FF555555))$",
+      "color": "$if((30-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))={{day_num}},#FFFFFFFF,(30-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))<{{day_num}},#FF000000,#FF555555)$",
       "align": "center",
       "verticalAlign": "center",
       "maxLines": 1,
@@ -912,7 +912,7 @@
       "width": 20,
       "height": 20,
       "cornerRadius": 6,
-      "fillColor": "$if(si(darkmode)=1, #FFFFFFFF, #FF000000)$",
+      "fillColor": "#FF000000",
       "visibleWhen": "$if((31-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))={{day_num}},1,0)$"
     },
     {
@@ -924,7 +924,7 @@
       "text": "$(31-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))$",
       "fontSize": 11.0,
       "fontWeight": "semibold",
-      "color": "$if((31-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))={{day_num}},if(si(darkmode)=1,#FF000000,#FFFFFFFF),(31-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))<{{day_num}},if(si(darkmode)=1,#FFFFFFFF,#FF000000),if(si(darkmode)=1,#FFABABAB,#FF555555))$",
+      "color": "$if((31-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))={{day_num}},#FFFFFFFF,(31-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))<{{day_num}},#FF000000,#FF555555)$",
       "align": "center",
       "verticalAlign": "center",
       "maxLines": 1,
@@ -938,7 +938,7 @@
       "width": 20,
       "height": 20,
       "cornerRadius": 6,
-      "fillColor": "$if(si(darkmode)=1, #FFFFFFFF, #FF000000)$",
+      "fillColor": "#FF000000",
       "visibleWhen": "$if((32-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))={{day_num}},1,0)$"
     },
     {
@@ -950,7 +950,7 @@
       "text": "$(32-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))$",
       "fontSize": 11.0,
       "fontWeight": "semibold",
-      "color": "$if((32-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))={{day_num}},if(si(darkmode)=1,#FF000000,#FFFFFFFF),(32-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))<{{day_num}},if(si(darkmode)=1,#FFFFFFFF,#FF000000),if(si(darkmode)=1,#FFABABAB,#FF555555))$",
+      "color": "$if((32-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))={{day_num}},#FFFFFFFF,(32-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))<{{day_num}},#FF000000,#FF555555)$",
       "align": "center",
       "verticalAlign": "center",
       "maxLines": 1,
@@ -964,7 +964,7 @@
       "width": 20,
       "height": 20,
       "cornerRadius": 6,
-      "fillColor": "$if(si(darkmode)=1, #FFFFFFFF, #FF000000)$",
+      "fillColor": "#FF000000",
       "visibleWhen": "$if((33-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))={{day_num}},1,0)$"
     },
     {
@@ -976,7 +976,7 @@
       "text": "$(33-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))$",
       "fontSize": 11.0,
       "fontWeight": "semibold",
-      "color": "$if((33-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))={{day_num}},if(si(darkmode)=1,#FF000000,#FFFFFFFF),(33-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))<{{day_num}},if(si(darkmode)=1,#FFFFFFFF,#FF000000),if(si(darkmode)=1,#FFABABAB,#FF555555))$",
+      "color": "$if((33-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))={{day_num}},#FFFFFFFF,(33-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))<{{day_num}},#FF000000,#FF555555)$",
       "align": "center",
       "verticalAlign": "center",
       "maxLines": 1,
@@ -990,7 +990,7 @@
       "width": 20,
       "height": 20,
       "cornerRadius": 6,
-      "fillColor": "$if(si(darkmode)=1, #FFFFFFFF, #FF000000)$",
+      "fillColor": "#FF000000",
       "visibleWhen": "$if((34-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))={{day_num}},1,0)$"
     },
     {
@@ -1002,7 +1002,7 @@
       "text": "$(34-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))$",
       "fontSize": 11.0,
       "fontWeight": "semibold",
-      "color": "$if((34-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))={{day_num}},if(si(darkmode)=1,#FF000000,#FFFFFFFF),(34-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))<{{day_num}},if(si(darkmode)=1,#FFFFFFFF,#FF000000),if(si(darkmode)=1,#FFABABAB,#FF555555))$",
+      "color": "$if((34-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))={{day_num}},#FFFFFFFF,(34-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))<{{day_num}},#FF000000,#FF555555)$",
       "align": "center",
       "verticalAlign": "center",
       "maxLines": 1,
@@ -1016,7 +1016,7 @@
       "width": 20,
       "height": 20,
       "cornerRadius": 6,
-      "fillColor": "$if(si(darkmode)=1, #FFFFFFFF, #FF000000)$",
+      "fillColor": "#FF000000",
       "visibleWhen": "$if((35-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))={{day_num}},1,0)$"
     },
     {
@@ -1028,7 +1028,7 @@
       "text": "$(35-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))$",
       "fontSize": 11.0,
       "fontWeight": "semibold",
-      "color": "$if((35-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))={{day_num}},if(si(darkmode)=1,#FF000000,#FFFFFFFF),(35-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))<{{day_num}},if(si(darkmode)=1,#FFFFFFFF,#FF000000),if(si(darkmode)=1,#FFABABAB,#FF555555))$",
+      "color": "$if((35-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))={{day_num}},#FFFFFFFF,(35-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))<{{day_num}},#FF000000,#FF555555)$",
       "align": "center",
       "verticalAlign": "center",
       "maxLines": 1,
@@ -1042,7 +1042,7 @@
       "width": 20,
       "height": 20,
       "cornerRadius": 6,
-      "fillColor": "$if(si(darkmode)=1, #FFFFFFFF, #FF000000)$",
+      "fillColor": "#FF000000",
       "visibleWhen": "$if((36-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))={{day_num}},1,0)$"
     },
     {
@@ -1054,7 +1054,7 @@
       "text": "$(36-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))$",
       "fontSize": 11.0,
       "fontWeight": "semibold",
-      "color": "$if((36-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))={{day_num}},if(si(darkmode)=1,#FF000000,#FFFFFFFF),(36-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))<{{day_num}},if(si(darkmode)=1,#FFFFFFFF,#FF000000),if(si(darkmode)=1,#FFABABAB,#FF555555))$",
+      "color": "$if((36-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))={{day_num}},#FFFFFFFF,(36-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))<{{day_num}},#FF000000,#FF555555)$",
       "align": "center",
       "verticalAlign": "center",
       "maxLines": 1,
@@ -1068,7 +1068,7 @@
       "width": 20,
       "height": 20,
       "cornerRadius": 6,
-      "fillColor": "$if(si(darkmode)=1, #FFFFFFFF, #FF000000)$",
+      "fillColor": "#FF000000",
       "visibleWhen": "$if((37-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))={{day_num}},1,0)$"
     },
     {
@@ -1080,7 +1080,7 @@
       "text": "$(37-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))$",
       "fontSize": 11.0,
       "fontWeight": "semibold",
-      "color": "$if((37-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))={{day_num}},if(si(darkmode)=1,#FF000000,#FFFFFFFF),(37-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))<{{day_num}},if(si(darkmode)=1,#FFFFFFFF,#FF000000),if(si(darkmode)=1,#FFABABAB,#FF555555))$",
+      "color": "$if((37-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))={{day_num}},#FFFFFFFF,(37-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))<{{day_num}},#FF000000,#FF555555)$",
       "align": "center",
       "verticalAlign": "center",
       "maxLines": 1,
@@ -1094,7 +1094,7 @@
       "width": 20,
       "height": 20,
       "cornerRadius": 6,
-      "fillColor": "$if(si(darkmode)=1, #FFFFFFFF, #FF000000)$",
+      "fillColor": "#FF000000",
       "visibleWhen": "$if((38-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))={{day_num}},1,0)$"
     },
     {
@@ -1106,7 +1106,7 @@
       "text": "$(38-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))$",
       "fontSize": 11.0,
       "fontWeight": "semibold",
-      "color": "$if((38-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))={{day_num}},if(si(darkmode)=1,#FF000000,#FFFFFFFF),(38-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))<{{day_num}},if(si(darkmode)=1,#FFFFFFFF,#FF000000),if(si(darkmode)=1,#FFABABAB,#FF555555))$",
+      "color": "$if((38-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))={{day_num}},#FFFFFFFF,(38-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))<{{day_num}},#FF000000,#FF555555)$",
       "align": "center",
       "verticalAlign": "center",
       "maxLines": 1,
@@ -1120,7 +1120,7 @@
       "width": 20,
       "height": 20,
       "cornerRadius": 6,
-      "fillColor": "$if(si(darkmode)=1, #FFFFFFFF, #FF000000)$",
+      "fillColor": "#FF000000",
       "visibleWhen": "$if((39-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))={{day_num}},1,0)$"
     },
     {
@@ -1132,7 +1132,7 @@
       "text": "$(39-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))$",
       "fontSize": 11.0,
       "fontWeight": "semibold",
-      "color": "$if((39-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))={{day_num}},if(si(darkmode)=1,#FF000000,#FFFFFFFF),(39-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))<{{day_num}},if(si(darkmode)=1,#FFFFFFFF,#FF000000),if(si(darkmode)=1,#FFABABAB,#FF555555))$",
+      "color": "$if((39-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))={{day_num}},#FFFFFFFF,(39-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))<{{day_num}},#FF000000,#FF555555)$",
       "align": "center",
       "verticalAlign": "center",
       "maxLines": 1,
@@ -1146,7 +1146,7 @@
       "width": 20,
       "height": 20,
       "cornerRadius": 6,
-      "fillColor": "$if(si(darkmode)=1, #FFFFFFFF, #FF000000)$",
+      "fillColor": "#FF000000",
       "visibleWhen": "$if((40-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))={{day_num}},1,0)$"
     },
     {
@@ -1158,7 +1158,7 @@
       "text": "$(40-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))$",
       "fontSize": 11.0,
       "fontWeight": "semibold",
-      "color": "$if((40-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))={{day_num}},if(si(darkmode)=1,#FF000000,#FFFFFFFF),(40-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))<{{day_num}},if(si(darkmode)=1,#FFFFFFFF,#FF000000),if(si(darkmode)=1,#FFABABAB,#FF555555))$",
+      "color": "$if((40-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))={{day_num}},#FFFFFFFF,(40-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))<{{day_num}},#FF000000,#FF555555)$",
       "align": "center",
       "verticalAlign": "center",
       "maxLines": 1,
@@ -1172,7 +1172,7 @@
       "width": 20,
       "height": 20,
       "cornerRadius": 6,
-      "fillColor": "$if(si(darkmode)=1, #FFFFFFFF, #FF000000)$",
+      "fillColor": "#FF000000",
       "visibleWhen": "$if((41-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))={{day_num}},1,0)$"
     },
     {
@@ -1184,7 +1184,7 @@
       "text": "$(41-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))$",
       "fontSize": 11.0,
       "fontWeight": "semibold",
-      "color": "$if((41-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))={{day_num}},if(si(darkmode)=1,#FF000000,#FFFFFFFF),(41-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))<{{day_num}},if(si(darkmode)=1,#FFFFFFFF,#FF000000),if(si(darkmode)=1,#FFABABAB,#FF555555))$",
+      "color": "$if((41-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))={{day_num}},#FFFFFFFF,(41-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))<{{day_num}},#FF000000,#FF555555)$",
       "align": "center",
       "verticalAlign": "center",
       "maxLines": 1,
@@ -1198,7 +1198,7 @@
       "width": 20,
       "height": 20,
       "cornerRadius": 6,
-      "fillColor": "$if(si(darkmode)=1, #FFFFFFFF, #FF000000)$",
+      "fillColor": "#FF000000",
       "visibleWhen": "$if((42-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))={{day_num}},1,0)$"
     },
     {
@@ -1210,7 +1210,7 @@
       "text": "$(42-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))$",
       "fontSize": 11.0,
       "fontWeight": "semibold",
-      "color": "$if((42-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))={{day_num}},if(si(darkmode)=1,#FF000000,#FFFFFFFF),(42-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))<{{day_num}},if(si(darkmode)=1,#FFFFFFFF,#FF000000),if(si(darkmode)=1,#FFABABAB,#FF555555))$",
+      "color": "$if((42-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))={{day_num}},#FFFFFFFF,(42-(((({{date:u}}%7)-({{day_num}}-1))%7+7)%7))<{{day_num}},#FF000000,#FF555555)$",
       "align": "center",
       "verticalAlign": "center",
       "maxLines": 1,

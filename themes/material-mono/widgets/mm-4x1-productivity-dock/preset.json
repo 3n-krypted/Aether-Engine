@@ -18,7 +18,7 @@
       "width": 460,
       "height": 100,
       "cornerRadius": 50,
-      "fillColor": "$if(si(darkmode)=1, #FF1B1B1B, #FFF3F3F3)$"
+      "fillColor": "#FFF3F3F3"
     },
     {
       "type": "shape",
@@ -28,7 +28,7 @@
       "width": 168,
       "height": 68,
       "cornerRadius": 34,
-      "fillColor": "$if(si(darkmode)=1, #FF2A2A2A, #FFE8E8E8)$"
+      "fillColor": "#FFE8E8E8"
     },
     {
       "type": "path",
@@ -39,7 +39,7 @@
       "viewportWidth": 24,
       "viewportHeight": 24,
       "pathData": "M 10.5 4 A 6.5 6.5 0 1 0 10.5 17 A 6.5 6.5 0 1 0 10.5 4 Z M 15.4 15.4 L 20.5 20.5",
-      "strokeColor": "$if(si(darkmode)=1, #FFFFFFFF, #FF000000)$",
+      "strokeColor": "#FF000000",
       "strokeWidth": 2.2,
       "strokeCap": "round"
     },
@@ -52,7 +52,7 @@
       "text": "Search",
       "fontSize": 15,
       "fontWeight": "medium",
-      "color": "$if(si(darkmode)=1, #FFABABAB, #FF555555)$",
+      "color": "#FF555555",
       "align": "left",
       "verticalAlign": "center",
       "maxLines": 1
@@ -64,7 +64,7 @@
       "y": 21,
       "width": 58,
       "height": 58,
-      "fillColor": "$if(si(darkmode)=1, #FFFFFFFF, #FF000000)$"
+      "fillColor": "#FF000000"
     },
     {
       "type": "path",
@@ -75,7 +75,7 @@
       "viewportWidth": 24,
       "viewportHeight": 24,
       "pathData": "M 12 2 C 12.7 7.6 16.4 11.3 22 12 C 16.4 12.7 12.7 16.4 12 22 C 11.3 16.4 7.6 12.7 2 12 C 7.6 11.3 11.3 7.6 12 2 Z",
-      "fillColor": "$if(si(darkmode)=1, #FF000000, #FFFFFFFF)$"
+      "fillColor": "#FFFFFFFF"
     },
     {
       "type": "shape",
@@ -84,7 +84,7 @@
       "y": 21,
       "width": 58,
       "height": 58,
-      "fillColor": "$if(si(darkmode)=1, #FF2A2A2A, #FFE8E8E8)$"
+      "fillColor": "#FFE8E8E8"
     },
     {
       "type": "path",
@@ -95,7 +95,7 @@
       "viewportWidth": 24,
       "viewportHeight": 24,
       "pathData": "M 4 8 C 4 6.9 4.9 6 6 6 L 8.2 6 L 9.5 4 L 14.5 4 L 15.8 6 L 18 6 C 19.1 6 20 6.9 20 8 L 20 18 C 20 19.1 19.1 20 18 20 L 6 20 C 4.9 20 4 19.1 4 18 Z M 12 9.5 A 3.5 3.5 0 1 0 12 16.5 A 3.5 3.5 0 1 0 12 9.5 Z",
-      "strokeColor": "$if(si(darkmode)=1, #FFFFFFFF, #FF000000)$",
+      "strokeColor": "#FF000000",
       "strokeWidth": 2.1,
       "strokeCap": "round"
     },
@@ -106,7 +106,7 @@
       "y": 21,
       "width": 58,
       "height": 58,
-      "fillColor": "$if(si(darkmode)=1, #FF2A2A2A, #FFE8E8E8)$"
+      "fillColor": "#FFE8E8E8"
     },
     {
       "type": "path",
@@ -117,7 +117,7 @@
       "viewportWidth": 24,
       "viewportHeight": 24,
       "pathData": "M 6 3.5 L 15 3.5 L 19 7.5 L 19 19 C 19 19.8 18.3 20.5 17.5 20.5 L 6 20.5 C 5.2 20.5 4.5 19.8 4.5 19 L 4.5 5 C 4.5 4.2 5.2 3.5 6 3.5 Z M 8 11 L 16 11 M 8 15 L 13.5 15",
-      "strokeColor": "$if(si(darkmode)=1, #FFFFFFFF, #FF000000)$",
+      "strokeColor": "#FF000000",
       "strokeWidth": 2.1,
       "strokeCap": "round"
     },
@@ -128,7 +128,7 @@
       "y": 21,
       "width": 58,
       "height": 58,
-      "fillColor": "$if(si(darkmode)=1, #FF2A2A2A, #FFE8E8E8)$"
+      "fillColor": "#FFE8E8E8"
     },
     {
       "type": "path",
@@ -139,7 +139,7 @@
       "viewportWidth": 24,
       "viewportHeight": 24,
       "pathData": "M 4 6.5 L 13 6.5 M 8.5 4 L 8.5 6.5 M 11.2 6.5 C 10.6 10.5 8.1 13.2 4.5 15 M 6.5 9.8 C 7.9 11.9 9.8 13.5 12 14.4 M 13 20 L 16.5 10 L 20 20 M 14.2 17 L 18.8 17",
-      "strokeColor": "$if(si(darkmode)=1, #FFFFFFFF, #FF000000)$",
+      "strokeColor": "#FF000000",
       "strokeWidth": 2.1,
       "strokeCap": "round"
     }

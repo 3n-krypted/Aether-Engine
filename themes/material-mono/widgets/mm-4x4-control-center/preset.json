@@ -18,7 +18,7 @@
       "width": 400,
       "height": 400,
       "cornerRadius": 28,
-      "fillColor": "$if(si(darkmode)=1, #FF1B1B1B, #FFF3F3F3)$"
+      "fillColor": "#FFF3F3F3"
     },
     {
       "type": "text",
@@ -29,7 +29,7 @@
       "text": "Control Center",
       "fontSize": 16.5,
       "fontWeight": "bold",
-      "color": "$if(si(darkmode)=1, #FFFFFFFF, #FF000000)$",
+      "color": "#FF000000",
       "align": "left",
       "verticalAlign": "center",
       "maxLines": 1
@@ -43,7 +43,7 @@
       "text": "{{device_name}}",
       "fontSize": 11.5,
       "fontWeight": "medium",
-      "color": "$if(si(darkmode)=1, #FFABABAB, #FF555555)$",
+      "color": "#FF555555",
       "align": "left",
       "verticalAlign": "center",
       "maxLines": 1
@@ -56,7 +56,7 @@
       "width": 134,
       "height": 36,
       "cornerRadius": 18,
-      "fillColor": "$if(si(darkmode)=1, #FF2A2A2A, #FFE8E8E8)$"
+      "fillColor": "#FFE8E8E8"
     },
     {
       "type": "text",
@@ -67,7 +67,7 @@
       "text": "{{battery}}% · {{network_type}}",
       "fontSize": 12,
       "fontWeight": "bold",
-      "color": "$if(si(darkmode)=1, #FFFFFFFF, #FF000000)$",
+      "color": "#FF000000",
       "align": "center",
       "verticalAlign": "center",
       "maxLines": 1
@@ -80,7 +80,7 @@
       "width": 118,
       "height": 92,
       "cornerRadius": 14,
-      "fillColor": "$if(nc(wifi)=1, if(si(darkmode)=1, #FFFFFFFF, #FF000000), if(si(darkmode)=1, #FF2A2A2A, #FFE8E8E8))$"
+      "fillColor": "$if(nc(wifi)=1, #FF000000, #FFE8E8E8)$"
     },
     {
       "type": "path",
@@ -91,7 +91,7 @@
       "viewportWidth": 24,
       "viewportHeight": 24,
       "pathData": "M 2.8 9.2 C 8.0 4.5 16.0 4.5 21.2 9.2 M 6.0 12.8 C 9.4 9.7 14.6 9.7 18.0 12.8 M 9.3 16.3 C 10.8 14.9 13.2 14.9 14.7 16.3",
-      "strokeColor": "$if(nc(wifi)=1, if(si(darkmode)=1, #FF000000, #FFFFFFFF), if(si(darkmode)=1, #FFABABAB, #FF555555))$",
+      "strokeColor": "$if(nc(wifi)=1, #FFFFFFFF, #FF555555)$",
       "strokeWidth": 2.1,
       "strokeCap": "round"
     },
@@ -104,7 +104,7 @@
       "viewportWidth": 24,
       "viewportHeight": 24,
       "pathData": "M 12 18.2 A 1.35 1.35 0 1 0 12 20.9 A 1.35 1.35 0 1 0 12 18.2 Z",
-      "fillColor": "$if(nc(wifi)=1, if(si(darkmode)=1, #FF000000, #FFFFFFFF), if(si(darkmode)=1, #FFABABAB, #FF555555))$"
+      "fillColor": "$if(nc(wifi)=1, #FFFFFFFF, #FF555555)$"
     },
     {
       "type": "text",
@@ -115,7 +115,7 @@
       "text": "Wi-Fi",
       "fontSize": 12.5,
       "fontWeight": "bold",
-      "color": "$if(nc(wifi)=1, if(si(darkmode)=1, #FF000000, #FFFFFFFF), if(si(darkmode)=1, #FFFFFFFF, #FF000000))$",
+      "color": "$if(nc(wifi)=1, #FFFFFFFF, #FF000000)$",
       "align": "center",
       "verticalAlign": "center",
       "maxLines": 1
@@ -129,7 +129,7 @@
       "text": "{{wifi_toggle_state}}",
       "fontSize": 11,
       "fontWeight": "medium",
-      "color": "$if(nc(wifi)=1, if(si(darkmode)=1, #FF000000, #FFFFFFFF), if(si(darkmode)=1, #FFABABAB, #FF555555))$",
+      "color": "$if(nc(wifi)=1, #FFFFFFFF, #FF555555)$",
       "align": "center",
       "verticalAlign": "center",
       "maxLines": 1
@@ -142,7 +142,7 @@
       "width": 118,
       "height": 92,
       "cornerRadius": 14,
-      "fillColor": "$if(nc(bt)=1, if(si(darkmode)=1, #FFFFFFFF, #FF000000), if(si(darkmode)=1, #FF2A2A2A, #FFE8E8E8))$"
+      "fillColor": "$if(nc(bt)=1, #FF000000, #FFE8E8E8)$"
     },
     {
       "type": "path",
@@ -153,7 +153,7 @@
       "viewportWidth": 24,
       "viewportHeight": 24,
       "pathData": "M 12 3 L 17.5 7.8 L 7.2 16.5 M 12 3 L 12 21 L 17.5 16.2 L 7.2 7.5",
-      "strokeColor": "$if(nc(bt)=1, if(si(darkmode)=1, #FF000000, #FFFFFFFF), if(si(darkmode)=1, #FFABABAB, #FF555555))$",
+      "strokeColor": "$if(nc(bt)=1, #FFFFFFFF, #FF555555)$",
       "strokeWidth": 2.1,
       "strokeCap": "round"
     },
@@ -166,7 +166,7 @@
       "text": "Bluetooth",
       "fontSize": 12.5,
       "fontWeight": "bold",
-      "color": "$if(nc(bt)=1, if(si(darkmode)=1, #FF000000, #FFFFFFFF), if(si(darkmode)=1, #FFFFFFFF, #FF000000))$",
+      "color": "$if(nc(bt)=1, #FFFFFFFF, #FF000000)$",
       "align": "center",
       "verticalAlign": "center",
       "maxLines": 1
@@ -180,7 +180,7 @@
       "text": "{{bluetooth_state}}",
       "fontSize": 11,
       "fontWeight": "medium",
-      "color": "$if(nc(bt)=1, if(si(darkmode)=1, #FF000000, #FFFFFFFF), if(si(darkmode)=1, #FFABABAB, #FF555555))$",
+      "color": "$if(nc(bt)=1, #FFFFFFFF, #FF555555)$",
       "align": "center",
       "verticalAlign": "center",
       "maxLines": 1
@@ -193,7 +193,7 @@
       "width": 118,
       "height": 92,
       "cornerRadius": 14,
-      "fillColor": "$if(nc(data)=1, if(si(darkmode)=1, #FFFFFFFF, #FF000000), if(si(darkmode)=1, #FF2A2A2A, #FFE8E8E8))$"
+      "fillColor": "$if(nc(data)=1, #FF000000, #FFE8E8E8)$"
     },
     {
       "type": "path",
@@ -204,7 +204,7 @@
       "viewportWidth": 24,
       "viewportHeight": 24,
       "pathData": "M 8 19 L 8 6 M 4.8 9.2 L 8 6 L 11.2 9.2 M 16 5 L 16 18 M 12.8 14.8 L 16 18 L 19.2 14.8",
-      "strokeColor": "$if(nc(data)=1, if(si(darkmode)=1, #FF000000, #FFFFFFFF), if(si(darkmode)=1, #FFABABAB, #FF555555))$",
+      "strokeColor": "$if(nc(data)=1, #FFFFFFFF, #FF555555)$",
       "strokeWidth": 2.1,
       "strokeCap": "round"
     },
@@ -217,7 +217,7 @@
       "text": "Data",
       "fontSize": 12.5,
       "fontWeight": "bold",
-      "color": "$if(nc(data)=1, if(si(darkmode)=1, #FF000000, #FFFFFFFF), if(si(darkmode)=1, #FFFFFFFF, #FF000000))$",
+      "color": "$if(nc(data)=1, #FFFFFFFF, #FF000000)$",
       "align": "center",
       "verticalAlign": "center",
       "maxLines": 1
@@ -231,7 +231,7 @@
       "text": "{{data_state}}",
       "fontSize": 11,
       "fontWeight": "medium",
-      "color": "$if(nc(data)=1, if(si(darkmode)=1, #FF000000, #FFFFFFFF), if(si(darkmode)=1, #FFABABAB, #FF555555))$",
+      "color": "$if(nc(data)=1, #FFFFFFFF, #FF555555)$",
       "align": "center",
       "verticalAlign": "center",
       "maxLines": 1
@@ -244,7 +244,7 @@
       "width": 118,
       "height": 92,
       "cornerRadius": 14,
-      "fillColor": "$if(nc(flashlight)=1, if(si(darkmode)=1, #FFFFFFFF, #FF000000), if(si(darkmode)=1, #FF2A2A2A, #FFE8E8E8))$"
+      "fillColor": "$if(nc(flashlight)=1, #FF000000, #FFE8E8E8)$"
     },
     {
       "type": "path",
@@ -255,7 +255,7 @@
       "viewportWidth": 24,
       "viewportHeight": 24,
       "pathData": "M 7 3 L 17 3 L 17 6.5 L 14.5 10 L 14.5 20.5 C 14.5 21.1 14 21.5 13.5 21.5 L 10.5 21.5 C 10 21.5 9.5 21.1 9.5 20.5 L 9.5 10 L 7 6.5 Z M 7 6.5 L 17 6.5 M 12 12.8 L 12 14.8",
-      "strokeColor": "$if(nc(flashlight)=1, if(si(darkmode)=1, #FF000000, #FFFFFFFF), if(si(darkmode)=1, #FFABABAB, #FF555555))$",
+      "strokeColor": "$if(nc(flashlight)=1, #FFFFFFFF, #FF555555)$",
       "strokeWidth": 2.1,
       "strokeCap": "round"
     },
@@ -268,7 +268,7 @@
       "text": "Torch",
       "fontSize": 12.5,
       "fontWeight": "bold",
-      "color": "$if(nc(flashlight)=1, if(si(darkmode)=1, #FF000000, #FFFFFFFF), if(si(darkmode)=1, #FFFFFFFF, #FF000000))$",
+      "color": "$if(nc(flashlight)=1, #FFFFFFFF, #FF000000)$",
       "align": "center",
       "verticalAlign": "center",
       "maxLines": 1
@@ -282,7 +282,7 @@
       "text": "{{flashlight_state}}",
       "fontSize": 11,
       "fontWeight": "medium",
-      "color": "$if(nc(flashlight)=1, if(si(darkmode)=1, #FF000000, #FFFFFFFF), if(si(darkmode)=1, #FFABABAB, #FF555555))$",
+      "color": "$if(nc(flashlight)=1, #FFFFFFFF, #FF555555)$",
       "align": "center",
       "verticalAlign": "center",
       "maxLines": 1
@@ -295,7 +295,7 @@
       "width": 118,
       "height": 92,
       "cornerRadius": 14,
-      "fillColor": "$if(nc(dnd)=1, if(si(darkmode)=1, #FFFFFFFF, #FF000000), if(si(darkmode)=1, #FF2A2A2A, #FFE8E8E8))$"
+      "fillColor": "$if(nc(dnd)=1, #FF000000, #FFE8E8E8)$"
     },
     {
       "type": "path",
@@ -306,7 +306,7 @@
       "viewportWidth": 24,
       "viewportHeight": 24,
       "pathData": "M 12 2 A 10 10 0 1 0 12 22 A 10 10 0 1 0 12 2 Z M 7.2 12 L 16.8 12",
-      "strokeColor": "$if(nc(dnd)=1, if(si(darkmode)=1, #FF000000, #FFFFFFFF), if(si(darkmode)=1, #FFABABAB, #FF555555))$",
+      "strokeColor": "$if(nc(dnd)=1, #FFFFFFFF, #FF555555)$",
       "strokeWidth": 2.1,
       "strokeCap": "round"
     },
@@ -319,7 +319,7 @@
       "text": "DND",
       "fontSize": 12.5,
       "fontWeight": "bold",
-      "color": "$if(nc(dnd)=1, if(si(darkmode)=1, #FF000000, #FFFFFFFF), if(si(darkmode)=1, #FFFFFFFF, #FF000000))$",
+      "color": "$if(nc(dnd)=1, #FFFFFFFF, #FF000000)$",
       "align": "center",
       "verticalAlign": "center",
       "maxLines": 1
@@ -333,7 +333,7 @@
       "text": "{{dnd_state}}",
       "fontSize": 11,
       "fontWeight": "medium",
-      "color": "$if(nc(dnd)=1, if(si(darkmode)=1, #FF000000, #FFFFFFFF), if(si(darkmode)=1, #FFABABAB, #FF555555))$",
+      "color": "$if(nc(dnd)=1, #FFFFFFFF, #FF555555)$",
       "align": "center",
       "verticalAlign": "center",
       "maxLines": 1
@@ -346,7 +346,7 @@
       "width": 118,
       "height": 92,
       "cornerRadius": 14,
-      "fillColor": "$if(nc(dark)=1, if(si(darkmode)=1, #FFFFFFFF, #FF000000), if(si(darkmode)=1, #FF2A2A2A, #FFE8E8E8))$"
+      "fillColor": "$if(nc(dark)=1, #FF000000, #FFE8E8E8)$"
     },
     {
       "type": "path",
@@ -357,7 +357,7 @@
       "viewportWidth": 24,
       "viewportHeight": 24,
       "pathData": "M 19.6 14.8 A 8.4 8.4 0 0 1 9.2 4.4 A 8.6 8.6 0 1 0 19.6 14.8 Z",
-      "strokeColor": "$if(nc(dark)=1, if(si(darkmode)=1, #FF000000, #FFFFFFFF), if(si(darkmode)=1, #FFABABAB, #FF555555))$",
+      "strokeColor": "$if(nc(dark)=1, #FFFFFFFF, #FF555555)$",
       "strokeWidth": 2.1,
       "strokeCap": "round"
     },
@@ -370,7 +370,7 @@
       "text": "Dark mode",
       "fontSize": 12.5,
       "fontWeight": "bold",
-      "color": "$if(nc(dark)=1, if(si(darkmode)=1, #FF000000, #FFFFFFFF), if(si(darkmode)=1, #FFFFFFFF, #FF000000))$",
+      "color": "$if(nc(dark)=1, #FFFFFFFF, #FF000000)$",
       "align": "center",
       "verticalAlign": "center",
       "maxLines": 1
@@ -384,7 +384,7 @@
       "text": "{{theme_mode}}",
       "fontSize": 11,
       "fontWeight": "medium",
-      "color": "$if(nc(dark)=1, if(si(darkmode)=1, #FF000000, #FFFFFFFF), if(si(darkmode)=1, #FFABABAB, #FF555555))$",
+      "color": "$if(nc(dark)=1, #FFFFFFFF, #FF555555)$",
       "align": "center",
       "verticalAlign": "center",
       "maxLines": 1
@@ -397,7 +397,7 @@
       "width": 118,
       "height": 86,
       "cornerRadius": 14,
-      "fillColor": "$if(si(darkmode)=1, #FF1F1F1F, #FFEEEEEE)$"
+      "fillColor": "#FFEEEEEE"
     },
     {
       "type": "shape",
@@ -406,7 +406,7 @@
       "y": 310,
       "width": 32,
       "height": 32,
-      "fillColor": "$if(si(darkmode)=1, #FF2A2A2A, #FFE8E8E8)$"
+      "fillColor": "#FFE8E8E8"
     },
     {
       "type": "path",
@@ -417,7 +417,7 @@
       "viewportWidth": 24,
       "viewportHeight": 24,
       "pathData": "M 18 10 A 6 6 0 0 0 6 10 L 6 15.5 L 4 17.5 L 20 17.5 L 18 15.5 Z M 9.8 20.2 A 2.4 2.4 0 0 0 14.2 20.2",
-      "strokeColor": "$if(si(darkmode)=1, #FFFFFFFF, #FF000000)$",
+      "strokeColor": "#FF000000",
       "strokeWidth": 1.9,
       "strokeCap": "round"
     },
@@ -430,7 +430,7 @@
       "text": "Ringer",
       "fontSize": 11,
       "fontWeight": "semibold",
-      "color": "$if(si(darkmode)=1, #FFABABAB, #FF555555)$",
+      "color": "#FF555555",
       "align": "center",
       "verticalAlign": "center",
       "maxLines": 1
@@ -444,7 +444,7 @@
       "text": "{{ringer_mode}}",
       "fontSize": 12,
       "fontWeight": "bold",
-      "color": "$if(si(darkmode)=1, #FFFFFFFF, #FF000000)$",
+      "color": "#FF000000",
       "align": "center",
       "verticalAlign": "center",
       "maxLines": 1
@@ -457,7 +457,7 @@
       "width": 245,
       "height": 86,
       "cornerRadius": 14,
-      "fillColor": "$if(si(darkmode)=1, #FF1F1F1F, #FFEEEEEE)$"
+      "fillColor": "#FFEEEEEE"
     },
     {
       "type": "text",
@@ -468,7 +468,7 @@
       "text": "Media volume",
       "fontSize": 11.5,
       "fontWeight": "semibold",
-      "color": "$if(si(darkmode)=1, #FFABABAB, #FF555555)$",
+      "color": "#FF555555",
       "align": "left",
       "verticalAlign": "center",
       "maxLines": 1
@@ -482,7 +482,7 @@
       "text": "{{volume_media}}",
       "fontSize": 13,
       "fontWeight": "bold",
-      "color": "$if(si(darkmode)=1, #FFFFFFFF, #FF000000)$",
+      "color": "#FF000000",
       "align": "right",
       "verticalAlign": "center",
       "maxLines": 1
@@ -494,7 +494,7 @@
       "y": 338,
       "width": 36,
       "height": 36,
-      "fillColor": "$if(si(darkmode)=1, #FF2A2A2A, #FFE8E8E8)$"
+      "fillColor": "#FFE8E8E8"
     },
     {
       "type": "path",
@@ -505,7 +505,7 @@
       "viewportWidth": 24,
       "viewportHeight": 24,
       "pathData": "M 5 12 L 19 12",
-      "strokeColor": "$if(si(darkmode)=1, #FFFFFFFF, #FF000000)$",
+      "strokeColor": "#FF000000",
       "strokeWidth": 2.3,
       "strokeCap": "round"
     },
@@ -517,8 +517,8 @@
       "width": 127,
       "height": 12,
       "cornerRadius": 6,
-      "fillColor": "$if(si(darkmode)=1, #FFFFFFFF, #FF000000)$",
-      "trackColor": "$if(si(darkmode)=1, #FF353535, #FFE2E2E2)$",
+      "fillColor": "#FF000000",
+      "trackColor": "#FFE2E2E2",
       "progressToken": "{{volume_media_pct}}"
     },
     {
@@ -528,7 +528,7 @@
       "y": 338,
       "width": 36,
       "height": 36,
-      "fillColor": "$if(si(darkmode)=1, #FF2A2A2A, #FFE8E8E8)$"
+      "fillColor": "#FFE8E8E8"
     },
     {
       "type": "path",
@@ -539,7 +539,7 @@
       "viewportWidth": 24,
       "viewportHeight": 24,
       "pathData": "M 12 5 L 12 19 M 5 12 L 19 12",
-      "strokeColor": "$if(si(darkmode)=1, #FFFFFFFF, #FF000000)$",
+      "strokeColor": "#FF000000",
       "strokeWidth": 2.3,
       "strokeCap": "round"
     }

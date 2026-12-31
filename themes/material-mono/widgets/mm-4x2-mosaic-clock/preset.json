@@ -19,7 +19,7 @@
       "text": "{{date:EEE, d MMM}}",
       "fontSize": 19,
       "fontWeight": "semibold",
-      "color": "$if(si(darkmode)=1, #FFABABAB, #FF555555)$",
+      "color": "#FFABABAB",
       "align": "center",
       "verticalAlign": "center",
       "maxLines": 1
@@ -33,7 +33,7 @@
       "viewportWidth": 100,
       "viewportHeight": 150,
       "pathData": "M 0 48 A 48 48 0 0 1 48 0 L 48 48 Z M 52 0 A 48 48 0 0 1 100 48 L 52 48 Z M 0 51 L 48 51 L 48 99 L 0 99 Z M 52 51 L 100 51 L 100 99 L 52 99 Z M 48 150 A 48 48 0 0 1 0 102 L 48 102 Z M 100 102 A 48 48 0 0 1 52 150 L 52 102 Z",
-      "fillColor": "$if(si(darkmode)=1, #FFFFFFFF, #FF000000)$",
+      "fillColor": "#FFFFFFFF",
       "visibleWhen": "$if({{hour_d1}}=0,1,0)$"
     },
     {
@@ -45,7 +45,7 @@
       "viewportWidth": 100,
       "viewportHeight": 150,
       "pathData": "M 0 24 A 24 24 0 1 0 48 24 A 24 24 0 1 0 0 24 Z M 52 0 L 100 0 L 100 48 L 52 48 Z M 52 51 L 100 51 L 100 99 L 52 99 Z M 52 102 L 100 102 L 100 150 L 52 150 Z",
-      "fillColor": "$if(si(darkmode)=1, #FFFFFFFF, #FF000000)$",
+      "fillColor": "#FFFFFFFF",
       "visibleWhen": "$if({{hour_d1}}=1,1,0)$"
     },
     {
@@ -57,7 +57,7 @@
       "viewportWidth": 100,
       "viewportHeight": 150,
       "pathData": "M 0 24 A 24 24 0 1 0 48 24 A 24 24 0 1 0 0 24 Z M 52 0 A 48 48 0 0 1 100 48 L 52 48 Z M 100 51 A 48 48 0 0 1 52 99 L 52 51 Z M 0 102 L 48 102 L 48 150 L 0 150 Z M 52 102 L 100 102 L 100 150 L 52 150 Z",
-      "fillColor": "$if(si(darkmode)=1, #FFFFFFFF, #FF000000)$",
+      "fillColor": "#FFFFFFFF",
       "visibleWhen": "$if({{hour_d1}}=2,1,0)$"
     },
     {
@@ -69,7 +69,7 @@
       "viewportWidth": 100,
       "viewportHeight": 150,
       "pathData": "M 0 48 A 48 48 0 0 1 48 0 L 48 48 Z M 52 0 A 48 48 0 0 1 100 48 L 52 48 Z M 0 51 L 48 51 L 48 99 L 0 99 Z M 52 51 L 100 51 L 100 99 L 52 99 Z M 48 150 A 48 48 0 0 1 0 102 L 48 102 Z M 100 102 A 48 48 0 0 1 52 150 L 52 102 Z",
-      "fillColor": "$if(si(darkmode)=1, #FFFFFFFF, #FF000000)$",
+      "fillColor": "#FFFFFFFF",
       "visibleWhen": "$if({{hour_d2}}=0,1,0)$"
     },
     {
@@ -81,7 +81,7 @@
       "viewportWidth": 100,
       "viewportHeight": 150,
       "pathData": "M 0 24 A 24 24 0 1 0 48 24 A 24 24 0 1 0 0 24 Z M 52 0 L 100 0 L 100 48 L 52 48 Z M 52 51 L 100 51 L 100 99 L 52 99 Z M 52 102 L 100 102 L 100 150 L 52 150 Z",
-      "fillColor": "$if(si(darkmode)=1, #FFFFFFFF, #FF000000)$",
+      "fillColor": "#FFFFFFFF",
       "visibleWhen": "$if({{hour_d2}}=1,1,0)$"
     },
     {
@@ -93,7 +93,7 @@
       "viewportWidth": 100,
       "viewportHeight": 150,
       "pathData": "M 0 24 A 24 24 0 1 0 48 24 A 24 24 0 1 0 0 24 Z M 52 0 A 48 48 0 0 1 100 48 L 52 48 Z M 100 51 A 48 48 0 0 1 52 99 L 52 51 Z M 0 102 L 48 102 L 48 150 L 0 150 Z M 52 102 L 100 102 L 100 150 L 52 150 Z",
-      "fillColor": "$if(si(darkmode)=1, #FFFFFFFF, #FF000000)$",
+      "fillColor": "#FFFFFFFF",
       "visibleWhen": "$if({{hour_d2}}=2,1,0)$"
     },
     {
@@ -105,7 +105,7 @@
       "viewportWidth": 100,
       "viewportHeight": 150,
       "pathData": "M 0 24 A 24 24 0 1 0 48 24 A 24 24 0 1 0 0 24 Z M 52 0 A 48 48 0 0 1 100 48 L 52 48 Z M 16 63 L 48 63 L 48 87 L 16 87 Z M 52 51 L 100 51 C 86 67 86 83 100 99 L 52 99 Z M 0 126 A 24 24 0 1 0 48 126 A 24 24 0 1 0 0 126 Z M 100 102 A 48 48 0 0 1 52 150 L 52 102 Z",
-      "fillColor": "$if(si(darkmode)=1, #FFFFFFFF, #FF000000)$",
+      "fillColor": "#FFFFFFFF",
       "visibleWhen": "$if({{hour_d2}}=3,1,0)$"
     },
     {
@@ -117,7 +117,7 @@
       "viewportWidth": 100,
       "viewportHeight": 150,
       "pathData": "M 0 0 L 48 0 L 48 48 L 0 48 Z M 52 0 L 100 0 L 100 48 L 52 48 Z M 48 99 A 48 48 0 0 1 0 51 L 48 51 Z M 52 51 L 100 51 L 100 99 L 52 99 Z M 52 102 L 100 102 L 100 150 L 52 150 Z",
-      "fillColor": "$if(si(darkmode)=1, #FFFFFFFF, #FF000000)$",
+      "fillColor": "#FFFFFFFF",
       "visibleWhen": "$if({{hour_d2}}=4,1,0)$"
     },
     {
@@ -129,7 +129,7 @@
       "viewportWidth": 100,
       "viewportHeight": 150,
       "pathData": "M 0 0 L 48 0 L 48 48 L 0 48 Z M 52 0 L 100 0 L 100 48 L 52 48 Z M 48 99 A 48 48 0 0 1 0 51 L 48 51 Z M 52 51 A 48 48 0 0 1 100 99 L 52 99 Z M 0 126 A 24 24 0 1 0 48 126 A 24 24 0 1 0 0 126 Z M 100 102 A 48 48 0 0 1 52 150 L 52 102 Z",
-      "fillColor": "$if(si(darkmode)=1, #FFFFFFFF, #FF000000)$",
+      "fillColor": "#FFFFFFFF",
       "visibleWhen": "$if({{hour_d2}}=5,1,0)$"
     },
     {
@@ -141,7 +141,7 @@
       "viewportWidth": 100,
       "viewportHeight": 150,
       "pathData": "M 0 48 A 48 48 0 0 1 48 0 L 48 48 Z M 52 24 A 24 24 0 1 0 100 24 A 24 24 0 1 0 52 24 Z M 0 51 L 48 51 L 48 99 L 0 99 Z M 52 51 A 48 48 0 0 1 100 99 L 52 99 Z M 48 150 A 48 48 0 0 1 0 102 L 48 102 Z M 100 102 A 48 48 0 0 1 52 150 L 52 102 Z",
-      "fillColor": "$if(si(darkmode)=1, #FFFFFFFF, #FF000000)$",
+      "fillColor": "#FFFFFFFF",
       "visibleWhen": "$if({{hour_d2}}=6,1,0)$"
     },
     {
@@ -153,7 +153,7 @@
       "viewportWidth": 100,
       "viewportHeight": 150,
       "pathData": "M 0 0 L 48 0 L 48 48 L 0 48 Z M 52 0 L 100 0 L 100 48 L 52 48 Z M 100 51 A 48 48 0 0 1 52 99 L 52 51 Z M 52 102 L 100 102 L 100 150 L 52 150 Z",
-      "fillColor": "$if(si(darkmode)=1, #FFFFFFFF, #FF000000)$",
+      "fillColor": "#FFFFFFFF",
       "visibleWhen": "$if({{hour_d2}}=7,1,0)$"
     },
     {
@@ -165,7 +165,7 @@
       "viewportWidth": 100,
       "viewportHeight": 150,
       "pathData": "M 0 48 A 48 48 0 0 1 48 0 L 48 48 Z M 52 0 A 48 48 0 0 1 100 48 L 52 48 Z M 0 75 A 24 24 0 1 0 48 75 A 24 24 0 1 0 0 75 Z M 52 75 A 24 24 0 1 0 100 75 A 24 24 0 1 0 52 75 Z M 48 150 A 48 48 0 0 1 0 102 L 48 102 Z M 100 102 A 48 48 0 0 1 52 150 L 52 102 Z",
-      "fillColor": "$if(si(darkmode)=1, #FFFFFFFF, #FF000000)$",
+      "fillColor": "#FFFFFFFF",
       "visibleWhen": "$if({{hour_d2}}=8,1,0)$"
     },
     {
@@ -177,7 +177,7 @@
       "viewportWidth": 100,
       "viewportHeight": 150,
       "pathData": "M 0 48 A 48 48 0 0 1 48 0 L 48 48 Z M 52 0 A 48 48 0 0 1 100 48 L 52 48 Z M 48 99 A 48 48 0 0 1 0 51 L 48 51 Z M 52 51 L 100 51 L 100 99 L 52 99 Z M 0 126 A 24 24 0 1 0 48 126 A 24 24 0 1 0 0 126 Z M 100 102 A 48 48 0 0 1 52 150 L 52 102 Z",
-      "fillColor": "$if(si(darkmode)=1, #FFFFFFFF, #FF000000)$",
+      "fillColor": "#FFFFFFFF",
       "visibleWhen": "$if({{hour_d2}}=9,1,0)$"
     },
     {
@@ -189,7 +189,7 @@
       "viewportWidth": 100,
       "viewportHeight": 150,
       "pathData": "M 0 48 A 48 48 0 0 1 48 0 L 48 48 Z M 52 0 A 48 48 0 0 1 100 48 L 52 48 Z M 0 51 L 48 51 L 48 99 L 0 99 Z M 52 51 L 100 51 L 100 99 L 52 99 Z M 48 150 A 48 48 0 0 1 0 102 L 48 102 Z M 100 102 A 48 48 0 0 1 52 150 L 52 102 Z",
-      "fillColor": "$if(si(darkmode)=1, #FFFFFFFF, #FF000000)$",
+      "fillColor": "#FFFFFFFF",
       "visibleWhen": "$if({{min_d1}}=0,1,0)$"
     },
     {
@@ -201,7 +201,7 @@
       "viewportWidth": 100,
       "viewportHeight": 150,
       "pathData": "M 0 24 A 24 24 0 1 0 48 24 A 24 24 0 1 0 0 24 Z M 52 0 L 100 0 L 100 48 L 52 48 Z M 52 51 L 100 51 L 100 99 L 52 99 Z M 52 102 L 100 102 L 100 150 L 52 150 Z",
-      "fillColor": "$if(si(darkmode)=1, #FFFFFFFF, #FF000000)$",
+      "fillColor": "#FFFFFFFF",
       "visibleWhen": "$if({{min_d1}}=1,1,0)$"
     },
     {
@@ -213,7 +213,7 @@
       "viewportWidth": 100,
       "viewportHeight": 150,
       "pathData": "M 0 24 A 24 24 0 1 0 48 24 A 24 24 0 1 0 0 24 Z M 52 0 A 48 48 0 0 1 100 48 L 52 48 Z M 100 51 A 48 48 0 0 1 52 99 L 52 51 Z M 0 102 L 48 102 L 48 150 L 0 150 Z M 52 102 L 100 102 L 100 150 L 52 150 Z",
-      "fillColor": "$if(si(darkmode)=1, #FFFFFFFF, #FF000000)$",
+      "fillColor": "#FFFFFFFF",
       "visibleWhen": "$if({{min_d1}}=2,1,0)$"
     },
     {
@@ -225,7 +225,7 @@
       "viewportWidth": 100,
       "viewportHeight": 150,
       "pathData": "M 0 24 A 24 24 0 1 0 48 24 A 24 24 0 1 0 0 24 Z M 52 0 A 48 48 0 0 1 100 48 L 52 48 Z M 16 63 L 48 63 L 48 87 L 16 87 Z M 52 51 L 100 51 C 86 67 86 83 100 99 L 52 99 Z M 0 126 A 24 24 0 1 0 48 126 A 24 24 0 1 0 0 126 Z M 100 102 A 48 48 0 0 1 52 150 L 52 102 Z",
-      "fillColor": "$if(si(darkmode)=1, #FFFFFFFF, #FF000000)$",
+      "fillColor": "#FFFFFFFF",
       "visibleWhen": "$if({{min_d1}}=3,1,0)$"
     },
     {
@@ -237,7 +237,7 @@
       "viewportWidth": 100,
       "viewportHeight": 150,
       "pathData": "M 0 0 L 48 0 L 48 48 L 0 48 Z M 52 0 L 100 0 L 100 48 L 52 48 Z M 48 99 A 48 48 0 0 1 0 51 L 48 51 Z M 52 51 L 100 51 L 100 99 L 52 99 Z M 52 102 L 100 102 L 100 150 L 52 150 Z",
-      "fillColor": "$if(si(darkmode)=1, #FFFFFFFF, #FF000000)$",
+      "fillColor": "#FFFFFFFF",
       "visibleWhen": "$if({{min_d1}}=4,1,0)$"
     },
     {
@@ -249,7 +249,7 @@
       "viewportWidth": 100,
       "viewportHeight": 150,
       "pathData": "M 0 0 L 48 0 L 48 48 L 0 48 Z M 52 0 L 100 0 L 100 48 L 52 48 Z M 48 99 A 48 48 0 0 1 0 51 L 48 51 Z M 52 51 A 48 48 0 0 1 100 99 L 52 99 Z M 0 126 A 24 24 0 1 0 48 126 A 24 24 0 1 0 0 126 Z M 100 102 A 48 48 0 0 1 52 150 L 52 102 Z",
-      "fillColor": "$if(si(darkmode)=1, #FFFFFFFF, #FF000000)$",
+      "fillColor": "#FFFFFFFF",
       "visibleWhen": "$if({{min_d1}}=5,1,0)$"
     },
     {
@@ -261,7 +261,7 @@
       "viewportWidth": 100,
       "viewportHeight": 150,
       "pathData": "M 0 48 A 48 48 0 0 1 48 0 L 48 48 Z M 52 0 A 48 48 0 0 1 100 48 L 52 48 Z M 0 51 L 48 51 L 48 99 L 0 99 Z M 52 51 L 100 51 L 100 99 L 52 99 Z M 48 150 A 48 48 0 0 1 0 102 L 48 102 Z M 100 102 A 48 48 0 0 1 52 150 L 52 102 Z",
-      "fillColor": "$if(si(darkmode)=1, #FFFFFFFF, #FF000000)$",
+      "fillColor": "#FFFFFFFF",
       "visibleWhen": "$if({{min_d2}}=0,1,0)$"
     },
     {
@@ -273,7 +273,7 @@
       "viewportWidth": 100,
       "viewportHeight": 150,
       "pathData": "M 0 24 A 24 24 0 1 0 48 24 A 24 24 0 1 0 0 24 Z M 52 0 L 100 0 L 100 48 L 52 48 Z M 52 51 L 100 51 L 100 99 L 52 99 Z M 52 102 L 100 102 L 100 150 L 52 150 Z",
-      "fillColor": "$if(si(darkmode)=1, #FFFFFFFF, #FF000000)$",
+      "fillColor": "#FFFFFFFF",
       "visibleWhen": "$if({{min_d2}}=1,1,0)$"
     },
     {
@@ -285,7 +285,7 @@
       "viewportWidth": 100,
       "viewportHeight": 150,
       "pathData": "M 0 24 A 24 24 0 1 0 48 24 A 24 24 0 1 0 0 24 Z M 52 0 A 48 48 0 0 1 100 48 L 52 48 Z M 100 51 A 48 48 0 0 1 52 99 L 52 51 Z M 0 102 L 48 102 L 48 150 L 0 150 Z M 52 102 L 100 102 L 100 150 L 52 150 Z",
-      "fillColor": "$if(si(darkmode)=1, #FFFFFFFF, #FF000000)$",
+      "fillColor": "#FFFFFFFF",
       "visibleWhen": "$if({{min_d2}}=2,1,0)$"
     },
     {
@@ -297,7 +297,7 @@
       "viewportWidth": 100,
       "viewportHeight": 150,
       "pathData": "M 0 24 A 24 24 0 1 0 48 24 A 24 24 0 1 0 0 24 Z M 52 0 A 48 48 0 0 1 100 48 L 52 48 Z M 16 63 L 48 63 L 48 87 L 16 87 Z M 52 51 L 100 51 C 86 67 86 83 100 99 L 52 99 Z M 0 126 A 24 24 0 1 0 48 126 A 24 24 0 1 0 0 126 Z M 100 102 A 48 48 0 0 1 52 150 L 52 102 Z",
-      "fillColor": "$if(si(darkmode)=1, #FFFFFFFF, #FF000000)$",
+      "fillColor": "#FFFFFFFF",
       "visibleWhen": "$if({{min_d2}}=3,1,0)$"
     },
     {
@@ -309,7 +309,7 @@
       "viewportWidth": 100,
       "viewportHeight": 150,
       "pathData": "M 0 0 L 48 0 L 48 48 L 0 48 Z M 52 0 L 100 0 L 100 48 L 52 48 Z M 48 99 A 48 48 0 0 1 0 51 L 48 51 Z M 52 51 L 100 51 L 100 99 L 52 99 Z M 52 102 L 100 102 L 100 150 L 52 150 Z",
-      "fillColor": "$if(si(darkmode)=1, #FFFFFFFF, #FF000000)$",
+      "fillColor": "#FFFFFFFF",
       "visibleWhen": "$if({{min_d2}}=4,1,0)$"
     },
     {
@@ -321,7 +321,7 @@
       "viewportWidth": 100,
       "viewportHeight": 150,
       "pathData": "M 0 0 L 48 0 L 48 48 L 0 48 Z M 52 0 L 100 0 L 100 48 L 52 48 Z M 48 99 A 48 48 0 0 1 0 51 L 48 51 Z M 52 51 A 48 48 0 0 1 100 99 L 52 99 Z M 0 126 A 24 24 0 1 0 48 126 A 24 24 0 1 0 0 126 Z M 100 102 A 48 48 0 0 1 52 150 L 52 102 Z",
-      "fillColor": "$if(si(darkmode)=1, #FFFFFFFF, #FF000000)$",
+      "fillColor": "#FFFFFFFF",
       "visibleWhen": "$if({{min_d2}}=5,1,0)$"
     },
     {
@@ -333,7 +333,7 @@
       "viewportWidth": 100,
       "viewportHeight": 150,
       "pathData": "M 0 48 A 48 48 0 0 1 48 0 L 48 48 Z M 52 24 A 24 24 0 1 0 100 24 A 24 24 0 1 0 52 24 Z M 0 51 L 48 51 L 48 99 L 0 99 Z M 52 51 A 48 48 0 0 1 100 99 L 52 99 Z M 48 150 A 48 48 0 0 1 0 102 L 48 102 Z M 100 102 A 48 48 0 0 1 52 150 L 52 102 Z",
-      "fillColor": "$if(si(darkmode)=1, #FFFFFFFF, #FF000000)$",
+      "fillColor": "#FFFFFFFF",
       "visibleWhen": "$if({{min_d2}}=6,1,0)$"
     },
     {
@@ -345,7 +345,7 @@
       "viewportWidth": 100,
       "viewportHeight": 150,
       "pathData": "M 0 0 L 48 0 L 48 48 L 0 48 Z M 52 0 L 100 0 L 100 48 L 52 48 Z M 100 51 A 48 48 0 0 1 52 99 L 52 51 Z M 52 102 L 100 102 L 100 150 L 52 150 Z",
-      "fillColor": "$if(si(darkmode)=1, #FFFFFFFF, #FF000000)$",
+      "fillColor": "#FFFFFFFF",
       "visibleWhen": "$if({{min_d2}}=7,1,0)$"
     },
     {
@@ -357,7 +357,7 @@
       "viewportWidth": 100,
       "viewportHeight": 150,
       "pathData": "M 0 48 A 48 48 0 0 1 48 0 L 48 48 Z M 52 0 A 48 48 0 0 1 100 48 L 52 48 Z M 0 75 A 24 24 0 1 0 48 75 A 24 24 0 1 0 0 75 Z M 52 75 A 24 24 0 1 0 100 75 A 24 24 0 1 0 52 75 Z M 48 150 A 48 48 0 0 1 0 102 L 48 102 Z M 100 102 A 48 48 0 0 1 52 150 L 52 102 Z",
-      "fillColor": "$if(si(darkmode)=1, #FFFFFFFF, #FF000000)$",
+      "fillColor": "#FFFFFFFF",
       "visibleWhen": "$if({{min_d2}}=8,1,0)$"
     },
     {
@@ -369,7 +369,7 @@
       "viewportWidth": 100,
       "viewportHeight": 150,
       "pathData": "M 0 48 A 48 48 0 0 1 48 0 L 48 48 Z M 52 0 A 48 48 0 0 1 100 48 L 52 48 Z M 48 99 A 48 48 0 0 1 0 51 L 48 51 Z M 52 51 L 100 51 L 100 99 L 52 99 Z M 0 126 A 24 24 0 1 0 48 126 A 24 24 0 1 0 0 126 Z M 100 102 A 48 48 0 0 1 52 150 L 52 102 Z",
-      "fillColor": "$if(si(darkmode)=1, #FFFFFFFF, #FF000000)$",
+      "fillColor": "#FFFFFFFF",
       "visibleWhen": "$if({{min_d2}}=9,1,0)$"
     }
   ],

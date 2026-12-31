@@ -18,7 +18,7 @@
       "width": 460,
       "height": 100,
       "cornerRadius": 28,
-      "fillColor": "$if(si(darkmode)=1, #FF1B1B1B, #FFF3F3F3)$"
+      "fillColor": "#FFF3F3F3"
     },
     {
       "type": "shape",
@@ -28,7 +28,7 @@
       "width": 76,
       "height": 76,
       "cornerRadius": 20,
-      "fillColor": "$if(si(darkmode)=1, #FFFFFFFF, #FF000000)$"
+      "fillColor": "#FF000000"
     },
     {
       "type": "text",
@@ -39,7 +39,7 @@
       "text": "{{day_short}}",
       "fontSize": 10.5,
       "fontWeight": "bold",
-      "color": "$if(si(darkmode)=1, #FF000000, #FFFFFFFF)$",
+      "color": "#FFFFFFFF",
       "align": "center",
       "verticalAlign": "center",
       "maxLines": 1,
@@ -55,7 +55,7 @@
       "text": "{{day_num}}",
       "fontSize": 28,
       "fontWeight": "black",
-      "color": "$if(si(darkmode)=1, #FF000000, #FFFFFFFF)$",
+      "color": "#FFFFFFFF",
       "align": "center",
       "verticalAlign": "center",
       "maxLines": 1
@@ -69,7 +69,7 @@
       "text": "{{cal_title}}",
       "fontSize": 15.5,
       "fontWeight": "bold",
-      "color": "$if(si(darkmode)=1, #FFFFFFFF, #FF000000)$",
+      "color": "#FF000000",
       "align": "left",
       "verticalAlign": "center",
       "maxLines": 1
@@ -83,7 +83,7 @@
       "text": "{{cal_time}} · {{cal_countdown}}",
       "fontSize": 11.5,
       "fontWeight": "medium",
-      "color": "$if(si(darkmode)=1, #FFABABAB, #FF555555)$",
+      "color": "#FF555555",
       "align": "left",
       "verticalAlign": "center",
       "maxLines": 1
@@ -96,7 +96,7 @@
       "width": 100,
       "height": 68,
       "cornerRadius": 18,
-      "fillColor": "$if(si(darkmode)=1, #FF2A2A2A, #FFE8E8E8)$"
+      "fillColor": "#FFE8E8E8"
     },
     {
       "type": "path",
@@ -107,7 +107,7 @@
       "viewportWidth": 24,
       "viewportHeight": 24,
       "pathData": "M 12 5 A 8 8 0 1 0 12 21 A 8 8 0 1 0 12 5 Z M 12 9 L 12 13 L 14.8 14.8 M 4.2 5.8 L 7.4 3.2 M 19.8 5.8 L 16.6 3.2",
-      "strokeColor": "$if(si(darkmode)=1, #FFFFFFFF, #FF000000)$",
+      "strokeColor": "#FF000000",
       "strokeWidth": 2.1,
       "strokeCap": "round"
     },
@@ -120,7 +120,7 @@
       "text": "{{next_alarm_time}}",
       "fontSize": 12.5,
       "fontWeight": "bold",
-      "color": "$if(si(darkmode)=1, #FFFFFFFF, #FF000000)$",
+      "color": "#FF000000",
       "align": "center",
       "verticalAlign": "center",
       "maxLines": 1
